@@ -6,7 +6,7 @@
 
 |编号|范围|阶段|状态|提交或分支|验证与遗留|
 |---|---|---|---|---|---|
-|R01|身份、角色菜单、参数、审计|02|部分实现|feature/identity|会话回归通过，待管理端|
+|R01|身份、角色菜单、参数、审计|02|已验证|fc36af1、feature/identity|9 项接口与 4 项浏览器场景，见 02b|
 |R02|课程、协作教师、班级、名单、知识点|02|未实现|—|—|
 |R03|题目版本、附件与导入审核|03|未实现|—|—|
 |R04|手工和约束组卷、冻结|04|未实现|—|—|
@@ -45,3 +45,9 @@ feature/foundation 已在本机完成编译、迁移、统一响应、OpenAPI、
 工程基座 be35dba 已合入 develop。feature/identity 执行 mvnw.cmd verify、npm run lint、npm test、npm run build 全部通过。python tests/api/test_sessions.py -v 共 3 项通过。并发复用同一刷新令牌仅成功一次，注销后刷新和访问均为 401。npm run e2e -- login 在本机 Chrome 和 Edge 各通过 1 项，见 [桌面](assets/login.png) 和 [窄屏](assets/login-mobile.png)。
 
 自审核对了凭据散列、数据库撤销版本、Redis 会话期限与刷新锁。切换 Git 分支时 Vite 热重启读取了临时配置，初次浏览器请求被拒且预打包缓存过时，显式绑定 127.0.0.1 并使用 --force 后复测通过。下一步是系统管理与教学范围。
+
+## 02b 账号与授权
+
+- 身份提交 fc36af1。feature/identity 新增管理台、角色菜单、自定义授权、批量建号、停用和重置、两种审计、参数和通知中心。账号每次按当前角色及关联授权查询，不能跨角色类别分配菜单。内置角色只读，自定义角色可改。企业密码策略可另行增强。
+- 本机隔离 MySQL 8.4.11 执行 V2，Redis 会话、RabbitMQ 服务已恢复。mvnw.cmd verify、npm run lint、npm test、npm run build 成功。python -m unittest discover -s tests/api -v 通过 9 项，含撤销、重置、禁用、批次重复、授权拒绝和配置冲突。npm run e2e -- admin login 在 Chrome 和 Edge 共通过 4 项，核对账号表 16 行含初始管理员，USER_CREATE 日志 15 行。见 [管理总览](assets/admin.png)。
+- 自审发现 Vue 模板内多语句被格式化工具折行造成编译失败，修正为函数后复测。仍需综合回归与独立部署。下一步 R02。

@@ -37,7 +37,10 @@ export async function get<T>(url: string, params?: object) {
   return response.data.data
 }
 export async function post<T>(url: string, data?: unknown, headers?: Record<string, string>) {
-  const response = await http.post<Envelope<T>>(url, data, { headers })
+  const response = await http.post<Envelope<T>>(url, data, {
+    headers,
+    timeout: url === '/users/import' ? 90000 : 12000,
+  })
   return response.data.data
 }
 export async function put<T>(url: string, data: unknown) {

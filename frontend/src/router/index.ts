@@ -1,0 +1,55 @@
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { useAuth, type Profile } from '../stores/auth'
+
+// 仅加载该身份获授权的业务页面。授权最终由服务端逐请求核对。
+const pages: RouteRecordRaw[] = [
+  { path: '/profile', component: () => import('../views/ProfileView.vue') },
+  {
+    path: '/admin',
+    meta: { grant: 'system.overview' },
+    component: () => import('../views/admin/OverviewView.vue'),
+  },
+  {
+    path: '/admin/users',
+    meta: { grant: 'user.manage' },
+    component: () => import('../views/admin/UserView.vue'),
+  },
+  {
+    path: '/admin/roles',
+    meta: { grant: 'role.manage' },
+    component: () => import('../views/admin/RoleView.vue'),
+  },
+  {
+    path: '/admin/settings',
+    meta: { grant: 'config.manage' },
+    component: () => import('../views/admin/SettingsView.vue'),
+  },
+  {
+    path: '/admin/logs',
+    meta: { grant: 'log.read' },
+    component: () => import('../views/admin/LogsView.vue'),
+  },
+]
+export const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    ...pages,
+    { path: '/:pathMatch(.*)*', component: () => import('../views/UnavailableView.vue') },
+  ],
+  scrollBehavior: () => ({ top: 0 }),
+})
+export const available = (path: string) => pages.some((p) => p.path === path)
+export function homeOf(profile: Profile) {
+  return profile.menus.find((m) => available(m.route))?.route || '/profile'
+}
+export function canOpen(profile: Profile, path: string) {
+  const to = router.resolve(path)
+  return !to.meta.grant || profile.grants.includes(String(to.meta.grant))
+}
+router.beforeEach((to) => {
+  const profile = useAuth().profile
+  if (!profile) return true
+  if (to.path === '/') return homeOf(profile)
+  if (!canOpen(profile, to.fullPath)) return '/denied'
+  return true
+})
