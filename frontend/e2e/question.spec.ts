@@ -1,0 +1,45 @@
+import {test,expect} from '@playwright/test'
+import {login} from './helpers'
+import {seed,authorize} from './seed'
+
+test('教师创建题目、审核、修改后切换版本并导出',async({page,request},info)=>{
+ const {teacher,password}=await seed(request)
+ const headers=await authorize(request,teacher,password)
+ async function create(path:string,data:unknown){
+  const resp=await request.post('/api/v1/'+path,{headers,data})
+  expect(resp.ok()).toBeTruthy()
+  return (await resp.json()).data
+ }
+ const {id:courseId}=await create('courses',{name:'Java 程序设计'})
+ const {id:bankId}=await create('question-banks',{courseId,name:'期末复习'})
+ await login(page,teacher,password)
+ await page.goto('/teach/banks?course='+courseId+'&bank='+bankId)
+ const click=(name:string)=>page.getByRole('button',{name,exact:true}).click({timeout:8000})
+ await click('新建题目')
+ const stem=page.getByRole('textbox',{name:'题干',exact:true})
+ await stem.fill('哪一个关键字用于定义类？')
+ for(const [i,text] of ['class','implements','import','package'].entries())
+  await page.getByLabel('选项'+'ABCD'[i],{exact:true}).fill(text)
+ await page.getByLabel('正确答案A').check()
+ await page.getByRole('textbox',{name:'解析',exact:true}).fill('在 Java 中，class 声明一个类。')
+ await click('保存待审核')
+ await expect(page.locator('table')).toContainText('待审核')
+ await click('详情与审核')
+ await click('审核通过')
+ await expect(page.locator('table')).toContainText('已审核')
+ await click('详情与审核')
+ await click('编辑新版本')
+ await stem.fill('在 Java 中如何声明类？')
+ await click('保存待审核')
+ await expect(page.locator('table')).toContainText('v2')
+ await click('详情与审核')
+ await click('v1')
+ await expect(page.getByRole('dialog').getByText('哪一个关键字用于定义类？')).toBeVisible()
+ await expect(page.locator('.el-message')).toHaveCount(0)
+ await page.screenshot({path:info.outputPath('question.png')})
+ await page.keyboard.press('Escape')
+ await expect(page.getByRole('dialog')).toHaveCount(0)
+ const wait=page.waitForEvent('download')
+ await click('导出')
+ expect((await wait).suggestedFilename()).toBe('题库_1-1.xlsx')
+})

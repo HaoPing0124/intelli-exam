@@ -78,12 +78,12 @@ defineExpose({ reload, form })
   </div>
   <div class="bar">
     <form class="row" @submit.prevent="reload">
-      <input v-model.trim="q" type="search" placeholder="查找课程" aria-label="搜索课程名称" /><button
-        class="btn"
-        :disabled="busy"
-      >
-        <PhMagnifyingGlass />搜索
-      </button>
+      <input
+        v-model.trim="q"
+        type="search"
+        placeholder="查找课程"
+        aria-label="搜索课程名称"
+      /><button class="btn" :disabled="busy"><PhMagnifyingGlass />搜索</button>
     </form>
   </div>
   <div class="alert error" v-if="error">

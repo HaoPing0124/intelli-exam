@@ -43,6 +43,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: 后端编译、单测与覆盖率
         run: cd backend && ./mvnw -B -ntp verify
+      - name: 安装真实文档回归依赖
+        run: python3 -m pip install -r tests/requirements.txt
       - name: 锁定安装、代码检查与前端构建
         run: cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build
       - name: 初始化空库并导出接口
