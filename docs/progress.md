@@ -119,3 +119,7 @@ R01 管理端提交 dffde3f。feature/course 使用 V3 迁移和 CourseAccess �
 - 实际克隆并 fetch 核对为 25dde26，含 5a8f1bf。原文 SHA-256 一致，迁移 V1–V10 未回改。原交接记录中的“已验证”指原机，云端按此后记录单独计。
 - 云端原始基线 Maven verify 41 项通过，前端 ESLint、vue-tsc、Vitest 13 项及生产构建通过。首次 npm ci 使用系统 Node 24.22.3 产生引擎警告，后续检查切换至项目 24.24.0。初始 Java 仅有运行环境，改用校验通过的 Corretto JDK。
 - R13 接入 [独立环境脚本与部署入口](07/local.md)。Docker Compose config 校验通过，未证明全栈镜像构建与备份恢复。验收组见 [T01–T14](06/cloud-checks.md)。[切屏策略例外](decisions/002-switch-policy.md) 已获用户确认。
+
+### R15 卷面缓存开发
+
+新增 StudentSheet 白名单和 PaperCache、PaperRedis、PaperWarmup、PaperInvalidation。主仓 Maven 中 3 项 StudentSheetTest 与 7 项 PaperCacheTest 通过，详见 [R15](06/r15.md)。默认 OFF 保持既有读库方式。真实 Redis 命中、跨实例回填、故障和线程压测另验，不能据单测推断吞吐量。

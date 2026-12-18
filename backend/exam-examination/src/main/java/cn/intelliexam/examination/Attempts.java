@@ -51,14 +51,19 @@ public class Attempts {
 
     public Row enter(long examId,Enter body){
         var student=Actor.require("exam.take");
+        require(examId>0,"考试编号无效");
         var device=device(body==null?null:body.deviceId());
         var data=db.one("""
-            select e.paper_version_id,x.attempts_used from exam_candidate x join exam e on e.id=x.exam_id
+            select e.paper_version_id,x.attempts_used,e.status,e.starts_at,e.ends_at,e.late_minutes,
+                utc_timestamp(3) as tick,timestampdiff(second,utc_timestamp(3),e.ends_at) as remaining
+            from exam_candidate x join exam e on e.id=x.exam_id
             where x.exam_id=? and x.user_id=? and x.enabled=1 and e.status not in ('CANCELLED','DRAFT')
             """,examId,student.uid());
         boolean next=body!=null&&Boolean.TRUE.equals(body.next());
+        if(data.num("attemptsUsed")==0)
+            ExamClock.enter(data.str("status"),data.time("startsAt"),data.time("endsAt"),(Integer)data.get("lateMinutes"),data.time("tick"));
         // 预取公共卷面，不在行锁期间等待缓存或冷数据。入场时重新检查资格、卷版本、时钟。
-        var sheet=data.num("attemptsUsed")==0||next?sheets.read(data.id("paperVersionId")):null;
+        var sheet=data.num("attemptsUsed")==0||next?sheets.read(data.id("paperVersionId"),data.id("remaining")):null;
         return tx.execute(status->{
             var e=access.shared(examId);
             var c=db.one("select * from exam_candidate where exam_id=? and user_id=? and enabled=1 for update",examId,student.uid());
@@ -118,11 +123,13 @@ public class Attempts {
 
     public Row detail(long id){
         Actor.require("exam.take");
+        require(id>0,"作答编号无效");
         var ref=db.one("""
-            select e.paper_version_id,a.status from exam_attempt a join exam e on e.id=a.exam_id
+            select e.paper_version_id,a.status,timestampdiff(second,utc_timestamp(3),e.ends_at) as remaining
+            from exam_attempt a join exam e on e.id=a.exam_id
             where a.id=? and a.user_id=?
             """,id,Actor.userId());
-        var sheet="IN_PROGRESS".equals(ref.str("status"))?sheets.read(ref.id("paperVersionId")):null;
+        var sheet="IN_PROGRESS".equals(ref.str("status"))?sheets.read(ref.id("paperVersionId"),ref.id("remaining")):null;
         return tx.execute(t->{
             var state=locks.student(id);
             if(submission.settle(state))return info(state);

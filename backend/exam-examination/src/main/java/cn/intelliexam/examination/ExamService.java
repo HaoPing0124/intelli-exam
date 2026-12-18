@@ -4,6 +4,7 @@ import cn.intelliexam.common.*;
 import cn.intelliexam.course.CourseAccess;
 import cn.intelliexam.paper.PaperReader;
 import cn.intelliexam.security.*;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
@@ -16,8 +17,10 @@ public class ExamService {
     private final ExamAccess access;
     private final PaperReader papers;
     private final Audit audit;
+    private final ApplicationEventPublisher events;
 
-    public ExamService(Db db,CourseAccess courses,ExamAccess access,PaperReader papers,Audit audit){
+    public ExamService(Db db,CourseAccess courses,ExamAccess access,PaperReader papers,Audit audit,ApplicationEventPublisher events){
+        this.events=events;
         this.db=db;this.courses=courses;this.access=access;this.papers=papers;this.audit=audit;
     }
     @Transactional
@@ -91,6 +94,7 @@ public class ExamService {
             update exam set status='SCHEDULED',published_at=utc_timestamp(3),candidate_count=?,policy_version=policy_version+1 where id=?
             """,unique.size(),id);
         access.notifyAllCandidates(id,"考试已发布",e.str("title")+"，请在我的考试查看时间及须知。");
+        events.publishEvent(new PaperInvalidation.Changed(e.id("paperVersionId")));
         audit.record("EXAM_PUBLISH",id,"名单去重后 "+unique.size()+" 人");
         return new Row().with("id",String.valueOf(id)).with("candidateCount",unique.size()).with("policyVersion",version+1);
     }
@@ -103,6 +107,7 @@ public class ExamService {
         if(!ExamAccess.state(e,db.now()).equals("SCHEDULED"))throw Problem.conflict("只能取消未开始的考试");
         db.update("update exam set status='CANCELLED',cancelled_reason=?,policy_version=policy_version+1 where id=?",reason,id);
         access.notifyAllCandidates(id,"考试取消",e.str("title")+"，原因："+reason);
+        events.publishEvent(new PaperInvalidation.Changed(e.id("paperVersionId")));
         audit.record("EXAM_CANCEL",id,reason);
     }
 
