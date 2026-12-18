@@ -3,6 +3,31 @@ import { useAuth, type Profile } from '../stores/auth'
 
 // 仅加载该身份获授权的业务页面。授权最终由服务端逐请求核对。
 const pages: RouteRecordRaw[] = [
+  {
+    path: '/teach',
+    meta: { grant: 'course.manage' },
+    component: () => import('../views/teacher/CoursesView.vue'),
+  },
+  {
+    path: '/admin/courses',
+    meta: { grant: 'course.inspect' },
+    component: () => import('../views/teacher/CoursesView.vue'),
+  },
+  {
+    path: '/study/courses',
+    meta: { grant: 'course.join' },
+    component: () => import('../views/teacher/CoursesView.vue'),
+  },
+  {
+    path: '/teach/course/:id',
+    meta: { grant: 'course.manage', parent: '/teach' },
+    component: () => import('../views/teacher/CourseDetail.vue'),
+  },
+  {
+    path: '/study/courses/:id',
+    meta: { grant: 'course.join', parent: '/study/courses' },
+    component: () => import('../views/teacher/CourseDetail.vue'),
+  },
   { path: '/profile', component: () => import('../views/ProfileView.vue') },
   {
     path: '/admin',

@@ -1,0 +1,42 @@
+import {test,expect} from '@playwright/test'
+import {login,logout} from './helpers'
+import {seed} from './seed'
+
+test('教师创建课程与两班，学生输入邀请码加入',async({page,request},info)=>{
+ const {teacher,student,password}=await seed(request)
+ await login(page,teacher,password)
+ await page.goto('/teach')
+ const click=(name:string)=>page.getByRole('button',{name,exact:true}).click({timeout:8000})
+ await click('创建课程')
+ await page.getByRole('dialog').getByLabel('课程名称',{exact:true}).fill('Java 程序设计')
+ await page.getByLabel('学期',{exact:true}).fill('2026 秋季')
+ await click('创建私有草稿')
+ await expect(page.getByRole('heading',{name:'Java 程序设计'})).toBeVisible()
+ for(const name of ['软件一班','软件二班']){
+  await click('创建班级')
+  await page.locator('.el-message-box input').fill(name)
+  await click('确定')
+  await expect(page.getByText(name,{exact:false}).first()).toBeVisible()
+ }
+ await click('新增章节')
+ await page.getByLabel('知识点名称').fill('多线程')
+ await click('保存知识点')
+ await expect(page.getByText('1 · 多线程')).toBeVisible()
+ await click('开放班级')
+ await click('确认开放')
+ await expect(page.getByText('已开放',{exact:true})).toHaveCount(3)
+ const invite=await page.locator('code').first().innerText()
+ await logout(page)
+ await login(page,student,password)
+ await page.goto('/study/courses')
+ await click('加入班级')
+ await page.locator('.el-message-box input').fill(invite)
+ await click('确定')
+ await expect(page.getByText('软件一班')).toBeVisible()
+ await page.reload()
+ await expect(page.getByText('Java 程序设计')).toBeVisible()
+ await page.screenshot({path:info.outputPath('course.png')})
+ await page.getByText('Java 程序设计').click()
+ await expect(page.getByText('1 · 多线程')).toBeVisible()
+ await expect(page.getByText(invite)).toHaveCount(0)
+})

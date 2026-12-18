@@ -7,7 +7,7 @@
 |编号|范围|阶段|状态|提交或分支|验证与遗留|
 |---|---|---|---|---|---|
 |R01|身份、角色菜单、参数、审计|02|已验证|fc36af1、feature/identity|9 项接口与 4 项浏览器场景，见 02b|
-|R02|课程、协作教师、班级、名单、知识点|02|未实现|—|—|
+|R02|课程、协作教师、班级、名单、知识点|02|已验证|feature/course|5 项接口及双浏览器课程链路，见 02c|
 |R03|题目版本、附件与导入审核|03|未实现|—|—|
 |R04|手工和约束组卷、冻结|04|未实现|—|—|
 |R05|发布、候选资格与考试策略|05|未实现|—|—|
@@ -51,3 +51,10 @@ feature/foundation 已在本机完成编译、迁移、统一响应、OpenAPI、
 - 身份提交 fc36af1。feature/identity 新增管理台、角色菜单、自定义授权、批量建号、停用和重置、两种审计、参数和通知中心。账号每次按当前角色及关联授权查询，不能跨角色类别分配菜单。内置角色只读，自定义角色可改。企业密码策略可另行增强。
 - 本机隔离 MySQL 8.4.11 执行 V2，Redis 会话、RabbitMQ 服务已恢复。mvnw.cmd verify、npm run lint、npm test、npm run build 成功。python -m unittest discover -s tests/api -v 通过 9 项，含撤销、重置、禁用、批次重复、授权拒绝和配置冲突。npm run e2e -- admin login 在 Chrome 和 Edge 共通过 4 项，核对账号表 16 行含初始管理员，USER_CREATE 日志 15 行。见 [管理总览](assets/admin.png)。
 - 自审发现 Vue 模板内多语句被格式化工具折行造成编译失败，修正为函数后复测。仍需综合回归与独立部署。下一步 R02。
+
+## 02c 教学范围
+
+R01 管理端提交 dffde3f。feature/course 使用 V3 迁移和 CourseAccess 校验课程归属。课程与班级通过 course_class 关联，只有来源课程的教师能编辑原班名单，开放前无法凭码加入。修改名单不追溯更改考试快照。
+
+- 本机 mvnw.cmd verify、前端 lint、构建及 Vitest 4 项通过。python tests/api/test_courses.py -v 通过 5 项，含并发同名、协作撤权、轮换、批处理回滚和知识点环。npm run e2e -- course 在两种浏览器均跑通建两班、开放、加入和刷新大纲，见 [学生课程](assets/course.png)。
+- 自审修复可选移除标志反序列化失败、搜索与建课输入同名。核心授课边界由服务端校验。下一步 R03 附件、版本和导入审核。
