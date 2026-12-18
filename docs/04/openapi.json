@@ -665,6 +665,9 @@
             "format": "int32",
             "type": "integer"
           },
+          "optimization": {
+            "$ref": "#/components/schemas/Optimization"
+          },
           "pair": {
             "type": "boolean"
           },
@@ -933,6 +936,54 @@
           "classIds",
           "version"
         ],
+        "type": "object"
+      },
+      "Optimization": {
+        "properties": {
+          "algorithm": {
+            "enum": [
+              "RULE",
+              "RANDOM",
+              "GENETIC"
+            ],
+            "type": "string"
+          },
+          "avoidLast": {
+            "type": "boolean"
+          },
+          "difficulty": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "generations": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "patience": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "population": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/Target"
+            },
+            "type": "array"
+          },
+          "weights": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
         "type": "object"
       },
       "PageRow": {
@@ -1301,6 +1352,19 @@
           },
           "password": {
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Target": {
+        "properties": {
+          "pointId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "share": {
+            "format": "int32",
+            "type": "integer"
           }
         },
         "type": "object"
@@ -4830,6 +4894,15 @@
           {
             "in": "query",
             "name": "courseId",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "examId",
             "required": false,
             "schema": {
               "format": "int64",

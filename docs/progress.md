@@ -132,3 +132,10 @@ R01 管理端提交 dffde3f。feature/course 使用 V3 迁移和 CourseAccess �
 ### R15 启动回归及修复
 
 主仓 verify 通过后，真实启动发现 Boot 4.2.1 同时提供 redisMessageListenerContainer，PaperInvalidation 的构造器按类型无法唯一注入。使用 @Qualifier("paperListener") 选择项目订阅容器，重新打包、启用 TWO_LEVEL，服务启动成功。MySQL 8.4.11 空库应用 V1–V10，Redis、RabbitMQ 健康，未修改历史迁移。
+
+### R07–R09 判分与复习联调
+
+在 feature/exam 接通教师阅卷和成绩分析，增加学生成绩、错题筛选、重练、自评与冲突恢复。相关页面位于 frontend/src/views/teacher 和 student。/scores 增加可选 examId，继续限定当前学生及公布时机，深链只定位获授权的考试。运行中的 JAR 导出 97 条 OpenAPI 路径，参数变化限于 /scores、Generate 的可选优化配置与两个引用类型。
+
+- 前端 ESLint、vue-tsc、生产构建、7 个文件共 20 项 Vitest 通过。首次重练重试断言错误读取 radio.disabled，改为浏览器的 :disabled 语义以包含 fieldset 的禁用状态，重试复用原请求体。懒加载图表块 524.58 kB 有构建体积警告。
+- test_grading.py 的 3 项及 test_analysis.py 的 4 项真实回归通过，覆盖签认限制、重评、公布、失分题、保密期和成绩手算。浏览器验证另记。当前无 AI 辅助阅卷验收结论。

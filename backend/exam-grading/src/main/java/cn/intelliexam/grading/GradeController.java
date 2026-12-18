@@ -62,9 +62,10 @@ public class GradeController {
         workflow.archive(id,body.resultsVersion());return Api.done();
     }
     @GetMapping("/scores")
-    Api<Page<Row>> scores(@RequestParam(required=false) Long courseId,@RequestParam(defaultValue="1") int page,
+    Api<Page<Row>> scores(@RequestParam(required=false) Long courseId,@RequestParam(required=false) Long examId,
+                          @RequestParam(defaultValue="1") int page,
                           @RequestParam(defaultValue="20") int size){
-        return Api.ok(reader.scores(courseId,page,size));
+        return Api.ok(reader.scores(courseId,examId,page,size));
     }
     @GetMapping("/scores/{id}")
     Api<Row> detail(@PathVariable long id){return Api.ok(reader.score(id));}

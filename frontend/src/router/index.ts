@@ -4,6 +4,26 @@ import { useAuth, type Profile } from '../stores/auth'
 // 仅加载该身份获授权的业务页面。授权最终由服务端逐请求核对。
 const pages: RouteRecordRaw[] = [
   {
+    path: '/teach/grading',
+    meta: { grant: 'grading.manage' },
+    component: () => import('../views/teacher/GradingView.vue'),
+  },
+  {
+    path: '/teach/results',
+    meta: { grant: 'score.analyze' },
+    component: () => import('../views/teacher/StatisticsView.vue'),
+  },
+  {
+    path: '/study/results',
+    meta: { grant: 'score.read' },
+    component: () => import('../views/student/ResultsView.vue'),
+  },
+  {
+    path: '/study/review',
+    meta: { grant: 'wrong.review' },
+    component: () => import('../views/student/ReviewView.vue'),
+  },
+  {
     path: '/teach/exams',
     meta: { grant: 'exam.manage' },
     component: () => import('../views/teacher/ExamsView.vue'),

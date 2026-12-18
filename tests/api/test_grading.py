@@ -96,6 +96,9 @@ class GradingTest(unittest.TestCase):
         self.t.post(release)
         self.t.post(release,expect=409)
         for person, attempt, total in [(self.one,first,80),(self.two,second,50)]:
+            scores = person.get("/scores?examId="+eid+"&courseId="+self.course)
+            self.assertEqual([attempt], [r["id"] for r in scores["items"]])
+            self.assertEqual(0, person.get("/scores?examId="+eid+"&courseId=0")["total"])
             current = person.get("/scores/"+attempt)
             self.assertEqual(total,current["total"])
             self.assertFalse(current["answersVisible"])

@@ -138,11 +138,15 @@ public class GradeReader implements FileGrant {
         join exam_attempt a on s.attempt_id=a.id join final_score f on f.candidate_id=x.id
         where s.user_id=? and
         """+VISIBLE;
-    public Page<Row> scores(Long course,int page,int size){
+    public Page<Row> scores(Long course,Long exam,int page,int size){
         long uid=Actor.require("score.read").uid();
         String order=" order by e.ends_at desc,e.id desc,a.attempt_no desc";
-        return course==null?db.page(PERSONAL+order,page,size,uid)
-            :db.page(PERSONAL+" and e.course_id=?"+order,page,size,uid,course);
+        List<Object> args = new ArrayList<>();
+        args.add(uid);
+        String filters = "";
+        if(course!=null){filters+=" and e.course_id=?";args.add(course);}
+        if(exam!=null){filters+=" and e.id=?";args.add(exam);}
+        return db.page(PERSONAL+filters+order,page,size,args.toArray());
     }
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public Row score(long attempt){

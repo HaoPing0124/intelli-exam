@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed,ref,watch} from 'vue'
 import {useRoute} from 'vue-router'
+import {useAuth} from '../../stores/auth'
 import {PhArrowClockwise,PhArrowLeft,PhCaretLeft,PhCaretRight,PhCheck,PhMagnifyingGlass} from '@phosphor-icons/vue'
 import {ElMessage} from 'element-plus'
 import {get,post,type Page} from '../../api/client'
@@ -12,6 +13,7 @@ import {kinds} from '../../api/questions'
 import GradeEditor from '../../components/GradeEditor.vue'
 import PagerNav from '../../components/PagerNav.vue'
 const route=useRoute()
+const auth=useAuth()
 const {courseId,choices,loading,failure,refresh}=useCourses(String(route.query.course||''))
 const exams=ref<Page<GradingExam>>(),examId=ref(''),mode=ref<'people'|'questions'>('people')
 const current=computed(()=>exams.value?.items.find(v=>v.id===examId.value))
@@ -26,7 +28,27 @@ async function list(page=1){
  if(!courseId.value)return
  exams.value=await get('/grading',{courseId:courseId.value,page})
 }
-watch(courseId,()=>{examId.value='';exams.value=undefined;void run(()=>list())})
+// 考试列表的阅卷链接可能指向较早的场次。仅在当前教师可见的课程页中定位。
+let requested=typeof route.query.exam==='string'&&/^\d{1,19}$/.test(route.query.exam)?route.query.exam:''
+watch(courseId,()=>{
+ examId.value='';exams.value=undefined
+ void run(async()=>{
+  const target=requested
+  requested=''
+  await list()
+  if(!target||!exams.value)return
+  const count=Math.ceil(exams.value.total/exams.value.size)
+  for(let page=1;page<=count;page++){
+   if(page>1)await list(page)
+   const found=exams.value.items.find(e=>e.id===target)
+   if(found){
+    if(closed(found.status))await enterDesk(found)
+    return
+   }
+  }
+  if(count>1)await list()
+ })
+})
 async function loadAnswers(page=1,idx=0){
  const id=selected.value
  work.value=undefined
@@ -52,12 +74,11 @@ async function queue(page=1,preserve=false){
  selected.value=next
  await loadAnswers(keep?work.value?.page:1,keep?index.value:0)
 }
-function open(e:GradingExam){
- return run(async()=>{
+async function enterDesk(e:GradingExam){
   examId.value=e.id;pending.value=e.manual>0;mode.value='people';keyword.value='';selected.value='';work.value=undefined
   await queue()
- })
 }
+function open(e:GradingExam){return run(()=>enterDesk(e))}
 function changeMode(m:'people'|'questions'){
  return run(async()=>{
   mode.value=m;selected.value='';work.value=undefined;keyword.value=''
@@ -127,6 +148,7 @@ async function archive(){
     <button class="link" :disabled="busy" @click="examId=''"><PhArrowLeft/> 返回阅卷工作台</button>
     <div class="actions">
      <button class="btn" @click="run(refreshDesk)" :disabled="busy"><PhArrowClockwise/>刷新进度</button>
+     <RouterLink v-if="auth.has('score.analyze')" class="btn" :to="{path:'/teach/results',query:{exam:current.id,course:courseId}}">成绩分析</RouterLink>
      <button v-if="current.status==='PUBLISHED'" class="btn" @click="archive" :disabled="busy">归档考试</button>
      <button v-if="!['PUBLISHED','ARCHIVED'].includes(current.status)" class="btn primary" :disabled="busy||current.graded!==current.attempts" @click="release"><PhCheck/>公布成绩</button>
     </div>
