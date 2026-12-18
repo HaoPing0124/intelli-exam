@@ -14,5 +14,11 @@
       <artifactId>exam-question</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <!-- Choco 负责有界约束传播和回溯，独立验卷不依赖求解器。 -->
+    <dependency>
+      <groupId>org.choco-solver</groupId>
+      <artifactId>choco-solver</artifactId>
+      <version>6.0.4</version>
+    </dependency>
   </dependencies>
 </project>
