@@ -218,8 +218,9 @@ defineExpose({ form, reload })
         <div class="bar">
           <div>
             <div class="row">
-              <span class="tag">{{ visibility[course.visibility] }}</span
-              ><small>{{ course.term || '未设置学期' }} · {{ course.code }}</small>
+              <span class="tag">{{ visibility[course.visibility] }}</span><small
+                >{{ course.term || '未设置学期' }} · {{ course.code }}</small
+              >
             </div>
             <h1>{{ course.name }}</h1>
           </div>
@@ -302,7 +303,13 @@ defineExpose({ form, reload })
             </div>
             <p v-if="!banks.length" class="muted">暂无题库</p>
             <div class="row">
-              <span class="tag" v-for="b in banks" :key="b.id">{{ b.name }}</span>
+              <RouterLink
+                class="tag"
+                v-for="b in banks"
+                :key="b.id"
+                :to="{ path: '/teach/banks', query: { course: id, bank: b.id } }"
+                >{{ b.name }}</RouterLink
+              >
             </div>
           </section>
         </div>

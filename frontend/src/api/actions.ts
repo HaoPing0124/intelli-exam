@@ -26,7 +26,10 @@ export function useAction() {
     error.value = ''
     try {
       await fn()
-      if (success) ElMessage.success(success)
+      if (success) {
+        ElMessage.closeAll('success')
+        ElMessage.success({ message: success, duration: 1800 })
+      }
       return true
     } catch (e) {
       error.value = describeError(e)
