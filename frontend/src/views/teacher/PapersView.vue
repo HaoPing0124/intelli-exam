@@ -25,6 +25,7 @@ import {
 import PagerNav from '../../components/PagerNav.vue'
 import ManualPaper from '../../components/ManualPaper.vue'
 import PaperRules from '../../components/PaperRules.vue'
+import PaperQuality from '../../components/PaperQuality.vue'
 import QuestionPreview from '../../components/QuestionPreview.vue'
 import SafeRich from '../../components/SafeRich.vue'
 import PrivateImage from '../../components/PrivateImage.vue'
@@ -107,7 +108,13 @@ function manual(copy = false) {
 function rules() {
   const c = current.value
   initial.value = c?.generation
-    ? { title: c.title, minutes: c.minutes, rule: c.generation.rule, seed: c.generation.seed }
+    ? {
+        title: c.title,
+        minutes: c.minutes,
+        rule: c.generation.rule,
+        seed: c.generation.seed,
+        optimization: c.generation.report.optimization,
+      }
     : undefined
   mode.value = 'rules'
 }
@@ -313,7 +320,9 @@ async function publish() {
           </section>
           <section v-if="current.generation" class="panel stack">
             <h2>组卷记录</h2>
-            <div class="alert"><PhCheckCircle /> 已通过独立验卷</div>
+            <div v-if="current.generation.report.verification.valid" class="alert">
+              <PhCheckCircle /> 已通过独立验卷
+            </div>
             <div>候选版本&emsp;{{ current.generation.candidates }} 道</div>
             <div>
               易 / 中 / 难&emsp;{{
@@ -337,6 +346,11 @@ async function publish() {
               >{{ current.generation.algorithm }} · {{ current.generation.report.millis }} ms</small
             >
           </section>
+          <PaperQuality
+            v-if="current.generation?.report.quality"
+            :generation="current.generation"
+            :points="points"
+          />
         </aside>
       </div>
     </template>

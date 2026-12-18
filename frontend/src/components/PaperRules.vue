@@ -7,6 +7,7 @@ import {
   type Summary,
   type RuleDraft,
   defaultRules,
+  defaultOptimization,
   sum,
   targets,
   toList,
@@ -37,6 +38,10 @@ rule.value.bands = defaultRules().rule.bands.map((b) => {
   const s = initialBands.find((q) => q.kind === b.kind)
   return s ? { ...b, ...s, minimum: s.minimum?.length ? s.minimum : [0, 0, 0] } : { ...b, count: 0 }
 })
+const optimization = ref(model.value.optimization || defaultOptimization())
+const soft = ref(!!optimization.value.difficulty.length)
+if (soft.value) rule.value.ratios = [...optimization.value.difficulty]
+const usesRatio = computed(() => ratioOn.value || soft.value)
 const tree = computed(() => outline(props.points))
 const count = computed(() => rule.value.bands.reduce((s, k) => s + Number(k.count), 0))
 const total = computed(() => sum(rule.value.bands.map((b) => b.points * b.count)))
@@ -55,6 +60,10 @@ function generate() {
         minutes: model.value.minutes,
         pair: pair.value,
         seed: model.value.seed || undefined,
+        optimization: {
+          ...optimization.value,
+          difficulty: !ratioOn.value && soft.value ? rule.value.ratios : [],
+        },
         rule: {
           ...rule.value,
           bands: rule.value.bands.filter((b) => b.count > 0),
@@ -164,7 +173,10 @@ function generate() {
             <h2>难度比例</h2>
             <label class="check"><input type="checkbox" v-model="ratioOn" />启用硬约束</label>
           </div>
-          <div v-if="ratioOn" class="grid ratios">
+          <label v-if="!ratioOn" class="check"
+            ><input type="checkbox" v-model="soft" />尽量接近难度比例（软目标）</label
+          >
+          <div v-if="usesRatio" class="grid ratios">
             <label
               >分配口径<select v-model="rule.basis">
                 <option value="COUNT">按题量</option>
@@ -180,8 +192,14 @@ function generate() {
                 v-model.number="rule.ratios[i]"
             /></label>
           </div>
-          <div v-if="ratioOn" class="alert" :class="{ warn: ratioSum !== 100 }">
-            {{ ratioSum === 100 ? '从易到难分配为 ' + expected : '比例之和应为 100%' }}
+          <div v-if="usesRatio" class="alert" :class="{ warn: ratioSum !== 100 }">
+            {{
+              ratioSum === 100
+                ? ratioOn
+                  ? '从易到难分配为 ' + expected
+                  : '按原始比例评分，允许偏差'
+                : '比例之和应为 100%'
+            }}
           </div>
         </section>
         <section class="panel form">
@@ -258,6 +276,104 @@ function generate() {
             </div>
           </details>
         </section>
+        <section class="panel form">
+          <h2>质量优化</h2>
+          <label
+            >组卷算法<select v-model="optimization.algorithm">
+              <option value="RULE">分层抽样与回溯</option>
+              <option value="GENETIC">遗传优化</option>
+              <option value="RANDOM">随机基线</option>
+            </select></label
+          >
+          <p v-if="optimization.algorithm === 'RANDOM'" class="alert warn">
+            仅抽样一次，可能无法通过验卷。失败时不会保存草稿。
+          </p>
+          <p v-else class="muted">规则求解先满足硬约束。选择遗传优化后，还会尝试降低加权损失。</p>
+          <label class="check"
+            ><input
+              type="checkbox"
+              v-model="optimization.avoidLast"
+            />尽量避开本课程最近冻结卷</label
+          >
+          <small v-if="pair">B 卷以 A 卷为重复率参照。</small>
+          <div class="bar">
+            <h3>目标知识点</h3>
+            <button
+              type="button"
+              class="btn"
+              :disabled="optimization.targets.length >= Math.min(50, tree.length)"
+              @click="optimization.targets.push({ pointId: '', share: 1 })"
+            >
+              <PhPlus />添加目标
+            </button>
+          </div>
+          <p class="muted">
+            按份额分配目标分值，多标签题在命中的目标之间均分。硬配额仍只抵扣一次。
+          </p>
+          <div v-for="(target, i) in optimization.targets" :key="i" class="grid goal">
+            <label
+              >目标<select v-model="target.pointId" required>
+                <option value="">选择知识点</option>
+                <option v-for="p in tree" :key="p.id" :value="p.id">
+                  {{ p.path }}（库存 {{ stock.tags[p.id] || 0 }}）
+                </option>
+              </select></label
+            >
+            <label
+              >份额<input v-model.number="target.share" type="number" min="1" max="10000" required
+            /></label>
+            <button
+              type="button"
+              class="icon"
+              aria-label="删除目标"
+              @click="optimization.targets.splice(i, 1)"
+            >
+              <PhTrash />
+            </button>
+          </div>
+          <details>
+            <summary>指标权重与搜索预算</summary>
+            <p class="muted">
+              已锁定和无历史的指标不参与评分。剩余权重按比例换算，至少一个可用指标需大于零。
+            </p>
+            <div class="grid three">
+              <label v-for="(label, i) in ['难度', '覆盖', '分值分布', '曝光', '重复']" :key="label"
+                >{{ label }}权重<input
+                  type="number"
+                  v-model.number="optimization.weights[i]"
+                  min="0"
+                  max="10000"
+                  required
+              /></label>
+            </div>
+            <div v-if="optimization.algorithm === 'GENETIC'" class="grid three">
+              <label
+                >种群规模<input
+                  type="number"
+                  min="2"
+                  max="100"
+                  v-model.number="optimization.population"
+                  required
+              /></label>
+              <label
+                >代数上限<input
+                  type="number"
+                  min="1"
+                  max="200"
+                  v-model.number="optimization.generations"
+                  required
+              /></label>
+              <label
+                >停滞代数<input
+                  type="number"
+                  min="1"
+                  max="200"
+                  v-model.number="optimization.patience"
+                  required
+              /></label>
+            </div>
+          </details>
+        </section>
       </div>
       <aside class="panel stack">
         <div>
@@ -283,14 +399,20 @@ function generate() {
             </tr>
           </tbody>
         </table>
-        <small class="muted">课程共 {{ stock.count }} 题，未扣除当前排除条件。</small>
+        <small class="muted"
+          >课程共 {{ stock.count }} 题，平均曝光
+          {{
+            stock.averageExposure.toFixed(1)
+          }}
+          次。库存未扣除排除条件，也不能保证联合配额可行。</small
+        >
         <label class="check"
           ><input type="checkbox" v-model="pair" />同时生成 A / B 卷并比较重复率</label
         >
         <p v-if="error" class="alert error" role="alert">{{ error }}</p>
         <button
           class="btn primary"
-          :disabled="busy || !count || total !== rule.total || (ratioOn && ratioSum !== 100)"
+          :disabled="busy || !count || total !== rule.total || (usesRatio && ratioSum !== 100)"
         >
           <PhShuffle />{{ busy ? '正在验卷…' : '确认规则并生成' }}
         </button>
@@ -318,6 +440,10 @@ aside {
 }
 .ratios {
   grid-template-columns: 1.25fr repeat(3, 1fr);
+}
+.goal {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: end;
 }
 .quota {
   grid-template-columns: 2fr 1fr 1fr auto;

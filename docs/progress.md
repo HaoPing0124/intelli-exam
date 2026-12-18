@@ -123,3 +123,8 @@ R01 管理端提交 dffde3f。feature/course 使用 V3 迁移和 CourseAccess �
 ### R15 卷面缓存开发
 
 新增 StudentSheet 白名单和 PaperCache、PaperRedis、PaperWarmup、PaperInvalidation。主仓 Maven 中 3 项 StudentSheetTest 与 7 项 PaperCacheTest 通过，详见 [R15](06/r15.md)。默认 OFF 保持既有读库方式。真实 Redis 命中、跨实例回填、故障和线程压测另验，不能据单测推断吞吐量。
+
+### R17 质量优化与复现实验
+
+- 基于 Blueprint、Assembly、Examiner 扩展 Optimizer、Quality、Inventory 和原组卷表单，保留原 API 默认行为，算法及报告写入原快照，无新迁移。前端类型检查和生产构建通过，Maven 组卷模块 22 项通过，1 个按开关运行的对比实验在常规测试中跳过。
+- 独立执行三算法同输入实验，300 次含故意不可行和超时场景。运行 python3 tests/performance/r17/check.py 核对全部 145 份合法卷。40 对常规规则与遗传样本中遗传总损失更低，耗时等单项有代价。见 [R17 报告和 CSV](06/r17.md)。尚需真实业务接口与 R11 集成核验。

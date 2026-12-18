@@ -15,6 +15,45 @@ export type Rule = {
   recentDays: number
   bankIds: string[]
 }
+export type Optimization = {
+  algorithm: 'RULE' | 'GENETIC' | 'RANDOM'
+  difficulty: number[]
+  targets: { pointId: string; share: number }[]
+  weights: number[]
+  avoidLast: boolean
+  population: number
+  generations: number
+  patience: number
+}
+export type QualityMetric = {
+  name: string
+  actual: number[]
+  target: number[]
+  loss: number
+  weight: number
+  excluded?: string
+}
+export const stopLabels = {
+  RULE: '规则求解完成',
+  RANDOM: '随机抽样通过验卷',
+  FIXED: '全部指标已固定或不适用，返回规则卷',
+  NO_DIVERSITY: '未找到不同组合，返回规则卷',
+  STAGNATION: '连续多代未改善',
+  GENERATIONS: '达到代数上限',
+  TIMEOUT: '搜索超时，保留已验卷的最佳结果',
+}
+export function defaultOptimization(): Optimization {
+  return {
+    algorithm: 'RULE',
+    difficulty: [],
+    targets: [],
+    weights: [45, 25, 15, 10, 5],
+    avoidLast: false,
+    population: 24,
+    generations: 40,
+    patience: 8,
+  }
+}
 export type Summary = {
   count: number
   breakdown: Partial<Record<Kind, Partial<Record<Level, number>>>>
@@ -63,6 +102,11 @@ export type PaperDetail = Head & {
     report: {
       millis: number
       nodes: number
+      optimization?: Optimization
+      quality?: { loss: number; metrics: QualityMetric[] }
+      stop?: keyof typeof stopLabels
+      generations?: number
+      reference?: string[]
       comparison?: { overlap: number; common: string[] }
       verification: {
         valid: boolean
@@ -73,7 +117,13 @@ export type PaperDetail = Head & {
     }
   }
 }
-export type RuleDraft = { title: string; minutes: number; rule: Rule; seed?: string }
+export type RuleDraft = {
+  title: string
+  minutes: number
+  rule: Rule
+  seed?: string
+  optimization?: Optimization
+}
 export const paper = (id: string, version?: number) =>
   get<PaperDetail>('/papers/' + id, { version })
 export const sum = (parts: number[]) => parts.reduce((a, b) => a + Math.round(b * 100), 0) / 100

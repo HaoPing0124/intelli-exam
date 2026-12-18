@@ -48,17 +48,18 @@ public class PaperController {
         PaperWriter.title(body.title());
         long seed=body.seed()==null?random.nextLong():body.seed();
         var items=inventory.read(body.courseId(),body.rule());
-        Solution first=solve(body.rule(),items,seed,Set.of());
+        var options=body.optimization();
+        options.validate(body.rule());
+        var history=inventory.reference(body.courseId(),options);
+        Solution first=solve(body,items,seed,history);
         Solution second=null;
         if(Boolean.TRUE.equals(body.pair())){
             var previous=first.seats().stream().map(s->s.item().questionId()).collect(Collectors.toSet());
-            second=solve(body.rule(),items,seed+1,previous);
+            second=solve(body,items,seed+1,previous);
         }
         return Api.ok(writer.generated(body,items,first,second));
     }
-    private Solution solve(Blueprint rule,List<Blueprint.Item> items,long seed,Set<Long> avoid){
-        var result=worker.call(until->Assembly.solve(rule,items,seed,avoid,until));
-        return new Solution(Assembly.VERSION,seed,result.seats(),result.verification(),
-            Map.of("nodes",result.nodes(),"millis",result.millis()));
+    private Solution solve(Generate body,List<Blueprint.Item> items,long seed,Set<Long> avoid){
+        return worker.call(until->Optimizer.solve(body.rule(),body.optimization(),items,seed,avoid,until));
     }
 }

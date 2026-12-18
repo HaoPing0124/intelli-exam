@@ -48,6 +48,22 @@ public class Inventory {
         return List.copyOf(items.values());
     }
 
+    /** 参照卷由服务端限定在本课程最近冻结的版本。只保存原题集合，不读答案。 */
+    public Set<Long> reference(long course,Quality.Optimization options){
+        Actor.require("paper.manage");
+        access.teacher(course);
+        for(var target:options.targets())access.assertPoint(course,target.pointId());
+        if(!options.avoidLast())return Set.of();
+        var ids=new TreeSet<Long>();
+        for(var row:db.list("""
+            select question_id from paper_question where paper_version_id=(
+                select v.id from paper_version v join paper p on p.id=v.paper_id
+                where p.course_id=? and p.archived=0 and v.state='PUBLISHED'
+                order by v.published_at desc,v.id desc limit 1)
+            """,course))ids.add(row.id("questionId"));
+        return ids;
+    }
+
     public record Summary(int count,Map<String,Map<String,Integer>> breakdown,Map<Long,Integer> tags,double averageExposure){}
     public Summary summary(long course){
         var list=read(course,null);

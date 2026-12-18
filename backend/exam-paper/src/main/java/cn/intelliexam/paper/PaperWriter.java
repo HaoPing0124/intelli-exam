@@ -17,7 +17,10 @@ public class PaperWriter {
     public record Section(String title,List<Line> items){}
     public record Manual(long courseId,String title,int minutes,BigDecimal total,List<Section> sections,
                          Integer expectedVersion,Long sourceVersionId){}
-    public record Generate(long courseId,String title,int minutes,Blueprint rule,Long seed,Boolean pair){}
+    public record Generate(long courseId,String title,int minutes,Blueprint rule,Long seed,Boolean pair,
+                           Quality.Optimization optimization){
+        public Generate { optimization=optimization==null?Quality.Optimization.defaults():optimization; }
+    }
     public record Solution(String algorithm,long seed,List<Seat> seats,Examiner.Report verification,
                            Map<String,Object> diagnostics){}
     private final Db db;
