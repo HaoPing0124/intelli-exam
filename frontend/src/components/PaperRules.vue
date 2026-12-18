@@ -1,0 +1,371 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { PhPlus, PhTrash, PhShuffle, PhCheckCircle } from '@phosphor-icons/vue'
+import { type Bank, type Point, outline } from '../api/courses'
+import { kinds, levels } from '../api/questions'
+import {
+  type Summary,
+  type RuleDraft,
+  defaultRules,
+  sum,
+  targets,
+  toList,
+  type Generated,
+} from '../api/papers'
+import { post } from '../api/client'
+import { useAction } from '../api/actions'
+const props = defineProps<{
+  courseId: string
+  stock: Summary
+  points: Point[]
+  banks: Bank[]
+  initial?: RuleDraft
+}>()
+const emit = defineEmits<{ saved: [row: Generated]; back: [] }>()
+const { run, busy, error } = useAction()
+const model = ref<RuleDraft>(
+  props.initial ? JSON.parse(JSON.stringify(props.initial)) : defaultRules(),
+)
+const rule = computed(() => model.value.rule)
+const pair = ref(false),
+  ratioOn = ref(!!rule.value.ratios?.length),
+  include = ref(rule.value.include?.join(',') || ''),
+  exclude = ref(rule.value.exclude?.join(',') || '')
+if (!ratioOn.value) rule.value.ratios = [30, 50, 20]
+const initialBands = rule.value.bands
+rule.value.bands = defaultRules().rule.bands.map((b) => {
+  const s = initialBands.find((q) => q.kind === b.kind)
+  return s ? { ...b, ...s, minimum: s.minimum?.length ? s.minimum : [0, 0, 0] } : { ...b, count: 0 }
+})
+const tree = computed(() => outline(props.points))
+const count = computed(() => rule.value.bands.reduce((s, k) => s + Number(k.count), 0))
+const total = computed(() => sum(rule.value.bands.map((b) => b.points * b.count)))
+const ratioSum = computed(() => sum(rule.value.ratios))
+const expected = computed(() => {
+  const byCount = rule.value.basis === 'COUNT'
+  const values = targets(rule.value.ratios, byCount ? count.value : Math.round(total.value * 100))
+  return values.map((v) => (byCount ? v : v / 100)).join(' / ') + (byCount ? ' 题' : ' 分')
+})
+function generate() {
+  return run(
+    async () => {
+      const body = {
+        courseId: props.courseId,
+        title: model.value.title,
+        minutes: model.value.minutes,
+        pair: pair.value,
+        seed: model.value.seed || undefined,
+        rule: {
+          ...rule.value,
+          bands: rule.value.bands.filter((b) => b.count > 0),
+          ratios: ratioOn.value ? rule.value.ratios : [],
+          include: toList(include.value),
+          exclude: toList(exclude.value),
+        },
+      }
+      const row = await post<Generated>('/papers/generate', body)
+      emit('saved', row)
+    },
+    pair.value ? '两套试卷已生成' : '已生成试卷草稿',
+  )
+}
+</script>
+<template>
+  <form class="stack" @submit.prevent="generate">
+    <div class="bar">
+      <div>
+        <h1>规则组卷</h1>
+        <p>组卷前会重新检查库存。每道题只计入一个知识点配额。</p>
+      </div>
+      <button type="button" class="btn" :disabled="busy" @click="emit('back')">返回试卷库</button>
+    </div>
+    <div class="grid blueprint">
+      <div class="stack">
+        <section class="panel form">
+          <div class="grid three">
+            <label
+              >试卷名称<input
+                required
+                maxlength="158"
+                v-model.trim="model.title"
+                placeholder="填写考试科目和用途"
+            /></label>
+            <label
+              >时长（分钟）<input
+                required
+                type="number"
+                min="1"
+                max="1440"
+                v-model.number="model.minutes"
+            /></label>
+            <label
+              >目标总分<input
+                required
+                type="number"
+                min="0.01"
+                step=".01"
+                v-model.number="rule.total"
+            /></label>
+          </div>
+          <div>
+            <h2>题型与分值</h2>
+            <p class="muted">题数填 0 即跳过。后三列可单独指定各难度至少要多少题。</p>
+          </div>
+          <div class="scroll">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>题型</th>
+                  <th>题数</th>
+                  <th>每题分值</th>
+                  <th v-for="name in levels" :key="name">{{ name }}下限</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="b in rule.bands" :key="b.kind">
+                  <td>{{ kinds[b.kind] }}</td>
+                  <td>
+                    <input
+                      type="number"
+                      min="0"
+                      max="500"
+                      required
+                      v-model.number="b.count"
+                      :aria-label="kinds[b.kind] + '题数'"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      min="0.01"
+                      max="10000"
+                      step=".01"
+                      required
+                      v-model.number="b.points"
+                      :aria-label="kinds[b.kind] + '每题分值'"
+                    />
+                  </td>
+                  <td v-for="(name, i) in Object.values(levels)" :key="name">
+                    <input
+                      :aria-label="kinds[b.kind] + name + '下限'"
+                      :disabled="!b.count"
+                      type="number"
+                      required
+                      min="0"
+                      :max="b.count"
+                      v-model.number="b.minimum[i]"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bar">
+            <h2>难度比例</h2>
+            <label class="check"><input type="checkbox" v-model="ratioOn" />启用硬约束</label>
+          </div>
+          <div v-if="ratioOn" class="grid ratios">
+            <label
+              >分配口径<select v-model="rule.basis">
+                <option value="COUNT">按题量</option>
+                <option value="SCORE">按分值</option>
+              </select></label
+            >
+            <label v-for="(name, i) in Object.values(levels)" :key="name"
+              >{{ name }} %<input
+                min="0"
+                max="100"
+                type="number"
+                required
+                v-model.number="rule.ratios[i]"
+            /></label>
+          </div>
+          <div v-if="ratioOn" class="alert" :class="{ warn: ratioSum !== 100 }">
+            {{ ratioSum === 100 ? '从易到难分配为 ' + expected : '比例之和应为 100%' }}
+          </div>
+        </section>
+        <section class="panel form">
+          <div class="bar">
+            <h2>知识点配额</h2>
+            <button
+              class="btn"
+              type="button"
+              :disabled="rule.quotas.length >= tree.length"
+              @click="rule.quotas.push({ pointId: '', basis: 'SCORE', minimum: 1 })"
+            >
+              <PhPlus />添加配额
+            </button>
+          </div>
+          <p v-if="!tree.length" class="muted">可在课程大纲中先维护知识点。</p>
+          <div class="grid quota" v-for="(q, i) in rule.quotas" :key="i">
+            <label
+              >知识点<select v-model="q.pointId" required>
+                <option value="">选择知识点</option>
+                <option v-for="p in tree" :key="p.id" :value="p.id">{{ p.path }}</option>
+              </select></label
+            >
+            <label
+              >口径<select v-model="q.basis">
+                <option value="SCORE">分值</option>
+                <option value="COUNT">题量</option>
+              </select></label
+            >
+            <label
+              >至少<input
+                type="number"
+                v-model.number="q.minimum"
+                :min="q.basis === 'COUNT' ? 1 : 0.01"
+                :step="q.basis === 'COUNT' ? 1 : 0.01"
+                required
+            /></label>
+            <button
+              type="button"
+              class="icon"
+              aria-label="删除配额"
+              @click="rule.quotas.splice(i, 1)"
+            >
+              <PhTrash />
+            </button>
+          </div>
+          <details>
+            <summary>限定题库、必选与排除</summary>
+            <div class="stack" style="margin-top: 14px">
+              <small>未勾选时使用全部课程题库</small>
+              <div class="row">
+                <label v-for="b in banks" :key="b.id" class="check"
+                  ><input type="checkbox" v-model="rule.bankIds" :value="b.id" />{{ b.name }}</label
+                >
+              </div>
+              <div class="grid two">
+                <label
+                  >必选原题编号<input v-model="include" placeholder="多个编号用逗号分隔" /></label
+                ><label>排除原题编号<input v-model="exclude" /></label>
+                <label
+                  >排除最近使用（天）<input
+                    type="number"
+                    min="0"
+                    max="3650"
+                    required
+                    v-model.number="rule.recentDays"
+                /></label>
+                <label
+                  >随机种子<input
+                    v-model.trim="model.seed"
+                    pattern="-?[0-9]{1,19}"
+                    placeholder="留空自动生成"
+                /></label>
+              </div>
+            </div>
+          </details>
+        </section>
+      </div>
+      <aside class="panel stack">
+        <div>
+          <small class="muted">当前组卷方案</small>
+          <div class="paper-count">{{ count }} 题 <span>·</span> {{ total }} 分</div>
+        </div>
+        <div class="alert warn" v-if="total !== rule.total">
+          目标 {{ rule.total }} 分，差 {{ Math.round((rule.total - total) * 100) / 100 }} 分
+        </div>
+        <div v-else class="row"><PhCheckCircle />题型分值之和符合目标</div>
+        <h2>已审核库存</h2>
+        <table class="stock">
+          <thead>
+            <tr>
+              <th>题型</th>
+              <th v-for="name in levels" :key="name">{{ name }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(name, k) in kinds" :key="k">
+              <td>{{ name }}</td>
+              <td v-for="(_, d) in levels" :key="d">{{ stock.breakdown[k]?.[d] || 0 }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <small class="muted">课程共 {{ stock.count }} 题，未扣除当前排除条件。</small>
+        <label class="check"
+          ><input type="checkbox" v-model="pair" />同时生成 A / B 卷并比较重复率</label
+        >
+        <p v-if="error" class="alert error" role="alert">{{ error }}</p>
+        <button
+          class="btn primary"
+          :disabled="busy || !count || total !== rule.total || (ratioOn && ratioSum !== 100)"
+        >
+          <PhShuffle />{{ busy ? '正在验卷…' : '确认规则并生成' }}
+        </button>
+      </aside>
+    </div>
+  </form>
+</template>
+<style scoped>
+.blueprint {
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+}
+aside {
+  position: sticky;
+  top: 85px;
+}
+.paper-count {
+  font-size: 26px;
+  font-weight: 750;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.paper-count span {
+  color: #97abae;
+}
+.ratios {
+  grid-template-columns: 1.25fr repeat(3, 1fr);
+}
+.quota {
+  grid-template-columns: 2fr 1fr 1fr auto;
+  align-items: end;
+}
+.data input {
+  min-width: 66px;
+  max-width: 105px;
+  padding: 7px;
+}
+.data :is(td, th) {
+  padding: 10px 7px;
+}
+.stock {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.stock :is(td, th) {
+  padding: 9px 4px;
+  border-bottom: 1px solid #e5edf0;
+  text-align: right;
+}
+.stock :is(td, th):first-child {
+  text-align: left;
+}
+.stock th {
+  font-size: 12px;
+  color: #60758a;
+}
+.stack > * {
+  min-width: 0;
+}
+summary {
+  cursor: pointer;
+}
+@media (max-width: 1200px) {
+  .blueprint {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    position: static;
+  }
+}
+@media (max-width: 640px) {
+  .ratios,
+  .quota {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+</style>

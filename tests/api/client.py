@@ -3,7 +3,7 @@ import json
 import os
 import secrets
 from urllib.error import HTTPError
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, quote
 from urllib.request import Request, ProxyHandler, build_opener
 
 BASE = os.getenv("IE_TEST_URL", "http://127.0.0.1:8080") + "/api/v1"
@@ -24,7 +24,7 @@ class Client:
             fields["Authorization"] = "Bearer " + self.access
         if data is not None and not isinstance(data, bytes):
             data = json.dumps(data, ensure_ascii=False).encode()
-        req = Request(BASE + path, data=data, headers=fields, method=method)
+        req = Request(BASE + quote(path, safe='/%?&=+;,-_:@'), data=data, headers=fields, method=method)
         try:
             res = OPENER.open(req, timeout=60)
         except HTTPError as error:

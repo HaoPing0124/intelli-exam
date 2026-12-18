@@ -149,6 +149,23 @@
         },
         "type": "object"
       },
+      "ApiSummary": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Summary"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ApiTicket": {
         "properties": {
           "code": {
@@ -181,6 +198,28 @@
         },
         "type": "object"
       },
+      "Band": {
+        "properties": {
+          "count": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "minimum": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "points": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
       "Batch": {
         "properties": {
           "users": {
@@ -195,6 +234,61 @@
         "required": [
           "users"
         ],
+        "type": "object"
+      },
+      "Blueprint": {
+        "properties": {
+          "bands": {
+            "items": {
+              "$ref": "#/components/schemas/Band"
+            },
+            "type": "array"
+          },
+          "bankIds": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "basis": {
+            "type": "string"
+          },
+          "exclude": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "include": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "quotas": {
+            "items": {
+              "$ref": "#/components/schemas/Quota"
+            },
+            "type": "array"
+          },
+          "ratios": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "recentDays": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
         "type": "object"
       },
       "Change": {
@@ -345,6 +439,32 @@
         },
         "type": "object"
       },
+      "Generate": {
+        "properties": {
+          "courseId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "minutes": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "pair": {
+            "type": "boolean"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/Blueprint"
+          },
+          "seed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "Info": {
         "properties": {
           "description": {
@@ -410,27 +530,45 @@
       },
       "Line": {
         "properties": {
-          "duplicate": {
-            "type": "boolean"
+          "points": {
+            "type": "number"
           },
-          "field": {
-            "type": "string"
+          "versionId": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "Manual": {
+        "properties": {
+          "courseId": {
+            "format": "int64",
+            "type": "integer"
           },
-          "fields": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "reason": {
-            "type": "string"
-          },
-          "row": {
+          "expectedVersion": {
             "format": "int32",
             "type": "integer"
           },
-          "warning": {
+          "minutes": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/Section"
+            },
+            "type": "array"
+          },
+          "sourceVersionId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
             "type": "string"
+          },
+          "total": {
+            "type": "number"
           }
         },
         "type": "object"
@@ -590,6 +728,15 @@
         },
         "type": "object"
       },
+      "Publish": {
+        "properties": {
+          "versionId": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "QuestionInput": {
         "properties": {
           "bankId": {
@@ -658,6 +805,21 @@
           },
           "stem": {
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Quota": {
+        "properties": {
+          "basis": {
+            "type": "string"
+          },
+          "minimum": {
+            "type": "number"
+          },
+          "pointId": {
+            "format": "int64",
+            "type": "integer"
           }
         },
         "type": "object"
@@ -773,6 +935,20 @@
         },
         "type": "object"
       },
+      "Section": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "Setting": {
         "properties": {
           "value": {
@@ -796,6 +972,36 @@
           "serverTime": {
             "format": "date-time",
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Summary": {
+        "properties": {
+          "averageExposure": {
+            "format": "double",
+            "type": "number"
+          },
+          "breakdown": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "type": "object"
+          },
+          "count": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "tags": {
+            "additionalProperties": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "object"
           }
         },
         "type": "object"
@@ -1175,7 +1381,7 @@
     },
     "/api/v1/courses": {
       "get": {
-        "operationId": "list_2",
+        "operationId": "list_3",
         "parameters": [
           {
             "in": "query",
@@ -1224,7 +1430,7 @@
         ]
       },
       "post": {
-        "operationId": "create_2",
+        "operationId": "create_3",
         "parameters": [
           {
             "in": "query",
@@ -1325,7 +1531,7 @@
     },
     "/api/v1/courses/{id}": {
       "get": {
-        "operationId": "detail_1",
+        "operationId": "detail_2",
         "parameters": [
           {
             "in": "path",
@@ -1395,7 +1601,7 @@
     },
     "/api/v1/courses/{id}/publish": {
       "post": {
-        "operationId": "publish",
+        "operationId": "publish_1",
         "parameters": [
           {
             "in": "path",
@@ -1825,6 +2031,284 @@
         },
         "tags": [
           "auth-controller"
+        ]
+      }
+    },
+    "/api/v1/papers": {
+      "get": {
+        "operationId": "list_2",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "published",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiPageRow"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "paper-controller"
+        ]
+      },
+      "post": {
+        "operationId": "create_2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Manual"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiRow"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "paper-controller"
+        ]
+      }
+    },
+    "/api/v1/papers/generate": {
+      "post": {
+        "operationId": "generate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Generate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiRow"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "paper-controller"
+        ]
+      }
+    },
+    "/api/v1/papers/inventory": {
+      "get": {
+        "operationId": "stock",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSummary"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "paper-controller"
+        ]
+      }
+    },
+    "/api/v1/papers/{id}": {
+      "get": {
+        "operationId": "detail_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiRow"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "paper-controller"
+        ]
+      },
+      "put": {
+        "operationId": "revision",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Manual"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiRow"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "paper-controller"
+        ]
+      }
+    },
+    "/api/v1/papers/{id}/publish": {
+      "post": {
+        "operationId": "publish",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Publish"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVoid"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "paper-controller"
         ]
       }
     },

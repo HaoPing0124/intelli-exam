@@ -67,6 +67,10 @@ public class Db {
 
     public int update(String sql, Object... args) { return jdbc.update(sql, bind(args)); }
 
+    public void batch(String sql, List<Object[]> rows) {
+        if (!rows.isEmpty()) jdbc.batchUpdate(sql, rows.stream().map(Db::bind).toList());
+    }
+
     public long insert(String sql, Object... args) {
         var keys = new GeneratedKeyHolder();
         Object[] values = bind(args);
