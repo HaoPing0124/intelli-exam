@@ -43,6 +43,7 @@ public class SecurityConfig {
             .addFilterBefore(new BearerFilter(sessions, json),
                 org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class)
             .authorizeHttpRequests(a -> a
+                .requestMatchers("/api/v1/live").permitAll() // 握手拦截器原子消费 30 秒有效的一次性票据。
                 .requestMatchers("/api/v1/auth/login", "/api/v1/auth/refresh").permitAll()
                 .requestMatchers("/api/v1/health", "/v3/api-docs/**", "/swagger-ui/**",
                     "/swagger-ui.html", "/actuator/health/**", "/actuator/prometheus").permitAll()
