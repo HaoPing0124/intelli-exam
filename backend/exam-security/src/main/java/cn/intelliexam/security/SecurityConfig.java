@@ -30,7 +30,7 @@ public class SecurityConfig {
         var cors = new CorsConfiguration();
         cors.setAllowedOrigins(origins);
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        cors.setAllowedHeaders(List.of("Content-Type", "Authorization", "Idempotency-Key", "X-Device-Id", "X-File-Ticket"));
+        cors.setAllowedHeaders(List.of("Content-Type", "Authorization", "Idempotency-Key", "X-Device-Id", "X-File-Ticket", "X-Attempt-Generation"));
         cors.setExposedHeaders(List.of("X-Trace-Id", "Content-Disposition"));
         var source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", cors);

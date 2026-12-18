@@ -1,4 +1,5 @@
 import secrets
+from functools import lru_cache
 from client import Client, PREFIX
 
 
@@ -31,8 +32,13 @@ def upload(client, path, name, data, expect=200):
     return client.post(path, part+data+f'\r\n--{boundary}--\r\n'.encode(), expect=expect, headers=headers)
 
 
+@lru_cache(maxsize=1)
+def fixture_admin():
+    return Client.login()
+
+
 def school(tag, count=1):
-    admin = Client.login()
+    admin = fixture_admin()
     _, teacher = admin.create_user("TEACHER", tag+"t")
     course = teacher.post("/courses", {"name": "Java "+tag})["id"]
     bank = teacher.post("/question-banks", {"name": "基础", "courseId": course})["id"]
