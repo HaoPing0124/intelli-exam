@@ -1,0 +1,10 @@
+name: intelliexam-dev
+services:
+  db:
+    ports: ["127.0.0.1:${DB_PORT:-13385}:3306"]
+  redis:
+    ports: ["127.0.0.1:${REDIS_PORT:-16385}:6379"]
+  broker:
+    ports: ["127.0.0.1:${MQ_PORT:-15685}:5672"]
+  storage:
+    ports: ["127.0.0.1:18335:8333"]

@@ -113,3 +113,9 @@ R01 管理端提交 dffde3f。feature/course 使用 V3 迁移和 CourseAccess �
 - 06 / 07 后端提交 e6e1bf3、fe4d2ef。客观判分、人工签认、勘误重评、正式公布、统计与复习纳入本机真实回归。阅卷、统计界面保留在建版本，学生查分和复习入口待做。
 - 071 投递提交 3b6bb09。改用 spring-boot-starter-rabbitmq 后消费成功。隔离库使用 verify_delivery.py 重投两类消息，核对一份回执、三条题分与一份总分 6.00。05101e9 保存监考后端，修复 Proctor 查询拼接，待完整监考验收。
 - 5d3ac75 接入考试界面。修复阅卷页 ESLint 后，前端 lint、生产构建、13 项 Vitest 通过。Chrome 与 Edge 真实 Playwright 各 8 项均通过，含刷新重连、双标签冲突、接管与超时。Maven verify 41 项通过，V1–V10 迁移历史均成功，OpenAPI 97 路径。[真实 API 回归记录](06/handoff-api.md) 共 38 项通过。尚未在目标云电脑复现。下一步先接通阅卷、成绩、复习和监考页面。
+
+## 2026-12-18 云端接续 · feature/exam
+
+- 实际克隆并 fetch 核对为 25dde26，含 5a8f1bf。原文 SHA-256 一致，迁移 V1–V10 未回改。原交接记录中的“已验证”指原机，云端按此后记录单独计。
+- 云端原始基线 Maven verify 41 项通过，前端 ESLint、vue-tsc、Vitest 13 项及生产构建通过。首次 npm ci 使用系统 Node 24.22.3 产生引擎警告，后续检查切换至项目 24.24.0。初始 Java 仅有运行环境，改用校验通过的 Corretto JDK。
+- R13 接入 [独立环境脚本与部署入口](07/local.md)。Docker Compose config 校验通过，未证明全栈镜像构建与备份恢复。验收组见 [T01–T14](06/cloud-checks.md)。[切屏策略例外](decisions/002-switch-policy.md) 已获用户确认。
