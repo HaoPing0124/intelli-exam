@@ -25,7 +25,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http, JsonMapper json,
+    SecurityFilterChain security(HttpSecurity http, JsonMapper json, Sessions sessions,
             @Value("${ie.allowed-origins}") List<String> origins) throws Exception {
         var cors = new CorsConfiguration();
         cors.setAllowedOrigins(origins);
@@ -40,7 +40,10 @@ public class SecurityConfig {
             .cors(c -> c.configurationSource(source))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .requestCache(c -> c.disable())
+            .addFilterBefore(new BearerFilter(sessions, json),
+                org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class)
             .authorizeHttpRequests(a -> a
+                .requestMatchers("/api/v1/auth/login", "/api/v1/auth/refresh").permitAll()
                 .requestMatchers("/api/v1/health", "/v3/api-docs/**", "/swagger-ui/**",
                     "/swagger-ui.html", "/actuator/health/**", "/actuator/prometheus").permitAll()
                 .anyRequest().authenticated())

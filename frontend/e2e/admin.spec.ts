@@ -1,0 +1,25 @@
+import {test,expect} from '@playwright/test'
+import {randomUUID} from 'node:crypto'
+import {login,logout} from './helpers'
+test('管理员真实建号、核对日志和学生权限',async({page},info)=>{
+ await login(page)
+ const account='student'+Date.now(),password=randomUUID()
+ await expect(page.getByText('登录趋势')).toBeVisible()
+ await page.screenshot({path:info.outputPath('overview.png')})
+ await page.getByRole('link',{name:'账号管理',exact:true}).click()
+ await page.getByRole('button',{name:'新建账号'}).click()
+ await page.getByLabel('账号',{exact:true}).fill(account)
+ await page.getByLabel('姓名',{exact:true}).fill('验收学生')
+ await page.getByLabel('初始密码',{exact:true}).fill(password)
+ await page.getByRole('button',{name:'保存账号'}).click()
+ await expect(page.getByText(account)).toBeVisible()
+ await page.reload()
+ await expect(page.getByText(account)).toBeVisible()
+ await page.getByRole('link',{name:'审计日志'}).click()
+ await expect(page.getByText('USER_CREATE',{exact:false}).first()).toBeVisible()
+ await logout(page)
+ await login(page,account,password)
+ await page.goto('/admin/users')
+ await expect(page.getByText('当前账号无权访问')).toBeVisible()
+ await expect(page.getByRole('link',{name:'账号管理'})).toHaveCount(0)
+})
