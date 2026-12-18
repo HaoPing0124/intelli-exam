@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|
 |R01|身份、角色菜单、参数、审计|02|已验证|fc36af1、feature/identity|9 项接口与 4 项浏览器场景，见 02b|
 |R02|课程、协作教师、班级、名单、知识点|02|已验证|feature/course|5 项接口及双浏览器课程链路，见 02c|
-|R03|题目版本、附件与导入审核|03|未实现|—|—|
+|R03|题目版本、附件与导入审核|03|部分实现|feature/question|V4 与附件已验证，待导入、前端|
 |R04|手工和约束组卷、冻结|04|未实现|—|—|
 |R05|发布、候选资格与考试策略|05|未实现|—|—|
 |R06|入场、保存、恢复、交卷|05|未实现|—|—|
@@ -58,3 +58,9 @@ R01 管理端提交 dffde3f。feature/course 使用 V3 迁移和 CourseAccess �
 
 - 本机 mvnw.cmd verify、前端 lint、构建及 Vitest 4 项通过。python tests/api/test_courses.py -v 通过 5 项，含并发同名、协作撤权、轮换、批处理回滚和知识点环。npm run e2e -- course 在两种浏览器均跑通建两班、开放、加入和刷新大纲，见 [学生课程](assets/course.png)。
 - 自审修复可选移除标志反序列化失败、搜索与建课输入同名。核心授课边界由服务端校验。下一步 R03 附件、版本和导入审核。
+
+## 03a 版本与私有附件
+
+教学提交 26cf756。feature/question 新增 V4，按题目版本固化选项、知识点路径、采分点和附件。mvnw.cmd verify 共 10 项通过。python tests/api/test_questions.py -v 本机 4 组全部通过，包括真实 S3 读写、会话间票据隔离、审核与历史版本、恶意富文本过滤。
+
+存储使用 [SeaweedFS 4.58](https://github.com/seaweedfs/seaweedfs/releases/tag/4.58)，[Apache-2.0](https://github.com/seaweedfs/seaweedfs/blob/master/LICENSE)。首次运行参数被 PowerShell 拆分后已停止，改为逐参数引号，禁用 WebDAV，核对 12 个监听端口全部为回环地址，匿名 GET 私有桶为 403。未启用该对象库的向量服务。下一步导入与编辑器联调。
