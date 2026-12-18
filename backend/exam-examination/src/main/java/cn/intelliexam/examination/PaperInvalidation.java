@@ -1,6 +1,7 @@
 package cn.intelliexam.examination;
 
 import java.nio.charset.StandardCharsets;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.listener.ChannelTopic;
@@ -19,7 +20,7 @@ class PaperInvalidation {
     private final RedisMessageListenerContainer listener;
 
     PaperInvalidation(PaperCacheSettings settings,PaperCache cache,
-                      RedisMessageListenerContainer listener){
+                      @Qualifier("paperListener") RedisMessageListenerContainer listener){
         this.settings=settings;
         this.cache=cache;
         this.listener=listener;

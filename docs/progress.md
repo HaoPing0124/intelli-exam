@@ -128,3 +128,7 @@ R01 管理端提交 dffde3f。feature/course 使用 V3 迁移和 CourseAccess �
 
 - 基于 Blueprint、Assembly、Examiner 扩展 Optimizer、Quality、Inventory 和原组卷表单，保留原 API 默认行为，算法及报告写入原快照，无新迁移。前端类型检查和生产构建通过，Maven 组卷模块 22 项通过，1 个按开关运行的对比实验在常规测试中跳过。
 - 独立执行三算法同输入实验，300 次含故意不可行和超时场景。运行 python3 tests/performance/r17/check.py 核对全部 145 份合法卷。40 对常规规则与遗传样本中遗传总损失更低，耗时等单项有代价。见 [R17 报告和 CSV](06/r17.md)。尚需真实业务接口与 R11 集成核验。
+
+### R15 启动回归及修复
+
+主仓 verify 通过后，真实启动发现 Boot 4.2.1 同时提供 redisMessageListenerContainer，PaperInvalidation 的构造器按类型无法唯一注入。使用 @Qualifier("paperListener") 选择项目订阅容器，重新打包、启用 TWO_LEVEL，服务启动成功。MySQL 8.4.11 空库应用 V1–V10，Redis、RabbitMQ 健康，未修改历史迁移。
