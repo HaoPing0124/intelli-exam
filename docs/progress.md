@@ -6,7 +6,7 @@
 
 |编号|范围|阶段|状态|提交或分支|验证与遗留|
 |---|---|---|---|---|---|
-|R01|身份、角色菜单、参数、审计|02|未实现|—|—|
+|R01|身份、角色菜单、参数、审计|02|部分实现|feature/identity|会话回归通过，待管理端|
 |R02|课程、协作教师、班级、名单、知识点|02|未实现|—|—|
 |R03|题目版本、附件与导入审核|03|未实现|—|—|
 |R04|手工和约束组卷、冻结|04|未实现|—|—|
@@ -39,3 +39,9 @@
 ## 01 工程基座
 
 feature/foundation 已在本机完成编译、迁移、统一响应、OpenAPI、前端代理和独立指标端口。运行命令、问题与结果见 [阶段 01](06/01-foundation.md)。基线提交 415b249。CI 已编写，未远程执行。下一步 R01。
+
+## 02a 身份与会话
+
+工程基座 be35dba 已合入 develop。feature/identity 执行 mvnw.cmd verify、npm run lint、npm test、npm run build 全部通过。python tests/api/test_sessions.py -v 共 3 项通过。并发复用同一刷新令牌仅成功一次，注销后刷新和访问均为 401。npm run e2e -- login 在本机 Chrome 和 Edge 各通过 1 项，见 [桌面](assets/login.png) 和 [窄屏](assets/login-mobile.png)。
+
+自审核对了凭据散列、数据库撤销版本、Redis 会话期限与刷新锁。切换 Git 分支时 Vite 热重启读取了临时配置，初次浏览器请求被拒且预打包缓存过时，显式绑定 127.0.0.1 并使用 --force 后复测通过。下一步是系统管理与教学范围。
