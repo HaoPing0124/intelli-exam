@@ -12,7 +12,7 @@ interface Setting {
 }
 
 const settings = ref<Setting[]>([])
-const hasScopeSlot = ref(false)
+const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 const { busy, run } = useAction()
 
 async function load() {

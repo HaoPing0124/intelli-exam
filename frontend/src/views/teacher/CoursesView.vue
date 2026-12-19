@@ -29,7 +29,7 @@ const list = ref<Page<Course>>()
 const q = ref('')
 const inspect = ref('')
 const rooms = ref<Room[]>([])
-const hasScopeSlot = ref(false)
+const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 const { run, error, busy } = useAction()
 
 async function load(page = 1) {

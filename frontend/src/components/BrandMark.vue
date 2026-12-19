@@ -11,42 +11,24 @@ defineProps<{ iconOnly?: boolean }>()
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id="ieLogoBg" x1="4" y1="3" x2="36" y2="38" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#1e2a25" />
-          <stop offset="60%" stop-color="#223b42" />
-          <stop offset="100%" stop-color="#2b5d70" />
-        </linearGradient>
-        <linearGradient id="ieLogoPrism" x1="11" y1="11" x2="29" y2="29" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#ffffff" />
-          <stop offset="100%" stop-color="#dceee6" />
-        </linearGradient>
-      </defs>
-      <!-- Rounded architectural squircle base -->
-      <rect x="1.5" y="1.5" width="37" height="37" rx="12" fill="url(#ieLogoBg)" />
+      <!-- Precision Swiss-grid obsidian architectural tile -->
+      <rect x="2" y="2" width="36" height="36" rx="10" fill="#171d1a" />
       <rect
-        x="1.5"
-        y="1.5"
-        width="37"
-        height="37"
-        rx="12"
-        stroke="rgba(255,255,255,0.16)"
+        x="2.5"
+        y="2.5"
+        width="35"
+        height="35"
+        rx="9.5"
+        stroke="rgba(255,255,255,0.12)"
         stroke-width="1"
       />
-      <!-- Minimalist folded open-book / prism geometry -->
-      <path
-        d="M11.5 14.5C11.5 13.4 12.4 12.5 13.5 12.5H18.2C19.3 12.5 20.2 13.4 20.2 14.5V27.5C20.2 26.4 19.3 25.5 18.2 25.5H13.5C12.4 25.5 11.5 24.6 11.5 23.5V14.5Z"
-        fill="url(#ieLogoPrism)"
-        fill-opacity="0.94"
-      />
-      <path
-        d="M28.5 16.5C28.5 15.4 27.6 14.5 26.5 14.5H21.8C20.7 14.5 19.8 15.4 19.8 16.5V27.5C19.8 26.4 20.7 25.5 21.8 25.5H26.5C27.6 25.5 28.5 24.6 28.5 23.5V16.5Z"
-        fill="url(#ieLogoPrism)"
-        fill-opacity="0.62"
-      />
-      <!-- Signature Pistachio-Lime Intelligence Spark Node -->
-      <circle cx="26.5" cy="11.5" r="3.4" fill="#b8eb78" />
-      <circle cx="26.5" cy="11.5" r="5.6" fill="#b8eb78" fill-opacity="0.22" />
+      <!-- Crisp geometric "IE / Exam" architectural monogram (no glow, no clip-art) -->
+      <!-- Left vertical pillar ('I') -->
+      <rect x="11" y="11" width="3.6" height="18" rx="1.8" fill="#ffffff" />
+      <!-- Right structured triple-bar ('E') with precision pistachio accent on top bar -->
+      <rect x="18" y="11" width="11" height="3.4" rx="1.7" fill="#a8e063" />
+      <rect x="18" y="18.3" width="8.5" height="3.4" rx="1.7" fill="#ffffff" fill-opacity="0.92" />
+      <rect x="18" y="25.6" width="11" height="3.4" rx="1.7" fill="#ffffff" fill-opacity="0.92" />
     </svg>
 
     <span v-if="!iconOnly" class="brand-word">
@@ -66,14 +48,14 @@ defineProps<{ iconOnly?: boolean }>()
 }
 
 .brand-emblem {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   flex: none;
   display: block;
-  filter: drop-shadow(0 6px 14px rgba(27, 46, 52, 0.22));
+  filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.14));
   transition:
-    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .is-icon-only {
@@ -81,32 +63,34 @@ defineProps<{ iconOnly?: boolean }>()
 }
 
 .is-icon-only .brand-emblem {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
 }
 
-.brand-lockup:hover .brand-emblem {
-  transform: translateY(-1px) scale(1.04);
-  filter: drop-shadow(0 10px 18px rgba(27, 46, 52, 0.28));
+@media (hover: hover) and (pointer: fine) {
+  .brand-lockup:hover .brand-emblem {
+    transform: translateY(-1px) scale(1.045);
+    filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.2));
+  }
 }
 
 .brand-word {
   display: flex;
   flex-direction: column;
-  line-height: 1.15;
+  line-height: 1.12;
 }
 
 .brand-word strong {
-  font-size: 19px;
-  font-weight: 680;
-  letter-spacing: -0.02em;
+  font-size: 18px;
+  font-weight: 660;
+  letter-spacing: -0.025em;
   color: var(--ink);
 }
 
 .brand-word small {
   font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.15em;
   color: var(--muted);
   margin-top: 2px;
 }

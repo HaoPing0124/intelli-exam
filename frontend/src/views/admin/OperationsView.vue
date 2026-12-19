@@ -27,7 +27,7 @@ const replayBusy = ref(false)
 const error = ref('')
 const replayError = ref('')
 const message = ref('')
-const hasScopeSlot = ref(false)
+const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 let newest = 0
 let stopped = false
 

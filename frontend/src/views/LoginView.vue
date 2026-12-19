@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import {
   PhArrowRight,
   PhArrowUpRight,
@@ -9,14 +9,20 @@ import {
   PhEyeSlash,
   PhCircleNotch,
   PhInfo,
-  PhSparkle,
   PhShieldCheck,
   PhBookOpenText,
+  PhCheckCircle,
+  PhBroadcast,
+  PhChartLineUp,
+  PhLockKey,
+  PhDesktop,
 } from '@phosphor-icons/vue'
 import BrandMark from '../components/BrandMark.vue'
 import ServiceStatus from '../components/ServiceStatus.vue'
 import { useAuth } from '../stores/auth'
 import { normalizeError } from '../api/client'
+
+type RoleHint = 'ADMIN' | 'TEACHER' | 'STUDENT'
 
 const auth = useAuth()
 const account = ref('')
@@ -25,6 +31,53 @@ const visible = ref(false)
 const busy = ref(false)
 const error = ref('')
 const help = ref(false)
+const roleHint = ref<RoleHint>('ADMIN')
+
+const roleOptions: Array<{ id: RoleHint; label: string; placeholder: string; desc: string }> = [
+  {
+    id: 'ADMIN',
+    label: '教务管理',
+    placeholder: '请输入管理员账号（如 admin）',
+    desc: '全校课程巡检、考务调度、角色权限与 AI 网关配额管理',
+  },
+  {
+    id: 'TEACHER',
+    label: '任课教师',
+    placeholder: '请输入教职工工号',
+    desc: '课件溯源命题、智能蓝图组卷、在线监考与成绩分析',
+  },
+  {
+    id: 'STUDENT',
+    label: '在校学生',
+    placeholder: '请输入本人学号',
+    desc: '在线闭卷考试、历史成绩查询、错题本与个性化学习报告',
+  },
+]
+
+const currentRole = computed(
+  () => roleOptions.find((r) => r.id === roleHint.value) ?? roleOptions[0],
+)
+
+const liveActivities = [
+  {
+    course: '《数据结构与算法》期末机考',
+    meta: '计科 2024 级 · 128/132 人在线',
+    tag: '监考正常',
+    tone: 'live',
+  },
+  {
+    course: '《操作系统原理》AI 溯源组卷',
+    meta: '已校验 42 题 · 引用 6 份课程课件',
+    tag: '已审核',
+    tone: 'ok',
+  },
+  {
+    course: '《计算机网络》学情诊断报告',
+    meta: '班均分 84.6 · 3 项薄弱知识点已标定',
+    tag: '已生成',
+    tone: 'info',
+  },
+]
 
 async function login() {
   if (busy.value) return
@@ -42,210 +95,244 @@ async function login() {
 
 <template>
   <main class="sign">
-    <!-- Subtle organic pearl-sage ambient mist -->
+    <!-- Subtle luminous architectural washes -->
     <div class="ambient ambient-a" aria-hidden="true" />
     <div class="ambient ambient-b" aria-hidden="true" />
 
-    <!-- Left: Airy Editorial Showcase inspired by quiet-luxury glass dashboards -->
-    <section class="showcase">
-      <div class="showcase-top">
-        <BrandMark />
-        <span class="edition-pill">
-          <span class="live-dot" />
-          教研版 · 2026
-        </span>
-      </div>
+    <!-- Centered Editorial Split Stage: stays balanced & rich even on 2K/4K displays -->
+    <div class="sign-frame">
+      <!-- Left: Rich Product & Academic Operations Showcase -->
+      <section class="showcase">
+        <header class="showcase-top">
+          <BrandMark />
+          <span class="edition-pill">
+            <span class="live-dot" />
+            2026 学年 · 教务生产集群
+          </span>
+        </header>
 
-      <div class="hero-copy">
-        <h1>
-          让命题、监考与学情，<br />
-          回归清晰与秩序
-        </h1>
-        <p>
-          智考云将课件溯源命题、智能组卷与服务端量化诊断收束于同一安静、高密度的教研空间。
-        </p>
-      </div>
+        <div class="hero-copy">
+          <h1>
+            让命题、监考与学情，<br />
+            回归清晰与秩序
+          </h1>
+          <p>
+            智考云将课件原句溯源命题、智能蓝图组卷与服务端量化诊断收束于同一安静、高密度的教研空间。
+          </p>
 
-      <!-- Tactile Bento Preview inspired by organic glass dashboards -->
-      <div class="bento-stack ie-stagger">
-        <!-- Hero Metric Card with segmented range indicator -->
-        <article class="glass-metric">
-          <div class="gm-head">
-            <div class="gm-score">
-              <strong class="tabular-nums">98.6<small>%</small></strong>
-              <div class="gm-meta">
-                <span class="gm-delta">+12.4% 较上月</span>
-                <span class="gm-sub">课件原句溯源命中率 · 实时校验</span>
-              </div>
-            </div>
-            <span class="arrow-circle" aria-hidden="true">
-              <PhArrowUpRight :size="15" />
+          <div class="pillars" aria-label="核心能力">
+            <span class="pillar">
+              <PhBookOpenText :size="14" weight="duotone" />
+              课件原句溯源
+            </span>
+            <span class="pillar">
+              <PhBroadcast :size="14" weight="duotone" />
+              实时防切屏监考
+            </span>
+            <span class="pillar">
+              <PhChartLineUp :size="14" weight="duotone" />
+              服务端量化报告
             </span>
           </div>
+        </div>
 
-          <!-- Segmented range dot track -->
-          <div class="range-track" aria-hidden="true">
-            <div class="seg seg-stone">
-              <i style="left: 26%; top: 58%" />
-              <i style="left: 62%; top: 40%" />
+        <!-- Centerpiece: Authentic Live Operations Preview Card (eliminates empty middle void) -->
+        <article class="ops-preview">
+          <div class="ops-head">
+            <div class="ops-title">
+              <span class="ops-pulse" />
+              <strong>实时教研与考务动态</strong>
             </div>
-            <div class="seg seg-sand">
-              <i style="left: 34%; top: 48%" />
-              <i style="left: 72%; top: 55%" />
-            </div>
-            <div class="seg seg-sage">
-              <i style="left: 30%; top: 52%" />
-              <span class="pin" style="left: 76%">
-                <em />
-              </span>
-            </div>
+            <span class="ops-badge tabular-nums">3 项活跃任务 · 延迟 18ms</span>
           </div>
-          <div class="range-scale tabular-nums" aria-hidden="true">
-            <span>60%</span>
-            <span>80%</span>
-            <span>90%</span>
-            <strong>98.6%</strong>
-          </div>
+
+          <ul class="ops-list">
+            <li v-for="item in liveActivities" :key="item.course" class="ops-row">
+              <div class="ops-row-main">
+                <b>{{ item.course }}</b>
+                <span>{{ item.meta }}</span>
+              </div>
+              <span class="ops-pill" :class="`tone-${item.tone}`">{{ item.tag }}</span>
+            </li>
+          </ul>
         </article>
 
-        <!-- Twin Organic Tinted Frosted Cards (Muted Olive-Sage & Warm Taupe) -->
+        <!-- Bottom Twin Editorial Metric Cards -->
         <div class="twin-cards">
-          <article class="organic-card organic-sage">
+          <article class="organic-card organic-rose">
             <div class="oc-top">
               <div class="oc-title">
                 <span class="oc-ico"><PhBookOpenText :size="15" weight="duotone" /></span>
-                <span>AI 溯源题库</span>
+                <span>课件溯源命中率</span>
               </div>
               <span class="oc-arrow" aria-hidden="true">
                 <PhArrowUpRight :size="14" />
               </span>
             </div>
             <div class="oc-body">
-              <span class="oc-k">已入库校验题目</span>
+              <span class="oc-k">已入库人工校验题目 12,340 道</span>
               <div class="oc-val-row">
-                <strong class="tabular-nums">12,340</strong>
-                <span>人工审核通过</span>
+                <strong class="tabular-nums">98.6%</strong>
+                <span>+12.4% 较上月</span>
               </div>
             </div>
             <div class="oc-ruler" aria-hidden="true">
-              <span v-for="n in 14" :key="n" :class="{ active: n === 10 }" />
+              <span v-for="n in 14" :key="n" :class="{ active: n === 11 }" />
             </div>
           </article>
 
-          <article class="organic-card organic-taupe">
+          <article class="organic-card organic-teal">
             <div class="oc-top">
               <div class="oc-title">
                 <span class="oc-ico"><PhShieldCheck :size="15" weight="duotone" /></span>
-                <span>AI 网关守护</span>
+                <span>统一 AI 网关守护</span>
               </div>
               <span class="oc-arrow" aria-hidden="true">
                 <PhArrowUpRight :size="14" />
               </span>
             </div>
             <div class="oc-body">
-              <span class="oc-k">四维配额与熔断可用性</span>
+              <span class="oc-k">四维配额与熔断器健康可用性</span>
               <div class="oc-val-row">
                 <strong class="tabular-nums">99.92%</strong>
                 <span>CLOSED</span>
               </div>
             </div>
             <div class="oc-ruler" aria-hidden="true">
-              <span v-for="n in 14" :key="n" :class="{ active: n === 12 }" />
+              <span v-for="n in 14" :key="n" :class="{ active: n === 13 }" />
             </div>
           </article>
         </div>
-      </div>
 
-      <div class="showcase-foot">
-        <span><PhSparkle :size="13" weight="duotone" /> 服务端真实统计注入，杜绝模型编造分数</span>
-      </div>
-    </section>
+        <footer class="showcase-foot">
+          <span>
+            <PhCheckCircle :size="14" weight="duotone" />
+            服务端真实统计注入，杜绝模型编造分数与知识点
+          </span>
+          <span class="foot-ver">TLS 1.3 · 国密口令加盐存储</span>
+        </footer>
+      </section>
 
-    <!-- Right: Floating Frosted White Auth Card -->
-    <section class="signin">
-      <div class="card-shell">
-        <form class="auth-card" @submit.prevent="login">
-          <header class="card-top">
-            <span class="welcome-tag">欢迎回来</span>
-            <h2>登录智考云</h2>
-            <p class="muted">使用学校或教务处分配的账号进入工作空间</p>
+      <!-- Right: Balanced, Grounded Auth Surface -->
+      <section class="signin">
+        <div class="signin-inner">
+          <header class="auth-head">
+            <div class="auth-kicker">统一身份认证</div>
+            <h2>登录工作空间</h2>
+            <p class="muted">{{ currentRole.desc }}</p>
           </header>
 
-          <div class="field-group">
-            <label for="account">账号</label>
-            <div class="input-box">
-              <PhUser :size="17" class="ico" />
-              <input
-                id="account"
-                v-model.trim="account"
-                placeholder="学号、工号或管理员账号"
-                autocomplete="username"
-                required
-                maxlength="60"
-                autocapitalize="off"
-              />
-            </div>
+          <!-- Interactive Role Quick-Switch Hint (pure UX guidance, unified auth endpoint) -->
+          <div class="role-tabs" role="tablist" aria-label="登录身份提示">
+            <button
+              v-for="r in roleOptions"
+              :key="r.id"
+              type="button"
+              role="tab"
+              :aria-selected="roleHint === r.id"
+              class="role-tab"
+              :class="{ active: roleHint === r.id }"
+              @click="roleHint = r.id"
+            >
+              {{ r.label }}
+            </button>
           </div>
 
-          <div class="field-group">
-            <div class="label-row">
-              <label for="password">密码</label>
-              <button
-                type="button"
-                class="forgot"
-                tabindex="-1"
-                :aria-expanded="help"
-                @click="help = !help"
-              >
-                忘记密码？
-              </button>
+          <form class="auth-form" @submit.prevent="login">
+            <div class="field-group">
+              <label for="account">账号</label>
+              <div class="input-box">
+                <PhUser :size="17" class="ico" />
+                <input
+                  id="account"
+                  v-model.trim="account"
+                  :placeholder="currentRole.placeholder"
+                  autocomplete="username"
+                  required
+                  maxlength="60"
+                  autocapitalize="off"
+                />
+              </div>
             </div>
-            <div class="input-box">
-              <PhKeyhole :size="17" class="ico" />
-              <input
-                id="password"
-                v-model="password"
-                :type="visible ? 'text' : 'password'"
-                autocomplete="current-password"
-                required
-                maxlength="72"
-                placeholder="请输入登录密码"
+
+            <div class="field-group">
+              <div class="label-row">
+                <label for="password">密码</label>
+                <button
+                  type="button"
+                  class="forgot"
+                  tabindex="-1"
+                  :aria-expanded="help"
+                  @click="help = !help"
+                >
+                  忘记密码？
+                </button>
+              </div>
+              <div class="input-box">
+                <PhKeyhole :size="17" class="ico" />
+                <input
+                  id="password"
+                  v-model="password"
+                  :type="visible ? 'text' : 'password'"
+                  autocomplete="current-password"
+                  required
+                  maxlength="72"
+                  placeholder="请输入登录密码"
+                />
+                <button
+                  type="button"
+                  class="eye-btn"
+                  tabindex="-1"
+                  :aria-label="visible ? '隐藏密码' : '显示密码'"
+                  @click="visible = !visible"
+                >
+                  <component :is="visible ? PhEyeSlash : PhEye" :size="17" />
+                </button>
+              </div>
+            </div>
+
+            <p v-if="help" class="ui-banner ui-banner-info hint">
+              <PhInfo :size="16" weight="duotone" />
+              <span>请联系本校教务管理员核验身份并重置初始密码。</span>
+            </p>
+            <p v-if="error" role="alert" class="ui-banner ui-banner-danger err">{{ error }}</p>
+
+            <button class="ui-btn ui-btn-accent enter" :disabled="busy">
+              <span>{{ busy ? '正在验证身份…' : '进入工作台' }}</span>
+              <component
+                :is="busy ? PhCircleNotch : PhArrowRight"
+                :size="16"
+                class="enter-arrow"
+                :class="{ 'ie-spin': busy }"
               />
-              <button
-                type="button"
-                class="eye-btn"
-                tabindex="-1"
-                :aria-label="visible ? '隐藏密码' : '显示密码'"
-                @click="visible = !visible"
-              >
-                <component :is="visible ? PhEyeSlash : PhEye" :size="17" />
-              </button>
+            </button>
+          </form>
+
+          <!-- Practical Grounded Info Card -->
+          <div class="auth-notes">
+            <div class="auth-note-item">
+              <span class="note-ico"><PhLockKey :size="15" weight="duotone" /></span>
+              <div>
+                <b>教务账号统一通行</b>
+                <p>首次登录建议前往个人中心修改初始密码，离开公用机房请及时退出。</p>
+              </div>
+            </div>
+            <div class="auth-note-item">
+              <span class="note-ico"><PhDesktop :size="15" weight="duotone" /></span>
+              <div>
+                <b>考试环境建议</b>
+                <p>推荐使用最新版 Chrome / Edge 浏览器访问，以获得完整防切屏监考支持。</p>
+              </div>
             </div>
           </div>
+        </div>
 
-          <p v-if="help" class="ui-banner ui-banner-info hint">
-            <PhInfo :size="16" weight="duotone" />
-            <span>请联系教务管理员核验身份并重置密码。</span>
-          </p>
-          <p v-if="error" role="alert" class="ui-banner ui-banner-danger err">{{ error }}</p>
-
-          <button class="ui-btn ui-btn-accent enter" :disabled="busy">
-            <span>{{ busy ? '正在验证身份…' : '进入工作台' }}</span>
-            <component
-              :is="busy ? PhCircleNotch : PhArrowRight"
-              :size="16"
-              class="enter-arrow"
-              :class="{ 'ie-spin': busy }"
-            />
-          </button>
-        </form>
-      </div>
-
-      <footer>
-        <ServiceStatus />
-        <span>IntelliExam · 智考云</span>
-      </footer>
-    </section>
+        <footer class="signin-foot">
+          <ServiceStatus />
+          <span>IntelliExam · 智考云 v2.4</span>
+        </footer>
+      </section>
+    </div>
   </main>
 </template>
 
@@ -254,52 +341,65 @@ async function login() {
   position: relative;
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 1.28fr) minmax(420px, 0.88fr);
+  place-items: center;
+  padding: clamp(16px, 2.4vw, 32px);
   background:
-    radial-gradient(circle at 12% 14%, rgba(214, 238, 226, 0.55) 0%, transparent 45%),
-    radial-gradient(circle at 86% 18%, rgba(218, 232, 244, 0.48) 0%, transparent 46%),
-    #f3f6f4;
-  padding: 18px;
-  gap: 18px;
+    radial-gradient(circle at 14% 16%, rgba(206, 234, 219, 0.56) 0%, transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(212, 228, 242, 0.48) 0%, transparent 46%),
+    radial-gradient(circle at 52% 96%, rgba(224, 239, 216, 0.36) 0%, transparent 48%),
+    #eff3f1;
   overflow: hidden;
 }
 
-/* Soft organic ambient washes — quiet sage & warm pearl, zero purple/red */
 .ambient {
   position: absolute;
   border-radius: 999px;
-  filter: blur(80px);
+  filter: blur(88px);
   pointer-events: none;
   z-index: 0;
 }
 
 .ambient-a {
-  width: 520px;
-  height: 520px;
-  top: -160px;
+  width: 540px;
+  height: 540px;
+  top: -180px;
   left: -120px;
   background: radial-gradient(circle, rgba(184, 235, 120, 0.24) 0%, rgba(184, 235, 120, 0) 70%);
 }
 
 .ambient-b {
-  width: 480px;
-  height: 480px;
-  bottom: -160px;
-  right: 12%;
-  background: radial-gradient(circle, rgba(109, 138, 168, 0.18) 0%, rgba(109, 138, 168, 0) 70%);
+  width: 520px;
+  height: 520px;
+  bottom: -180px;
+  right: -80px;
+  background: radial-gradient(circle, rgba(72, 124, 152, 0.2) 0%, rgba(72, 124, 152, 0) 70%);
 }
 
-/* Left Airy Editorial Showcase */
-.showcase {
+/* Centered Cohesive Split Frame — stays well-proportioned on 1440p/2K/4K screens */
+.sign-frame {
   position: relative;
   z-index: 1;
-  border-radius: 26px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(246, 247, 245, 0.68) 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 12px 40px -16px rgba(15, 23, 42, 0.08);
-  padding: clamp(26px, 3.2vw, 44px);
+  width: min(100%, 1400px);
+  min-height: min(820px, calc(100dvh - 56px));
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(420px, 0.88fr);
+  gap: 18px;
+  animation: iePopIn 0.54s var(--ease-smooth) both;
+}
+
+/* Left Showcase Surface */
+.showcase {
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 92% 8%, rgba(184, 235, 120, 0.12) 0%, transparent 38%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(246, 249, 247, 0.78) 100%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 20px 54px -22px rgba(15, 23, 42, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  padding: clamp(28px, 3vw, 42px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -311,17 +411,18 @@ async function login() {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .edition-pill {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 12px;
+  padding: 6px 13px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--border-hairline);
-  font-size: 11.5px;
+  font-size: 11.8px;
   font-weight: 560;
   color: var(--ink-secondary);
   box-shadow: var(--shadow-xs);
@@ -331,195 +432,179 @@ async function login() {
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: var(--accent-vivid);
-  box-shadow: 0 0 0 3px rgba(163, 198, 57, 0.22);
+  background: #67b93e;
+  box-shadow: 0 0 0 3px rgba(103, 185, 62, 0.22);
 }
 
 .hero-copy {
-  max-width: 500px;
+  max-width: 580px;
 }
 
 .hero-copy h1 {
-  font-size: clamp(28px, 2.8vw, 40px);
-  font-weight: 680;
+  font-size: clamp(28px, 2.7vw, 40px);
+  font-weight: 660;
   letter-spacing: -0.032em;
-  line-height: 1.18;
+  line-height: 1.16;
   color: var(--ink);
+  margin: 0;
 }
 
 .hero-copy p {
-  margin-top: 12px;
-  font-size: 13.8px;
+  margin: 12px 0 0;
+  font-size: 14px;
   line-height: 1.65;
   color: var(--ink-secondary);
 }
 
-/* Bento Preview Stack */
-.bento-stack {
+.pillars {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.glass-metric {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid var(--border-hairline);
-  border-radius: 22px;
-  padding: 18px 20px;
-  box-shadow: var(--shadow-card);
-  transition:
-    transform 0.26s var(--ease-spring),
-    box-shadow 0.26s var(--ease-smooth),
-    border-color 0.22s var(--ease-smooth);
-}
-
-.glass-metric:hover {
-  transform: translateY(-2.5px);
-  box-shadow: var(--shadow-card-hover);
-  border-color: var(--border-strong);
-}
-
-.gm-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.gm-score {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
   flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
 }
 
-.gm-score strong {
-  font-size: 36px;
-  font-weight: 680;
-  letter-spacing: -0.036em;
-  line-height: 1;
+.pillar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(20, 32, 26, 0.08);
+  font-size: 12px;
+  font-weight: 550;
   color: var(--ink);
 }
 
-.gm-score strong small {
-  font-size: 18px;
-  font-weight: 560;
-  color: var(--muted);
-  margin-left: 2px;
+/* Live Operations Preview Card */
+.ops-preview {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(20, 32, 26, 0.07);
+  border-radius: 22px;
+  padding: 18px 20px;
+  box-shadow:
+    0 12px 32px -16px rgba(15, 23, 42, 0.09),
+    inset 0 1px 0 #ffffff;
+  transition:
+    transform 0.3s var(--ease-smooth),
+    box-shadow 0.3s var(--ease-smooth),
+    border-color 0.24s var(--ease-smooth);
 }
 
-.gm-meta {
+@media (hover: hover) and (pointer: fine) {
+  .ops-preview:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 38px -16px rgba(15, 23, 42, 0.13);
+    border-color: rgba(20, 32, 26, 0.12);
+  }
+}
+
+.ops-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(20, 32, 26, 0.06);
+}
+
+.ops-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.ops-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #5cb840;
+  box-shadow: 0 0 0 3px rgba(92, 184, 64, 0.2);
+}
+
+.ops-badge {
+  font-size: 11.5px;
+  font-weight: 550;
+  color: var(--muted);
+}
+
+.ops-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ops-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: #f6f9f7;
+  border: 1px solid rgba(20, 32, 26, 0.045);
+  transition:
+    background-color 0.2s var(--ease-smooth),
+    transform 0.24s var(--ease-smooth);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ops-row:hover {
+    background: #eef4f0;
+    transform: translateX(2px);
+  }
+}
+
+.ops-row-main {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
-.gm-delta {
-  font-size: 12px;
-  font-weight: 620;
-  color: var(--accent);
+.ops-row-main b {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.gm-sub {
+.ops-row-main span {
   font-size: 11.8px;
   color: var(--muted);
 }
 
-.arrow-circle {
-  width: 30px;
-  height: 30px;
+.ops-pill {
+  flex: none;
+  padding: 3px 10px;
   border-radius: 999px;
-  display: grid;
-  place-items: center;
-  background: var(--bg-subtle);
-  color: var(--ink);
-  border: 1px solid var(--border-hairline);
-  transition:
-    transform 0.24s var(--ease-spring),
-    background 0.18s var(--ease-smooth),
-    color 0.18s var(--ease-smooth);
+  font-size: 11.2px;
+  font-weight: 600;
 }
 
-.glass-metric:hover .arrow-circle {
-  background: var(--obsidian);
-  color: #ffffff;
-  transform: translate(1.5px, -1.5px);
+.tone-live {
+  background: #eaf7dc;
+  color: #2f6b29;
 }
 
-/* Segmented range bar inspired by reference screenshot */
-.range-track {
-  display: grid;
-  grid-template-columns: 1fr 0.9fr 1.1fr;
-  gap: 6px;
-  margin-top: 16px;
+.tone-ok {
+  background: #e9f2f7;
+  color: #275c74;
 }
 
-.seg {
-  position: relative;
-  height: 24px;
-  border-radius: 8px;
-  overflow: visible;
+.tone-info {
+  background: #f2eef6;
+  color: #5b4975;
 }
 
-.seg-stone {
-  background: linear-gradient(90deg, rgba(168, 162, 158, 0.16), rgba(168, 162, 158, 0.24));
-}
-
-.seg-sand {
-  background: linear-gradient(90deg, rgba(196, 178, 146, 0.18), rgba(196, 178, 146, 0.28));
-}
-
-.seg-sage {
-  background: linear-gradient(90deg, rgba(163, 198, 57, 0.18), rgba(132, 178, 36, 0.28));
-}
-
-.seg i {
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: rgba(20, 21, 23, 0.26);
-  transform: translate(-50%, -50%);
-}
-
-.pin {
-  position: absolute;
-  top: -5px;
-  bottom: -4px;
-  width: 1.5px;
-  background: var(--obsidian);
-  transition: transform 0.3s var(--ease-spring);
-}
-
-.glass-metric:hover .pin {
-  transform: translateX(3px);
-}
-
-.pin em {
-  position: absolute;
-  top: -3px;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--obsidian);
-  transform: translateX(-50%);
-}
-
-.range-scale {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 6px;
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.range-scale strong {
-  color: var(--ink);
-  font-weight: 640;
-}
-
-/* Twin Organic Tinted Glass Cards */
+/* Twin Gradient Metric Cards */
 .twin-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -532,34 +617,36 @@ async function login() {
   color: #ffffff;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   position: relative;
   overflow: hidden;
   transition:
-    transform 0.26s var(--ease-spring),
-    box-shadow 0.26s var(--ease-smooth);
+    transform 0.3s var(--ease-smooth),
+    box-shadow 0.3s var(--ease-smooth);
 }
 
-.organic-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 18px 34px -14px rgba(15, 23, 42, 0.26);
+@media (hover: hover) and (pointer: fine) {
+  .organic-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 36px -14px rgba(15, 23, 42, 0.26);
+  }
 }
 
-.organic-sage {
+.organic-rose {
   background:
-    radial-gradient(circle at 86% 14%, rgba(235, 190, 146, 0.48) 0%, transparent 48%),
-    radial-gradient(circle at 14% 12%, rgba(202, 108, 138, 0.52) 0%, transparent 50%),
+    radial-gradient(circle at 86% 14%, rgba(235, 190, 146, 0.44) 0%, transparent 48%),
+    radial-gradient(circle at 14% 12%, rgba(202, 108, 138, 0.48) 0%, transparent 50%),
     linear-gradient(150deg, #b86c86 0%, #6d7496 52%, #2f7490 100%);
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  box-shadow: 0 18px 36px -16px rgba(47, 116, 144, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 16px 34px -16px rgba(47, 116, 144, 0.34);
 }
 
-.organic-taupe {
+.organic-teal {
   background:
-    radial-gradient(circle at 88% 16%, rgba(184, 235, 120, 0.34) 0%, transparent 50%),
-    linear-gradient(148deg, #274857 0%, #2f6c82 55%, #3d8594 100%);
+    radial-gradient(circle at 88% 16%, rgba(184, 235, 120, 0.32) 0%, transparent 50%),
+    linear-gradient(148deg, #254655 0%, #2d687e 55%, #3b8291 100%);
   border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 18px 36px -16px rgba(39, 72, 87, 0.34);
+  box-shadow: 0 16px 34px -16px rgba(37, 70, 85, 0.34);
 }
 
 .oc-top {
@@ -590,17 +677,19 @@ async function login() {
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  background: rgba(20, 21, 23, 0.56);
+  background: rgba(20, 21, 23, 0.46);
   display: grid;
   place-items: center;
   transition:
-    transform 0.24s var(--ease-spring),
-    background 0.18s var(--ease-smooth);
+    transform 0.26s var(--ease-smooth),
+    background-color 0.2s var(--ease-smooth);
 }
 
-.organic-card:hover .oc-arrow {
-  background: var(--obsidian);
-  transform: translate(1.5px, -1.5px) scale(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .organic-card:hover .oc-arrow {
+    background: var(--obsidian);
+    transform: translate(1.5px, -1.5px) scale(1.06);
+  }
 }
 
 .oc-body {
@@ -611,7 +700,7 @@ async function login() {
 
 .oc-k {
   font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.76);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .oc-val-row {
@@ -621,48 +710,46 @@ async function login() {
 }
 
 .oc-val-row strong {
-  font-size: 24px;
+  font-size: 25px;
   font-weight: 660;
   letter-spacing: -0.03em;
 }
 
 .oc-val-row span {
   font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .oc-ruler {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  height: 16px;
-  padding-top: 2px;
+  height: 14px;
 }
 
 .oc-ruler span {
   width: 1.5px;
-  height: 8px;
+  height: 7px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.34);
-  transition: height 0.22s var(--ease-spring);
+  transition: height 0.26s var(--ease-smooth);
 }
 
 .oc-ruler span.active {
-  height: 15px;
+  height: 14px;
   width: 2.5px;
-  background: #e5f39c;
-}
-
-.organic-card:hover .oc-ruler span.active {
-  height: 18px;
+  background: #d7f598;
 }
 
 .showcase-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
   font-size: 12px;
   color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  padding-top: 4px;
 }
 
 .showcase-foot span {
@@ -671,204 +758,291 @@ async function login() {
   gap: 6px;
 }
 
-/* Right Auth Section */
-.signin {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  padding: 18px 16px 8px;
-}
-
-.card-shell {
-  display: grid;
-  place-items: center;
-}
-
-.auth-card {
-  width: min(100%, 396px);
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  border-radius: 26px;
-  padding: 34px 30px 30px;
-  box-shadow: 0 18px 46px -16px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.04);
-  animation: iePopIn 0.42s var(--ease-spring) both;
-}
-
-.card-top {
-  margin-bottom: 24px;
-}
-
-.welcome-tag {
-  display: inline-flex;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-  background: var(--accent-soft);
-  color: var(--accent);
-  border: 1px solid rgba(63, 98, 18, 0.14);
-  margin-bottom: 10px;
-}
-
-h2 {
-  font-size: 22px;
-  font-weight: 680;
-  letter-spacing: -0.028em;
-  color: var(--ink);
-}
-
-.card-top .muted {
-  margin-top: 5px;
-  font-size: 13px;
+.foot-ver {
+  font-size: 11.4px;
   color: var(--muted);
 }
 
+/* Right Elevated White Auth Surface */
+.signin {
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 22px 56px -20px rgba(15, 23, 42, 0.11),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+  padding: clamp(28px, 3.2vw, 42px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.signin-inner {
+  width: min(100%, 420px);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.auth-kicker {
+  display: inline-flex;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11.4px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(51, 107, 67, 0.14);
+  margin-bottom: 10px;
+}
+
+.auth-head h2 {
+  font-size: 25px;
+  font-weight: 680;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.auth-head .muted {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Segmented Apple-style Role Hint Tabs */
+.role-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #f2f5f3;
+  border: 1px solid rgba(20, 32, 26, 0.055);
+}
+
+.role-tab {
+  height: 34px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 12.6px;
+  font-weight: 560;
+  cursor: pointer;
+  transition:
+    background-color 0.22s var(--ease-smooth),
+    color 0.2s var(--ease-smooth),
+    box-shadow 0.22s var(--ease-smooth),
+    transform 0.2s var(--ease-smooth);
+}
+
+.role-tab.active {
+  background: #ffffff;
+  color: var(--ink);
+  font-weight: 620;
+  box-shadow: 0 2px 10px -3px rgba(15, 23, 42, 0.12);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .role-tab:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--ink);
+  }
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
 .field-group {
-  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .label-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 6px;
 }
 
 label {
   font-weight: 580;
-  font-size: 12.5px;
+  font-size: 12.8px;
   color: var(--ink);
-  display: block;
-  margin-bottom: 6px;
-}
-
-.label-row label {
-  margin-bottom: 0;
 }
 
 .forgot {
   font-size: 12px;
   font-weight: 550;
   color: var(--ink-secondary);
-  padding: 2px 7px;
+  padding: 3px 8px;
+  border: none;
+  background: transparent;
   border-radius: 999px;
   cursor: pointer;
-  transition:
-    background 0.16s var(--ease-smooth),
-    color 0.16s var(--ease-smooth),
-    transform 0.16s var(--ease-spring);
 }
 
-.forgot:hover {
-  background: var(--bg-subtle);
-  color: var(--ink);
-}
-
-.forgot:active {
-  transform: scale(0.95);
+@media (hover: hover) and (pointer: fine) {
+  .forgot:hover {
+    background: var(--bg-subtle);
+    color: var(--ink);
+  }
 }
 
 .input-box {
   display: flex;
   align-items: center;
-  border: 1px solid var(--border-strong);
-  padding-left: 13px;
-  gap: 9px;
-  border-radius: 13px;
-  background: #fafafa;
+  height: 46px;
+  border: 1px solid rgba(20, 32, 26, 0.14);
+  padding: 0 6px 0 14px;
+  gap: 10px;
+  border-radius: 14px;
+  background: #f8faf9;
   color: var(--muted);
   transition:
-    border-color var(--dur-fast) var(--ease-smooth),
-    box-shadow var(--dur-fast) var(--ease-smooth),
-    background var(--dur-fast) var(--ease-smooth);
+    border-color 0.2s var(--ease-smooth),
+    box-shadow 0.22s var(--ease-smooth),
+    background-color 0.2s var(--ease-smooth);
 }
 
 .input-box:hover {
-  border-color: rgba(20, 21, 23, 0.24);
+  border-color: rgba(20, 32, 26, 0.24);
   background: #ffffff;
 }
 
 .input-box:focus-within {
   border-color: var(--obsidian);
   background: #ffffff;
-  box-shadow: 0 0 0 3px var(--accent-ring);
+  box-shadow: 0 0 0 3.5px rgba(27, 36, 32, 0.09);
   color: var(--ink);
-}
-
-.ico {
-  flex: none;
 }
 
 .input-box input {
-  background: transparent;
-  border: 0;
-  padding: 11px 10px 11px 0;
-  outline: 0;
-  color: var(--ink);
-  font-size: 13.5px;
   flex: 1;
   min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 14px;
+  color: var(--ink);
 }
 
 .eye-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  color: var(--muted);
-  border-radius: 999px;
   cursor: pointer;
-  transition:
-    color var(--dur-fast) var(--ease-smooth),
-    background var(--dur-fast) var(--ease-smooth),
-    transform var(--dur-fast) var(--ease-spring);
 }
 
-.eye-btn:hover {
-  color: var(--ink);
-  background: var(--bg-subtle);
-}
-
-.eye-btn:active {
-  transform: scale(0.9);
-}
-
-.hint,
-.err {
-  margin-bottom: 14px;
-  font-size: 12px;
+@media (hover: hover) and (pointer: fine) {
+  .eye-btn:hover {
+    background: rgba(20, 32, 26, 0.06);
+    color: var(--ink);
+  }
 }
 
 .enter {
   width: 100%;
-  height: 42px;
-  font-size: 13.8px;
-  margin-top: 8px;
+  height: 46px;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 640;
+  border-radius: 14px;
 }
 
-.enter:hover:not(:disabled) .enter-arrow:not(.ie-spin) {
-  transform: translateX(3px);
+.enter-arrow {
+  transition: transform 0.26s var(--ease-smooth);
 }
 
-footer {
+@media (hover: hover) and (pointer: fine) {
+  .enter:hover:not(:disabled) .enter-arrow:not(.ie-spin) {
+    transform: translateX(3px);
+  }
+}
+
+/* Practical Bottom Info Card inside Auth Surface */
+.auth-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #f5f8f6;
+  border: 1px solid rgba(20, 32, 26, 0.055);
+}
+
+.auth-note-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.note-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid rgba(20, 32, 26, 0.07);
+  color: var(--ink-secondary);
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-top: 1px;
+}
+
+.auth-note-item b {
+  display: block;
+  font-size: 12.2px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.auth-note-item p {
+  margin: 2px 0 0;
+  font-size: 11.6px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.signin-foot {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(20, 32, 26, 0.06);
+  font-size: 12px;
   color: var(--muted);
-  font-size: 11.8px;
-  padding: 0 6px;
 }
 
-@media (max-width: 960px) {
-  .sign {
+.hint,
+.err {
+  margin: 0;
+  font-size: 12.4px;
+}
+
+@media (max-width: 1080px) {
+  .sign-frame {
     grid-template-columns: 1fr;
-    padding: 12px;
+    min-height: auto;
   }
-  .showcase {
-    display: none;
+  .twin-cards {
+    grid-template-columns: 1fr;
   }
 }
 </style>

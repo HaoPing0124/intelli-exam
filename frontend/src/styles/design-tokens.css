@@ -617,27 +617,29 @@ body {
 .ie-stagger > *:nth-child(5) { animation-delay: 205ms; }
 .ie-stagger > *:nth-child(6) { animation-delay: 250ms; }
 
-/* Route Transition */
+/* Route Transition — Apple Materialize Choreography */
 .page-glide-enter-active {
   transition:
-    opacity 0.28s var(--ease-smooth),
-    transform 0.34s var(--ease-smooth);
+    opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .page-glide-leave-active {
   transition:
-    opacity 0.15s var(--ease-smooth),
-    transform 0.16s var(--ease-smooth);
+    opacity 0.18s cubic-bezier(0.32, 0.72, 0, 1),
+    transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .page-glide-enter-from {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(16px) scale(0.992);
+  filter: blur(2.5px);
 }
 
 .page-glide-leave-to {
   opacity: 0;
-  transform: translateY(-5px);
+  transform: translateY(-6px) scale(0.996);
 }
 
 /* ==========================================================================
@@ -1383,48 +1385,77 @@ table.data input:focus {
 
 
 /* ==========================================================================
-   Natural Fluid Table Row Stagger & Universal Tactile Button Micro-Interactions
+   Apple-Grade Fluid Choreography: Deliberate Content/Table Stagger + Hover/Press
    ========================================================================== */
 @keyframes ieRowGlide {
   from {
     opacity: 0;
-    transform: translateY(7px);
+    transform: translateY(14px) scale(0.99);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
+@keyframes iePanelGlide {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.988);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Deliberate, silky staggered reveal for table rows across every page */
 table.data tbody tr,
 .ui-table tbody tr {
-  animation: ieRowGlide 0.34s var(--ease-smooth) both;
+  animation: ieRowGlide 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-table.data tbody tr:nth-child(1), .ui-table tbody tr:nth-child(1) { animation-delay: 25ms; }
-table.data tbody tr:nth-child(2), .ui-table tbody tr:nth-child(2) { animation-delay: 55ms; }
-table.data tbody tr:nth-child(3), .ui-table tbody tr:nth-child(3) { animation-delay: 85ms; }
-table.data tbody tr:nth-child(4), .ui-table tbody tr:nth-child(4) { animation-delay: 115ms; }
-table.data tbody tr:nth-child(5), .ui-table tbody tr:nth-child(5) { animation-delay: 145ms; }
-table.data tbody tr:nth-child(6), .ui-table tbody tr:nth-child(6) { animation-delay: 175ms; }
-table.data tbody tr:nth-child(n + 7), .ui-table tbody tr:nth-child(n + 7) { animation-delay: 205ms; }
+table.data tbody tr:nth-child(1), .ui-table tbody tr:nth-child(1) { animation-delay: 80ms; }
+table.data tbody tr:nth-child(2), .ui-table tbody tr:nth-child(2) { animation-delay: 135ms; }
+table.data tbody tr:nth-child(3), .ui-table tbody tr:nth-child(3) { animation-delay: 190ms; }
+table.data tbody tr:nth-child(4), .ui-table tbody tr:nth-child(4) { animation-delay: 245ms; }
+table.data tbody tr:nth-child(5), .ui-table tbody tr:nth-child(5) { animation-delay: 300ms; }
+table.data tbody tr:nth-child(6), .ui-table tbody tr:nth-child(6) { animation-delay: 355ms; }
+table.data tbody tr:nth-child(7), .ui-table tbody tr:nth-child(7) { animation-delay: 410ms; }
+table.data tbody tr:nth-child(n + 8), .ui-table tbody tr:nth-child(n + 8) { animation-delay: 465ms; }
 
-/* Smooth staggered reveal for cards, ticker, and right vertical panel */
+/* Section-by-section fluid entrance choreography */
 .ie-ticker {
-  animation: ieRowGlide 0.28s var(--ease-smooth) both;
+  animation: iePanelGlide 0.48s cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
 
-.ie-main > .ui-card,
-.ie-main > .panel,
-.ie-main > .sheet {
-  animation: ieRowGlide 0.36s var(--ease-smooth) 55ms both;
+.ie-main > .ui-card:nth-of-type(1),
+.ie-main > .panel:nth-of-type(1),
+.ie-main > .sheet:nth-of-type(1),
+.ie-main > .grid:nth-of-type(1) {
+  animation: iePanelGlide 0.54s cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+}
+
+.ie-main > .ui-card:nth-of-type(2),
+.ie-main > .panel:nth-of-type(2),
+.ie-main > .sheet:nth-of-type(2),
+.ie-main > .grid:nth-of-type(2) {
+  animation: iePanelGlide 0.56s cubic-bezier(0.22, 1, 0.36, 1) 190ms both;
+}
+
+.ie-main > .ui-card:nth-of-type(n + 3),
+.ie-main > .panel:nth-of-type(n + 3),
+.ie-main > .sheet:nth-of-type(n + 3) {
+  animation: iePanelGlide 0.58s cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
 }
 
 .ie-vpanel {
-  animation: ieRowGlide 0.4s var(--ease-smooth) 90ms both;
+  animation: iePanelGlide 0.58s cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
 }
 
-/* Universal soft tactile feedback on every clickable button & control */
+/* Apple-Grade Button & Interactive Control Hover + Pointer-Down Physics */
 button:not(:disabled),
 a.btn,
 a.ui-btn,
@@ -1433,28 +1464,57 @@ a.ie-vp-btn,
 a.vp-action,
 .el-button {
   transition:
-    transform 0.22s var(--ease-smooth),
-    background-color 0.2s var(--ease-smooth),
-    background 0.2s var(--ease-smooth),
-    box-shadow 0.22s var(--ease-smooth),
-    border-color 0.2s var(--ease-smooth),
-    color 0.18s var(--ease-smooth),
-    opacity 0.18s var(--ease-smooth);
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):not(.scrim):not(.role-tab):not(.eye-btn):hover,
+  a.btn:hover,
+  a.ui-btn:hover,
+  a.ie-vp-btn:hover,
+  a.vp-action:hover,
+  .el-button:not(.is-disabled):hover {
+    transform: translateY(-2px) scale(1.015);
+    box-shadow: 0 10px 22px -8px rgba(15, 23, 42, 0.16);
+  }
+
+  .btn.primary:not(:disabled):hover,
+  .ui-btn-accent:not(:disabled):hover {
+    transform: translateY(-2px) scale(1.018);
+    box-shadow:
+      0 12px 26px -8px rgba(120, 188, 66, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  a.link:hover,
+  button.link:not(:disabled):hover {
+    transform: translateY(-1px) scale(1.02);
+    background: rgba(20, 32, 26, 0.09);
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.12);
+  }
+}
+
+/* Instant tactile press on pointer-down (Apple HIG 110ms) */
 button:not(:disabled):active,
 a.btn:active,
 a.ui-btn:active,
 a.link:active,
 a.ie-vp-btn:active,
 a.vp-action:active,
-.el-button:active {
-  transform: scale(0.975) translateY(0.5px);
+.el-button:not(.is-disabled):active {
+  transform: scale(0.965) translateY(0.5px);
+  transition-duration: 110ms;
 }
 
-/* Subtle soft sheen sweep on primary/accent buttons */
+/* Soft specular sheen sweep on primary/accent CTAs */
 .btn.primary,
 .ui-btn-accent {
+  position: relative;
   overflow: hidden;
 }
 
@@ -1463,13 +1523,23 @@ a.vp-action:active,
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.36) 50%, transparent 75%);
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.42) 50%, transparent 75%);
   transform: translateX(-130%);
-  transition: transform 0.6s var(--ease-smooth);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
-.btn.primary:hover:not(:disabled)::after,
-.ui-btn-accent:hover:not(:disabled)::after {
-  transform: translateX(130%);
+@media (hover: hover) and (pointer: fine) {
+  .btn.primary:hover:not(:disabled)::after,
+  .ui-btn-accent:hover:not(:disabled)::after {
+    transform: translateX(130%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -20,7 +20,7 @@ const loading = ref(false)
 const error = ref('')
 const data = ref<AiLearningReportResponse | null>(null)
 const refreshKey = ref(0)
-const hasScopeSlot = ref(false)
+const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 onMounted(() => {
   hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
 })

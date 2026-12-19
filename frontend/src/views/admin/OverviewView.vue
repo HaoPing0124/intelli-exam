@@ -25,7 +25,7 @@ interface Overview {
 
 const auth = useAuth()
 const summary = ref<Overview>()
-const hasScopeSlot = ref(false)
+const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 const refreshKey = ref(0)
 const { run, error, busy } = useAction()
 

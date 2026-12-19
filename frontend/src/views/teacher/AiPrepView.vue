@@ -407,7 +407,7 @@ import {
 } from '../../api/ai'
 
 const { choices, courseId } = useCourses()
-const hasScopeSlot = ref(false)
+const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 onMounted(() => {
   hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
 })

@@ -33,7 +33,7 @@ const tabOptions = [
   { label: '菜单设置', value: 'menus' },
 ]
 const modal = ref(false)
-const hasScopeSlot = ref(false)
+const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 const blank = (): Role => ({ code: '', name: '', kind: 'TEACHER', permissions: [] })
 const draft = ref(blank())
 const { run, busy } = useAction()

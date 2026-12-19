@@ -19,7 +19,7 @@ interface Log {
 
 const rows = ref<Page<Log>>()
 const kind = ref<'operation' | 'login'>('operation')
-const hasScopeSlot = ref(false)
+const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 const { busy, run, error } = useAction()
 
 const kindOptions = [

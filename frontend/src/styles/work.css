@@ -433,7 +433,7 @@
   line-height: 1.15;
   color: var(--ink);
   margin: 0;
-  animation: ieFadeUp 0.28s var(--ease-smooth) both;
+  animation: ieFadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .stage-scope-slot {
@@ -472,13 +472,15 @@
 
 .route-loader.active {
   opacity: 1;
-  animation: ieRouteSweep 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  box-shadow: 0 1px 10px rgba(94, 199, 157, 0.45);
+  animation: ieRouteSweep 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes ieRouteSweep {
-  0% { transform: scaleX(0.08); }
-  65% { transform: scaleX(0.84); }
-  100% { transform: scaleX(1); }
+  0% { transform: scaleX(0.04); opacity: 0.95; }
+  45% { transform: scaleX(0.68); opacity: 1; }
+  82% { transform: scaleX(0.94); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
 }
 
 .page {

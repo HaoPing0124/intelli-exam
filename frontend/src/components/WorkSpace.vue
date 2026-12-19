@@ -29,6 +29,7 @@ import { available, homeOf } from '../router'
 import { get, post, type Page } from '../api/client'
 import { formatTime, useAction } from '../api/actions'
 import BrandMark from './BrandMark.vue'
+import UserAvatar from './UserAvatar.vue'
 import PagerNav from './PagerNav.vue'
 const props = defineProps<{ profile: Profile }>()
 const auth = useAuth(),
@@ -112,11 +113,14 @@ watch(
   () => {
     open.value = false
     document.title = title.value + ' · 智考云'
-    switching.value = true
+    switching.value = false
+    requestAnimationFrame(() => {
+      switching.value = true
+    })
     if (switchTimer) clearTimeout(switchTimer)
     switchTimer = setTimeout(() => {
       switching.value = false
-    }, 360)
+    }, 640)
   },
   { immediate: true },
 )
@@ -185,7 +189,7 @@ async function mark(n: Notice) {
       <div class="identity">
         <span class="rail-divider" role="separator" aria-hidden="true" />
         <RouterLink to="/profile" class="rail-item" aria-label="个人中心">
-          <span class="avatar">{{ profile.displayName[0] }}</span>
+          <UserAvatar :kind="profile.kind" :size="36" :name="profile.displayName" />
           <span class="id-text">
             <b>{{ profile.displayName }}</b>
             <small>{{ profile.account }}</small>
@@ -237,7 +241,7 @@ async function mark(n: Notice) {
             <PhBell :size="19" /><i v-if="notes?.items.some((x) => !x.readAt)"></i>
           </button>
           <RouterLink class="top-user" to="/profile">
-            <span class="top-user-dot">{{ profile.displayName[0] }}</span>
+            <UserAvatar :kind="profile.kind" :size="24" :name="profile.displayName" />
             <span>{{ profile.displayName }}</span>
           </RouterLink>
         </div>
@@ -252,7 +256,9 @@ async function mark(n: Notice) {
       <main class="page">
         <RouterView v-slot="{ Component }">
           <Transition name="page-glide" mode="out-in">
-            <component :is="Component" :key="route.path" />
+            <div v-if="Component" :key="route.path" class="page-transition-shell">
+              <component :is="Component" />
+            </div>
           </Transition>
         </RouterView>
       </main>

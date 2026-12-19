@@ -24,7 +24,7 @@ const error = ref('')
 const overview = ref<AiAdminOverview | null>(null)
 const calls = ref<Page<AiCallLog> | null>(null)
 const refreshKey = ref(0)
-const hasScopeSlot = ref(false)
+const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 const railTab = ref<'quota' | 'providers'>('quota')
 
 const dayOptions = [

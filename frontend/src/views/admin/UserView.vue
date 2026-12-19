@@ -26,7 +26,7 @@ const q = ref('')
 const dialog = ref(false)
 const batch = ref(false)
 const raw = ref('')
-const hasScopeSlot = ref(false)
+const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 const editing = ref<User>()
 
 const blank = () => ({
