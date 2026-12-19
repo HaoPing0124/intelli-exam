@@ -108,38 +108,66 @@ export interface NlPaperProposal {
 export interface MaterialItem {
   id: string
   courseId: string
-  pointId?: string | null
   title: string
   fileName: string
-  mime: string
+  fileExt?: string
+  status?: string
   activeVersionId?: string | null
   versionNo?: number | null
   chunkCount?: number | null
-  indexMode?: string | null
+  embeddingModel?: string | null
+  vectorDim?: number | null
   updatedAt: string
 }
 
 export interface MaterialChunkHit {
-  chunkId: string
-  materialId: string
-  versionId: string
-  title: string
-  locator: string
+  chunkId: number | string
+  materialId: number | string
+  versionId: number | string
+  title?: string
+  location: string
   score: number
   content: string
+  accessible?: boolean
+  reason?: string
 }
 
 export interface MaterialSearchResult {
   mode: string
-  hits: MaterialChunkHit[]
+  embeddingModel?: string
+  chunks: MaterialChunkHit[]
 }
 
 export interface CitationEvidence {
-  chunkId: string
-  materialId?: string
+  id?: string
+  chunkId: string | number
+  materialId?: string | number
+  materialVersionId?: string | number
   title?: string
-  locator?: string
-  quote: string
+  location: string
+  quoteText?: string
+  quote?: string
+  accessible?: boolean
+}
+
+export interface DraftPayload {
+  kind: 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE' | 'SHORT'
+  stem: string
+  difficulty: 'EASY' | 'MEDIUM' | 'HARD'
+  points: number
+  options: { id: string; content: string }[]
+  correct: string[]
+  referenceText?: string | null
+  explanation?: string | null
+  partialCredit?: boolean | null
+  rubric?: {
+    id: string
+    label: string
+    points: number
+    equivalents?: string
+    deduction?: string
+    maxDeduction?: number
+  }[]
 }
 
 export interface GeneratedDraftRow {
@@ -149,26 +177,26 @@ export interface GeneratedDraftRow {
   kind: 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE' | 'SHORT'
   difficulty: 'EASY' | 'MEDIUM' | 'HARD'
   status: 'DRAFT' | 'APPROVED' | 'REJECTED'
-  stem: string
-  points: number
-  options: { id: string; content: string }[]
-  correct: string[]
-  referenceText: string
-  explanation: string
-  rubric: {
-    id: string
-    label: string
-    points: number
-    equivalents?: string
-    deduction?: string
-    maxDeduction?: number
-  }[]
+  duplicateWarning?: boolean
+  payload?: DraftPayload | null
+  payloadJson?: string
   citations: CitationEvidence[]
-  duplicateWarning?: string | null
   model?: string
   traceId?: string
-  approvedQuestionId?: string | null
+  questionId?: string | null
+  questionVersionId?: string | null
   createdAt: string
+}
+
+export interface GenerateDraftResult {
+  draftId: string
+  valid: boolean
+  duplicateWarning: boolean
+  errors: string[]
+  payload: DraftPayload
+  citations: CitationEvidence[]
+  model: string
+  traceId: string
 }
 
 export const aiAdminApi = {
@@ -213,42 +241,38 @@ export const questionGenApi = {
   generate: async (body: {
     courseId: string
     bankId: string
-    query: string
+    pointId?: string
+    topic: string
     kind: 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE' | 'SHORT'
     difficulty?: 'EASY' | 'MEDIUM' | 'HARD'
-    points?: number
-    count?: number
     topK?: number
+    requireEvidence?: boolean
   }) => {
-    const res = await http.post<
-      Envelope<{
-        drafts: GeneratedDraftRow[]
-        searchMode: string
-        model: string
-        traceId: string
-        warnings?: string[]
-      }>
-    >('/ai/questions/generate', body, { timeout: 60000 })
+    const res = await http.post<Envelope<GenerateDraftResult>>(
+      '/ai/questions/generate',
+      {
+        courseId: Number(body.courseId),
+        bankId: Number(body.bankId),
+        ...(body.pointId ? { pointId: Number(body.pointId) } : {}),
+        topic: body.topic,
+        kind: body.kind,
+        difficulty: body.difficulty,
+        topK: body.topK,
+        requireEvidence: body.requireEvidence ?? true,
+      },
+      { timeout: 60000 },
+    )
     return res.data.data
   },
   listDrafts: (courseId: string, status?: string) =>
     get<GeneratedDraftRow[]>('/ai/questions/drafts', { courseId, status }),
-  updateDraft: (
-    id: string,
-    body: {
-      stem: string
-      difficulty: 'EASY' | 'MEDIUM' | 'HARD'
-      points: number
-      options: { id: string; content: string }[]
-      correct: string[]
-      referenceText: string
-      explanation: string
-    },
-  ) => put<GeneratedDraftRow>(`/ai/questions/drafts/${id}`, body),
+  updateDraft: (id: string, payload: DraftPayload) =>
+    put<{ draftId: string; duplicateWarning: boolean }>(`/ai/questions/drafts/${id}`, { payload }),
   approve: (id: string, pointIds: string[] = []) =>
-    post<{ questionId: string; versionId: string }>(`/ai/questions/drafts/${id}/approve`, {
-      pointIds,
-    }),
+    post<{ draftId: string; questionId: string; versionId: string }>(
+      `/ai/questions/drafts/${id}/approve`,
+      { pointIds: pointIds.map((p) => Number(p)) },
+    ),
   reject: (id: string) => post<void>(`/ai/questions/drafts/${id}/reject`, {}),
 }
 

@@ -172,7 +172,7 @@ describe('AI 前端页面组件交互测试', () => {
   it('AiPrepView 加载课件与草稿列表并支持草稿人工审核入库与驳回', async () => {
     vi.mocked(get).mockResolvedValue([{ id: '20', name: '算法主库' }])
     vi.mocked(materialApi.list).mockResolvedValue([
-      { id: '30', courseId: '10', title: '动态规划讲义', fileName: 'dp.docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', versionNo: 1, chunkCount: 4, indexMode: 'LEXICAL', updatedAt: '2026-12-19T06:00:00Z' },
+      { id: '30', courseId: '10', title: '动态规划讲义', fileName: 'dp.docx', fileExt: 'docx', status: 'READY', versionNo: 1, chunkCount: 4, embeddingModel: null, updatedAt: '2026-12-19T06:00:00Z' },
     ])
     vi.mocked(questionGenApi.listDrafts).mockResolvedValue([
       {
@@ -181,22 +181,27 @@ describe('AI 前端页面组件交互测试', () => {
         bankId: '20',
         kind: 'SINGLE',
         difficulty: 'MEDIUM',
-        points: 5,
         status: 'DRAFT',
-        stem: '动态规划的两大核心性质是什么？',
-        options: [
-          { id: 'A', content: '最优子结构与重叠子问题' },
-          { id: 'B', content: '随机性与不可逆性' },
-        ],
-        correct: ['A'],
-        referenceText: '',
-        rubric: [],
+        duplicateWarning: false,
+        payload: {
+          kind: 'SINGLE',
+          stem: '动态规划的两大核心性质是什么？',
+          difficulty: 'MEDIUM',
+          points: 5,
+          options: [
+            { id: 'A', content: '最优子结构与重叠子问题' },
+            { id: 'B', content: '随机性与不可逆性' },
+          ],
+          correct: ['A'],
+          referenceText: '',
+          explanation: '见讲义第 3 页',
+          rubric: [],
+        },
         createdAt: '2026-12-19T06:00:00Z',
-        explanation: '见讲义第 3 页',
-        citations: [{ chunkId: '101', title: '动态规划讲义', locator: '第 3 页', quote: '最优子结构与重叠子问题' }],
+        citations: [{ chunkId: '101', title: '动态规划讲义', location: '第 3 页', quoteText: '最优子结构与重叠子问题', accessible: true }],
       },
     ])
-    vi.mocked(questionGenApi.approve).mockResolvedValue({ questionId: '501', versionId: '502' })
+    vi.mocked(questionGenApi.approve).mockResolvedValue({ draftId: '40', questionId: '501', versionId: '502' })
     vi.mocked(questionGenApi.reject).mockResolvedValue(undefined)
 
     await mountView(AiPrepView, ['ai.teach', 'question.manage'])

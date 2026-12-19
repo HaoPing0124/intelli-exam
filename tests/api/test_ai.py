@@ -66,7 +66,7 @@ class AiModuleTest(unittest.TestCase):
                 payload,
             )
             material_id = str(created["materialId"])
-            self.assertEqual(1, created["version"])
+            self.assertEqual(1, created["versionNo"])
             self.assertGreaterEqual(created["chunkCount"], 1)
             hits2 = self.teacher.post("/ai/materials/search", {
                 "courseId": int(self.course),
@@ -78,7 +78,8 @@ class AiModuleTest(unittest.TestCase):
             chunk = self.teacher.get(f"/ai/materials/chunks/{chunk_id}")
             self.assertEqual(material_id, str(chunk["materialId"]))
             self.teacher.call("DELETE", f"/ai/materials/{material_id}")
-            self.teacher.get(f"/ai/materials/chunks/{chunk_id}", expect=404)
+            revoked = self.teacher.get(f"/ai/materials/chunks/{chunk_id}")
+            self.assertFalse(revoked["accessible"])
         except AssertionError as err:
             # 确认未配置私有存储时的显式 503 降级
             self.assertEqual(503, err.args[0][2])

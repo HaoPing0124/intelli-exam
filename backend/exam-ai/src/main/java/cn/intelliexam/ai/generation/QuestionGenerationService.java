@@ -154,15 +154,26 @@ public class QuestionGenerationService {
                 : db.list("select * from ai_generation_draft where course_id=? and status=? order by id desc limit 100",
                 courseId, status.trim().toUpperCase(Locale.ROOT));
         for (var r : rows) {
+            String pj = r.str("payloadJson");
+            if (pj != null && !pj.isBlank()) {
+                try {
+                    r.with("payload", JSON.readValue(pj, QuestionDraftValidator.DraftPayload.class));
+                } catch (RuntimeException ignored) {
+                    r.with("payload", null);
+                }
+            }
             var evs = db.list("""
                     select e.id, e.material_id, e.material_version_id, e.chunk_id, e.location, e.quote_text,
-                           (m.revoked_at is null and c.deleted_at is null) as accessible
+                           m.title, (m.revoked_at is null and c.deleted_at is null) as `accessible`
                     from question_evidence e
                     join material m on m.id = e.material_id
                     join material_chunk c on c.id = e.chunk_id
                     where e.draft_id = ?
                     order by e.id
                     """, r.id());
+            for (var ev : evs) {
+                ev.with("accessible", ev.yes("accessible"));
+            }
             r.with("citations", evs);
         }
         return rows;

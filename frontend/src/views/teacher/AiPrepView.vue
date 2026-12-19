@@ -52,7 +52,7 @@
               </td>
               <td>v{{ m.versionNo ?? 1 }}</td>
               <td>{{ m.chunkCount ?? 0 }}</td>
-              <td>{{ m.indexMode || 'LEXICAL' }}</td>
+              <td>{{ m.embeddingModel ? 'VECTOR' : 'LEXICAL' }}</td>
               <td>
                 <button class="btn danger sm" type="button" @click="revokeMaterial(m)">撤回删除</button>
               </td>
@@ -77,8 +77,8 @@
           <ul v-if="hits.length" class="hit-list">
             <li v-for="h in hits" :key="h.chunkId" class="hit-item">
               <div class="hit-head">
-                <strong>{{ h.title }}</strong>
-                <span class="badge">{{ h.locator }}</span>
+                <strong>{{ h.title || '课件片段' }}</strong>
+                <span class="badge">{{ h.location }}</span>
                 <span class="meta">相关度 {{ h.score.toFixed(3) }}</span>
               </div>
               <p class="hit-text">{{ h.content }}</p>
@@ -120,12 +120,8 @@
               </select>
             </label>
             <label class="field">
-              <span>分值</span>
-              <input v-model.number="genPoints" class="input" type="number" min="1" max="50" />
-            </label>
-            <label class="field">
-              <span>题数</span>
-              <input v-model.number="genCount" class="input" type="number" min="1" max="5" />
+              <span>检索片段数</span>
+              <input v-model.number="genTopK" class="input" type="number" min="1" max="10" />
             </label>
           </div>
           <label class="field">
@@ -165,10 +161,10 @@
               <div>
                 <span class="badge">{{ kindLabel[d.kind] || d.kind }}</span>
                 <span class="badge">{{ d.difficulty }}</span>
-                <span class="badge">{{ d.points }} 分</span>
+                <span class="badge">{{ d.payload?.points ?? 2 }} 分</span>
                 <span class="badge" :class="d.status.toLowerCase()">{{ statusLabel[d.status] }}</span>
               </div>
-              <span v-if="d.duplicateWarning" class="warn-tag">{{ d.duplicateWarning }}</span>
+              <span v-if="d.duplicateWarning" class="warn-tag">检测到相似题干，入库前请核对</span>
             </header>
 
             <div v-if="editingId === d.id" class="edit-box">
@@ -186,22 +182,23 @@
               </div>
             </div>
             <div v-else>
-              <p class="stem">{{ d.stem }}</p>
-              <ul v-if="d.options?.length" class="opts">
-                <li v-for="opt in d.options" :key="opt.id">
+              <p class="stem">{{ d.payload?.stem || '（草稿题干待补充）' }}</p>
+              <ul v-if="d.payload?.options?.length" class="opts">
+                <li v-for="opt in d.payload.options" :key="opt.id">
                   <strong>{{ opt.id }}.</strong> {{ opt.content }}
-                  <span v-if="d.correct?.includes(opt.id)" class="correct-tag">（正确答案）</span>
+                  <span v-if="d.payload?.correct?.includes(opt.id)" class="correct-tag">（正确答案）</span>
                 </li>
               </ul>
-              <p v-if="d.referenceText" class="meta"><strong>参考答案：</strong>{{ d.referenceText }}</p>
-              <p v-if="d.explanation" class="meta"><strong>解析：</strong>{{ d.explanation }}</p>
+              <p v-if="d.payload?.referenceText" class="meta"><strong>参考答案：</strong>{{ d.payload.referenceText }}</p>
+              <p v-if="d.payload?.explanation" class="meta"><strong>解析：</strong>{{ d.payload.explanation }}</p>
             </div>
 
             <div v-if="d.citations?.length" class="citations">
               <div class="meta"><strong>课件溯源引文（{{ d.citations.length }} 条）：</strong></div>
               <div v-for="(c, idx) in d.citations" :key="idx" class="cite-row">
-                <span class="badge">{{ c.title || '课件' }} · {{ c.locator || c.chunkId }}</span>
-                <span>“{{ c.quote }}”</span>
+                <span class="badge">{{ c.title || '课件' }} · {{ c.location || c.chunkId }}</span>
+                <span v-if="c.accessible === false" class="warn-tag">（原课件已撤权，出处不可访问）</span>
+                <span v-else>“{{ c.quoteText || c.quote }}”</span>
               </div>
             </div>
 
@@ -252,8 +249,7 @@ const searchQuery = ref('')
 
 const genKind = ref<'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE' | 'SHORT'>('SINGLE')
 const genDifficulty = ref<'EASY' | 'MEDIUM' | 'HARD'>('MEDIUM')
-const genPoints = ref(5)
-const genCount = ref(2)
+const genTopK = ref(5)
 const genQuery = ref('')
 const statusFilter = ref('')
 
@@ -282,7 +278,7 @@ function onFile(ev: Event) {
 
 async function loadBanks() {
   if (!courseId.value) return
-  banks.value = await get<Bank[]>(`/courses/${courseId.value}/banks`)
+  banks.value = await get<Bank[]>('/question-banks', { courseId: courseId.value })
   if (!banks.value.some((b) => b.id === bankId.value)) {
     bankId.value = banks.value[0]?.id || ''
   }
@@ -357,7 +353,7 @@ async function runSearch() {
   try {
     const res = await materialApi.search(courseId.value, searchQuery.value.trim(), 5)
     searchMode.value = res.mode
-    hits.value = res.hits
+    hits.value = res.chunks || []
   } catch (e) {
     error.value = describeError(e)
   } finally {
@@ -374,13 +370,13 @@ async function generateDrafts() {
     const res = await questionGenApi.generate({
       courseId: courseId.value,
       bankId: bankId.value,
-      query: genQuery.value.trim(),
+      topic: genQuery.value.trim(),
       kind: genKind.value,
       difficulty: genDifficulty.value,
-      points: genPoints.value,
-      count: genCount.value,
+      topK: genTopK.value,
+      requireEvidence: true,
     })
-    notice.value = `已生成 ${res.drafts.length} 道待审核草稿（模型：${res.model}）`
+    notice.value = `已生成待审核草稿 #${res.draftId}（模型：${res.model}）`
     await loadDrafts()
   } catch (e) {
     error.value = describeError(e)
@@ -391,21 +387,24 @@ async function generateDrafts() {
 
 function startEdit(d: GeneratedDraftRow) {
   editingId.value = d.id
-  editForm.stem = d.stem
-  editForm.explanation = d.explanation || ''
+  editForm.stem = d.payload?.stem || ''
+  editForm.explanation = d.payload?.explanation || ''
 }
 
 async function saveEdit(d: GeneratedDraftRow) {
   error.value = ''
   try {
     await questionGenApi.updateDraft(d.id, {
+      kind: d.payload?.kind || d.kind,
       stem: editForm.stem,
-      difficulty: d.difficulty,
-      points: d.points,
-      options: d.options || [],
-      correct: d.correct || [],
-      referenceText: d.referenceText || '',
+      difficulty: d.payload?.difficulty || d.difficulty,
+      points: d.payload?.points ?? 2,
+      options: d.payload?.options || [],
+      correct: d.payload?.correct || [],
+      referenceText: d.payload?.referenceText || '',
       explanation: editForm.explanation,
+      partialCredit: d.payload?.partialCredit ?? null,
+      rubric: d.payload?.rubric || [],
     })
     editingId.value = ''
     notice.value = '草稿修改已保存'

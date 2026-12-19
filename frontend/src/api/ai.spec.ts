@@ -32,13 +32,13 @@ describe('AI API contracts (R20/R11/R18/R10/R12)', () => {
   it('calls R18 material search and revoke endpoints', async () => {
     const postSpy = vi
       .spyOn(http, 'post')
-      .mockResolvedValue({ data: { code: 'OK', data: { mode: 'LEXICAL', hits: [] } } })
+      .mockResolvedValue({ data: { code: 'OK', data: { mode: 'LEXICAL_FALLBACK', chunks: [] } } })
     const delSpy = vi
       .spyOn(http, 'delete')
       .mockResolvedValue({ data: { code: 'OK', data: null } })
 
     const res = await materialApi.search('101', '死锁', 5)
-    expect(res.mode).toBe('LEXICAL')
+    expect(res.mode).toBe('LEXICAL_FALLBACK')
     expect(postSpy).toHaveBeenCalledWith(
       '/ai/materials/search',
       { courseId: '101', query: '死锁', topK: 5 },
@@ -56,7 +56,7 @@ describe('AI API contracts (R20/R11/R18/R10/R12)', () => {
     await questionGenApi.approve('55', ['10'])
     expect(postSpy).toHaveBeenCalledWith(
       '/ai/questions/drafts/55/approve',
-      { pointIds: ['10'] },
+      { pointIds: [10] },
       expect.anything(),
     )
 
