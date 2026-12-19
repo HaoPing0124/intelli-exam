@@ -210,6 +210,8 @@ onUnmounted(() => {
 }
 
 .period-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
   padding: 4px 11px;
   border-radius: 999px;
   font-size: 11.5px;

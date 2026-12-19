@@ -5,46 +5,46 @@
 
 :root {
   /* Luminous Atmospheric Surfaces */
-  --bg-canvas: #f2f4f7;
-  --bg-surface: rgba(255, 255, 255, 0.82);
+  --bg-canvas: #f3f6f4;
+  --bg-surface: rgba(255, 255, 255, 0.96);
   --bg-surface-solid: #ffffff;
-  --bg-glass: rgba(255, 255, 255, 0.72);
+  --bg-glass: rgba(255, 255, 255, 0.84);
   --bg-subtle: rgba(20, 21, 23, 0.045);
   --bg-muted: rgba(20, 21, 23, 0.085);
 
   /* Ink & Frosted Highlight Borders */
-  --ink: #121316;
-  --ink-secondary: #474d59;
-  --muted: #7c828f;
-  --border-hairline: rgba(18, 19, 22, 0.065);
-  --border-strong: rgba(18, 19, 22, 0.13);
+  --ink: #1b2420;
+  --ink-secondary: #53605b;
+  --muted: #84918c;
+  --border-hairline: rgba(20, 32, 26, 0.065);
+  --border-strong: rgba(20, 32, 26, 0.13);
   --border-glass: rgba(255, 255, 255, 0.86);
   --line: rgba(18, 19, 22, 0.08);
 
   /* Obsidian Primary + Restrained Botanical Lime-Chartreuse Jewelry Accent */
-  --obsidian: #121316;
-  --obsidian-hover: #24262c;
+  --obsidian: #1b2420;
+  --obsidian-hover: #2b3832;
 
-  --accent: #3d5a12;
-  --accent-vivid: #c9ea3b;
-  --accent-lime-deep: #84a924;
-  --accent-hover: #2f460d;
-  --accent-soft: #eef5d8;
+  --accent: #336b43;
+  --accent-vivid: #b8eb78;
+  --accent-lime-deep: #6bb546;
+  --accent-hover: #285736;
+  --accent-soft: #eaf7dc;
   --accent-ring: rgba(18, 19, 22, 0.12);
-  --tint: #eef5d8;
+  --tint: #eaf7dc;
 
   /* Muted Editorial Semantic Tones */
   --success: #2a6b38;
   --success-soft: rgba(226, 245, 231, 0.9);
-  --warn: #8f5f16;
+  --warn: #c4841d;
   --warn-soft: rgba(252, 244, 224, 0.92);
   --danger: #9c3b3b;
   --danger-soft: rgba(252, 238, 238, 0.92);
-  --info: #3d5a12;
-  --info-soft: rgba(238, 245, 216, 0.9);
+  --info: #2e768f;
+  --info-soft: rgba(232, 244, 248, 0.92);
 
   /* Generous Squircle-Inspired Radius Scale */
-  --radius-card: 26px;
+  --radius-card: 22px;
   --radius-panel: 20px;
   --radius-control: 14px;
   --radius-sm: 10px;
@@ -295,11 +295,11 @@ body {
   border-color: rgba(61, 90, 18, 0.18);
   color: var(--obsidian);
   font-weight: 620;
-  box-shadow: 0 6px 18px -6px rgba(163, 198, 57, 0.55);
+  box-shadow: 0 6px 18px -6px rgba(140, 206, 86, 0.45);
 }
 
 .ui-btn-accent:hover:not(:disabled) {
-  background: #d3f14a;
+  background: #c7f28e;
   border-color: rgba(61, 90, 18, 0.25);
 }
 
