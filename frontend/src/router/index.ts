@@ -39,6 +39,11 @@ const pages: RouteRecordRaw[] = [
     component: () => import('../views/admin/AiUsageView.vue'),
   },
   {
+    path: '/teach/ai',
+    meta: { grant: 'ai.teach' },
+    component: () => import('../views/teacher/AiPrepView.vue'),
+  },
+  {
     path: '/teach/exams',
     meta: { grant: 'exam.manage' },
     component: () => import('../views/teacher/ExamsView.vue'),
