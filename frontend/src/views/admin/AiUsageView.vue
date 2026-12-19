@@ -23,6 +23,7 @@ const error = ref('')
 const overview = ref<AiAdminOverview | null>(null)
 const calls = ref<Page<AiCallLog> | null>(null)
 const refreshKey = ref(0)
+const hasScopeSlot = ref(false)
 
 const dayOptions = [
   { label: '近 1 天', value: 1 },
@@ -225,7 +226,10 @@ function money(v?: number | string | null) {
   return `¥${Number(v).toFixed(4)}`
 }
 
-onMounted(() => load(1))
+onMounted(() => {
+  hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
+  load(1)
+})
 </script>
 
 <template>
@@ -236,17 +240,19 @@ onMounted(() => load(1))
         <h1>你好，管理员</h1>
         <p>实时观测 AI 供应商熔断健康度、四维配额消耗与费用核销审计</p>
       </div>
-      <div class="head-actions">
-        <BenchoSegmented
-          :model-value="days"
-          :options="dayOptions"
-          @update:model-value="switchDays"
-        />
-        <button class="ui-btn ui-btn-primary" type="button" :disabled="loading" @click="load(1)">
-          <PhArrowsClockwise :size="15" :class="{ 'ie-spin': loading }" />
-          <span>{{ loading ? '同步中…' : '刷新' }}</span>
-        </button>
-      </div>
+      <Teleport to="#ie-scope-slot" :disabled="!hasScopeSlot">
+        <div class="head-actions">
+          <BenchoSegmented
+            :model-value="days"
+            :options="dayOptions"
+            @update:model-value="switchDays"
+          />
+          <button class="ui-btn ui-btn-primary" type="button" :disabled="loading" @click="load(1)">
+            <PhArrowsClockwise :size="15" :class="{ 'ie-spin': loading }" />
+            <span>{{ loading ? '同步中…' : '刷新' }}</span>
+          </button>
+        </div>
+      </Teleport>
     </header>
 
     <div v-if="error" class="ui-banner ui-banner-danger">

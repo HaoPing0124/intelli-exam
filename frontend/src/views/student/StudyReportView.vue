@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import {
   PhSparkle,
   PhArrowsClockwise,
@@ -20,6 +20,10 @@ const loading = ref(false)
 const error = ref('')
 const data = ref<AiLearningReportResponse | null>(null)
 const refreshKey = ref(0)
+const hasScopeSlot = ref(false)
+onMounted(() => {
+  hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
+})
 
 async function load(force = false) {
   if (!courseId.value) return
@@ -116,29 +120,31 @@ const metricsChartOption = computed(() => {
         <h1>个人 AI 学情诊断</h1>
         <p>所有成绩与掌握度指标均由服务端真实统计注入，杜绝模型编造数字</p>
       </div>
-      <div class="head-controls">
-        <select v-model="courseId" class="ui-select course-select" aria-label="选择课程">
-          <option v-for="c in choices" :key="c.id" :value="c.id">{{ c.name }}</option>
-        </select>
-        <button
-          class="ui-btn ui-btn-primary"
-          type="button"
-          :disabled="loading || !courseId"
-          @click="load(false)"
-        >
-          <PhSparkle :size="15" weight="duotone" :class="{ 'ie-spin': loading }" />
-          <span>{{ loading ? '分析中…' : '生成/查看报告' }}</span>
-        </button>
-        <button
-          class="ui-btn"
-          type="button"
-          :disabled="loading || !courseId"
-          @click="load(true)"
-        >
-          <PhArrowsClockwise :size="15" :class="{ 'ie-spin': loading }" />
-          <span>强制刷新</span>
-        </button>
-      </div>
+      <Teleport to="#ie-scope-slot" :disabled="!hasScopeSlot">
+        <div class="head-controls">
+          <select v-model="courseId" class="ui-select course-select" aria-label="选择课程">
+            <option v-for="c in choices" :key="c.id" :value="c.id">{{ c.name }}</option>
+          </select>
+          <button
+            class="ui-btn ui-btn-primary"
+            type="button"
+            :disabled="loading || !courseId"
+            @click="load(false)"
+          >
+            <PhSparkle :size="15" weight="duotone" :class="{ 'ie-spin': loading }" />
+            <span>{{ loading ? '分析中…' : '生成/查看报告' }}</span>
+          </button>
+          <button
+            class="ui-btn"
+            type="button"
+            :disabled="loading || !courseId"
+            @click="load(true)"
+          >
+            <PhArrowsClockwise :size="15" :class="{ 'ie-spin': loading }" />
+            <span>强制刷新</span>
+          </button>
+        </div>
+      </Teleport>
     </header>
 
     <div v-if="error" class="ui-banner ui-banner-danger">

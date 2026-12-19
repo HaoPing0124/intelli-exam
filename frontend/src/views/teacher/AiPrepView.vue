@@ -5,7 +5,8 @@
         <h1>AI 备课与课件溯源出题</h1>
         <p>上传课程课件并切分索引，基于授权片段检索与严格引文校验生成待审核题目草稿，人工审核通过后入库。</p>
       </div>
-      <div class="head-controls">
+      <Teleport to="#ie-scope-slot" :disabled="!hasScopeSlot">
+        <div class="head-controls">
         <select v-model="courseId" class="ui-select course-select" aria-label="选择课程">
           <option v-for="c in choices" :key="c.id" :value="c.id">{{ c.name }}</option>
         </select>
@@ -14,6 +15,7 @@
           <span>刷新</span>
         </button>
       </div>
+      </Teleport>
     </header>
 
     <div v-if="notice" class="ui-banner ui-banner-info">
@@ -376,7 +378,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { onMounted, computed, reactive, ref, watch } from 'vue'
 import {
   PhArrowsClockwise,
   PhBookOpenText,
@@ -405,6 +407,10 @@ import {
 } from '../../api/ai'
 
 const { choices, courseId } = useCourses()
+const hasScopeSlot = ref(false)
+onMounted(() => {
+  hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
+})
 const banks = ref<Bank[]>([])
 const bankId = ref('')
 const materials = ref<MaterialItem[]>([])

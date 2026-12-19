@@ -58,6 +58,44 @@ const icons: Record<string, Component> = {
 }
 const open = ref(false)
 const links = computed(() => props.profile.menus.filter((m) => available(m.route)))
+
+// Group rail icons with subtle horizontal dividers
+const groupOrder: Record<string, number> = {
+  'system.overview': 0,
+  'course.inspect': 0,
+  'exam.operate': 0,
+  'user.manage': 1,
+  'role.manage': 1,
+  'ai.manage': 1,
+  'log.read': 2,
+  'config.manage': 2,
+  'course.manage': 0,
+  'question.manage': 0,
+  'paper.manage': 0,
+  'exam.manage': 1,
+  'grading.manage': 1,
+  'score.analyze': 1,
+  'ai.teach': 2,
+  'exam.take': 0,
+  'course.join': 0,
+  'score.read': 1,
+  'wrong.review': 1,
+  'ai.study': 2,
+}
+
+const groupedLinks = computed(() => {
+  const buckets = new Map<number, typeof links.value>()
+  for (const item of links.value) {
+    const g = groupOrder[item.code] ?? 9
+    const arr = buckets.get(g) ?? []
+    arr.push(item)
+    buckets.set(g, arr)
+  }
+  return Array.from(buckets.entries())
+    .sort((a, b) => a[0] - b[0])
+    .map(([, items]) => items)
+})
+
 const area = computed(
   () => ({ ADMIN: '管理中心', TEACHER: '教师空间', STUDENT: '学习空间' })[props.profile.kind],
 )
@@ -108,38 +146,53 @@ async function mark(n: Notice) {
 <template>
   <div class="workspace">
     <button v-if="open" class="scrim" aria-label="收起导航" @click="open = false"></button>
+    <!-- Pure Icon Rail with right-side hover Tooltip & divider grouping -->
     <aside class="side" :class="{ expanded: open }">
-      <RouterLink class="wordmark" :to="homeOf(profile)" title="智考云"><BrandMark /></RouterLink>
+      <RouterLink class="wordmark rail-item" :to="homeOf(profile)" aria-label="智考云首页">
+        <BrandMark />
+        <span class="rail-tip" role="tooltip">智考云 · {{ area }}</span>
+      </RouterLink>
       <div class="side-caption">{{ area }}</div>
       <nav aria-label="快捷图标导航">
-        <RouterLink
-          v-for="link in links"
-          :key="link.code"
-          :to="link.route"
-          :title="link.name"
-          :aria-label="link.name"
-          :class="{ active: active === link.route }"
-          ><component
-            :is="icons[link.code] || PhBookOpen"
-            :weight="active === link.route ? 'fill' : 'regular'"
-            :size="20"
-          />{{ link.name }}</RouterLink
-        >
+        <template v-for="(group, gi) in groupedLinks" :key="`g-${gi}`">
+          <span v-if="gi > 0" class="rail-divider" role="separator" aria-hidden="true" />
+          <RouterLink
+            v-for="link in group"
+            :key="link.code"
+            :to="link.route"
+            :aria-label="link.name"
+            class="rail-item"
+            :class="{ active: active === link.route }"
+          >
+            <component
+              :is="icons[link.code] || PhBookOpen"
+              :weight="active === link.route ? 'fill' : 'regular'"
+              :size="20"
+            />
+            <span class="rail-label">{{ link.name }}</span>
+            <span class="rail-tip" role="tooltip">{{ link.name }}</span>
+          </RouterLink>
+        </template>
       </nav>
       <div class="identity">
-        <RouterLink to="/profile" title="个人中心"
-          ><span class="avatar">{{ profile.displayName[0] }}</span
-          ><span
-            ><b>{{ profile.displayName }}</b
-            ><small>{{ profile.account }}</small></span
-          ></RouterLink
-        >
-        <button class="icon" title="退出登录" aria-label="退出登录" @click="logout">
+        <span class="rail-divider" role="separator" aria-hidden="true" />
+        <RouterLink to="/profile" class="rail-item" aria-label="个人中心">
+          <span class="avatar">{{ profile.displayName[0] }}</span>
+          <span class="id-text">
+            <b>{{ profile.displayName }}</b>
+            <small>{{ profile.account }}</small>
+          </span>
+          <span class="rail-tip" role="tooltip">{{ profile.displayName }} · 个人中心</span>
+        </RouterLink>
+        <button class="icon rail-item" aria-label="退出登录" @click="logout">
           <PhSignOut :size="19" />
+          <span class="rail-tip" role="tooltip">退出登录</span>
         </button>
       </div>
     </aside>
+
     <div class="stage">
+      <!-- Transparent Nav: no background, no divider, text on canvas, translucent white active pill -->
       <header class="topbar">
         <button class="icon toggle" aria-label="打开导航" @click="open = !open">
           <component :is="open ? PhX : PhList" :size="20" />
@@ -155,7 +208,7 @@ async function mark(n: Notice) {
             <component
               :is="icons[link.code] || PhBookOpen"
               :weight="active === link.route ? 'fill' : 'regular'"
-              :size="16"
+              :size="15"
             />
             <span>{{ link.name }}</span>
           </RouterLink>
@@ -181,6 +234,13 @@ async function mark(n: Notice) {
           </RouterLink>
         </div>
       </header>
+
+      <!-- Synced Giant Page Title + inline Scope Selector slot -->
+      <div class="stage-title-bar">
+        <h1 :key="route.path" class="stage-page-title">{{ title }}</h1>
+        <div id="ie-scope-slot" class="stage-scope-slot" />
+      </div>
+
       <main class="page">
         <RouterView v-slot="{ Component }">
           <Transition name="page-glide" mode="out-in">
@@ -189,6 +249,7 @@ async function mark(n: Notice) {
         </RouterView>
       </main>
     </div>
+
     <ElDrawer v-model="drawer" title="通知" size="min(100%,420px)">
       <div v-if="!notes?.total" class="empty">{{ busy ? '正在读取…' : '暂无通知' }}</div>
       <button class="note" v-for="n in notes?.items" :key="n.id" @click="mark(n)">

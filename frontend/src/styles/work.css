@@ -1,30 +1,30 @@
 /* ==========================================================================
-   Spatial Glass Shell v5 — Slim Floating Icon Rail + Top Pill Navigation Dock
-   Inspired by modern atmospheric glass dashboards (no rigid 244px sidebar wall)
+   Spatial Glass Shell v6 — Pure Icon Rail (Tooltip + Dividers) + Transparent Nav
+   + Synced Giant Page Title with Inline Scope Selector
    ========================================================================== */
 
 .workspace {
   position: relative;
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: 68px minmax(0, 1fr);
   background:
     radial-gradient(circle at 12% 14%, rgba(235, 214, 188, 0.34) 0%, transparent 42%),
     radial-gradient(circle at 86% 18%, rgba(203, 224, 246, 0.32) 0%, transparent 44%),
     radial-gradient(circle at 52% 92%, rgba(208, 228, 168, 0.26) 0%, transparent 46%),
     #f2f4f7;
-  padding: 16px 20px 16px 14px;
-  gap: 16px;
+  padding: 16px 22px 16px 14px;
+  gap: 18px;
 }
 
-/* Slim Floating Glass Icon Rail (Desktop) */
+/* Pure Floating Icon Rail (overflow: visible so right-side tooltips pop cleanly) */
 .side {
   background: rgba(255, 255, 255, 0.72);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   color: var(--ink);
   border: 1px solid rgba(255, 255, 255, 0.88);
-  border-radius: 36px;
+  border-radius: 34px;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
@@ -33,25 +33,76 @@
   position: sticky;
   top: 16px;
   height: calc(100dvh - 32px);
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: none;
+  overflow: visible;
+  z-index: 30;
 }
 
-.side::-webkit-scrollbar {
-  display: none;
+.rail-item {
+  position: relative;
+}
+
+/* Right-side Hover Tooltip for Pure Icon Rail */
+.rail-tip {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-6px) scale(0.96);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 60;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(18, 19, 22, 0.92);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 540;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.28);
+  transition:
+    opacity 0.18s var(--ease-smooth),
+    transform 0.22s var(--ease-spring);
+}
+
+.rail-tip::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  background: rgba(18, 19, 22, 0.92);
+  transform: translateY(-50%) rotate(45deg);
+  border-radius: 1.5px;
+}
+
+.rail-item:hover > .rail-tip,
+.rail-item:focus-visible > .rail-tip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0) scale(1);
+}
+
+/* Subtle horizontal divider between icon groups */
+.rail-divider {
+  display: block;
+  width: 24px;
+  height: 1px;
+  background: rgba(18, 19, 22, 0.1);
+  margin: 6px auto;
+  border-radius: 999px;
 }
 
 .wordmark {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 999px;
   background: var(--obsidian);
   color: #ffffff;
   text-decoration: none;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   flex: none;
   box-shadow: 0 6px 16px -4px rgba(18, 19, 22, 0.3);
   transition: transform 0.24s var(--ease-spring);
@@ -78,19 +129,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   width: 100%;
 }
 
 .side nav a {
-  position: relative;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 999px;
   color: var(--ink-secondary);
-  font-size: 0;
   text-decoration: none;
   border: 1px solid transparent;
   transition:
@@ -98,6 +147,10 @@
     color 0.2s var(--ease-smooth),
     transform 0.22s var(--ease-spring),
     box-shadow 0.2s var(--ease-smooth);
+}
+
+.rail-label {
+  display: none;
 }
 
 .side nav a:hover {
@@ -131,7 +184,7 @@
 
 .identity {
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -151,13 +204,13 @@
   transform: scale(1.08);
 }
 
-.identity a > span:not(.avatar) {
+.identity .id-text {
   display: none;
 }
 
 .avatar {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 999px;
   display: grid;
   place-items: center;
@@ -165,23 +218,22 @@
   background: linear-gradient(140deg, #e7f0ca 0%, #c9ea3b 100%);
   color: var(--obsidian);
   font-weight: 680;
-  font-size: 13.5px;
+  font-size: 13px;
   border: 2px solid #ffffff;
   box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.16);
 }
 
 .icon {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 999px;
   display: grid;
   place-items: center;
   color: var(--ink-secondary);
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   flex: none;
   cursor: pointer;
-  box-shadow: var(--shadow-xs);
   transition:
     background 0.18s var(--ease-smooth),
     color 0.18s var(--ease-smooth),
@@ -190,7 +242,7 @@
 }
 
 .icon:hover {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.95);
   color: var(--ink);
   transform: translateY(-1.5px) scale(1.05);
   box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.12);
@@ -210,16 +262,19 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
 }
 
-/* Floating Top Horizontal Pill Navigation Bar (Signature Reference Layout) */
+/* Transparent Top Navigation Bar (No background, no divider, text directly on canvas) */
 .topbar {
   position: sticky;
-  top: 16px;
+  top: 10px;
   z-index: 20;
-  min-height: 54px;
-  padding: 6px 8px;
+  min-height: 44px;
+  padding: 2px 2px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -232,11 +287,11 @@
 .top-pills {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 2px;
+  padding: 2px 0;
   margin-right: auto;
 }
 
@@ -247,32 +302,28 @@
 .top-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 38px;
-  padding: 0 16px;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.74);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: transparent;
+  border: none;
+  box-shadow: none;
   color: var(--ink-secondary);
   font-size: 13px;
-  font-weight: 540;
+  font-weight: 520;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.06);
   transition:
     transform 0.22s var(--ease-spring),
     background 0.18s var(--ease-smooth),
-    color 0.18s var(--ease-smooth),
-    box-shadow 0.2s var(--ease-smooth);
+    color 0.18s var(--ease-smooth);
 }
 
 .top-pill:hover {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.4);
   color: var(--ink);
-  transform: translateY(-1.5px);
-  box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.1);
+  transform: translateY(-1px);
 }
 
 .top-pill:active {
@@ -280,16 +331,17 @@
 }
 
 .top-pill.active {
-  background: var(--obsidian);
-  border-color: var(--obsidian);
-  color: #ffffff;
-  font-weight: 580;
-  box-shadow: 0 8px 20px -6px rgba(18, 19, 22, 0.34);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink);
+  font-weight: 620;
+  box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.08);
 }
 
 .top-pill.active:hover {
-  background: var(--obsidian-hover);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--ink);
 }
 
 .top-right {
@@ -300,11 +352,10 @@
 }
 
 .crumb-chip {
-  padding: 6px 13px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  font-size: 12px;
+  padding: 4px 8px;
+  background: transparent;
+  border: none;
+  font-size: 12.2px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -328,42 +379,77 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 38px;
-  padding: 0 14px 0 6px;
+  height: 34px;
+  padding: 0 12px 0 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.56);
+  border: none;
   font-size: 12.5px;
-  font-weight: 580;
+  font-weight: 560;
   color: var(--ink);
   text-decoration: none;
-  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.06);
   transition:
     transform 0.22s var(--ease-spring),
-    background 0.18s var(--ease-smooth),
-    box-shadow 0.2s var(--ease-smooth);
+    background 0.18s var(--ease-smooth);
 }
 
 .top-user-dot {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   background: var(--obsidian);
   color: #ffffff;
-  font-size: 11.5px;
-  font-weight: 650;
+  font-size: 11px;
+  font-weight: 640;
   display: grid;
   place-items: center;
 }
 
 .top-user:hover {
-  background: #ffffff;
-  transform: translateY(-1.5px);
-  box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.86);
+  transform: translateY(-1px);
 }
 
 .top-user:active {
   transform: scale(0.95);
+}
+
+/* Synced Giant Page Title + Inline Scope Selector */
+.stage-title-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 4px 4px 2px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.stage-page-title {
+  font-size: clamp(28px, 2.8vw, 36px);
+  font-weight: 660;
+  letter-spacing: -0.036em;
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 0;
+  animation: ieFadeUp 0.28s var(--ease-smooth) both;
+}
+
+.stage-scope-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Hide redundant inner h1 when WorkSpace renders the synced Giant Page Title */
+.workspace .ui-hero-head h1 {
+  display: none;
+}
+
+.workspace .ui-hero-head {
+  margin-top: -6px;
 }
 
 .page {
@@ -433,6 +519,7 @@
     border-radius: 24px;
     align-items: stretch;
     padding: 16px 14px;
+    overflow-y: auto;
     z-index: 50;
     transform: translateX(-120%);
     transition: transform 0.26s var(--ease-smooth);
@@ -450,12 +537,23 @@
     justify-content: flex-start;
     gap: 10px;
     padding: 0 14px;
+  }
+  .rail-label {
+    display: inline;
     font-size: 13.5px;
+    font-weight: 540;
+  }
+  .rail-tip {
+    display: none;
+  }
+  .rail-divider {
+    width: 100%;
+    margin: 8px 0;
   }
   .identity {
     flex-direction: row;
   }
-  .identity a > span:not(.avatar) {
+  .identity .id-text {
     display: block;
   }
   .scrim {
