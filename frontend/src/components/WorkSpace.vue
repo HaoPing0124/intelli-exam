@@ -8,7 +8,6 @@ import {
   PhSlidersHorizontal,
   PhClipboardText,
   PhBookOpen,
-  PhBookOpenText,
   PhFileText,
   PhExam,
   PhChartBar,
@@ -29,6 +28,7 @@ import { useAuth, type Profile } from '../stores/auth'
 import { available, homeOf } from '../router'
 import { get, post, type Page } from '../api/client'
 import { formatTime, useAction } from '../api/actions'
+import BrandMark from './BrandMark.vue'
 import PagerNav from './PagerNav.vue'
 const props = defineProps<{ profile: Profile }>()
 const auth = useAuth(),
@@ -157,7 +157,7 @@ async function mark(n: Notice) {
     <!-- Pure Icon Rail with right-side hover Tooltip & divider grouping -->
     <aside class="side" :class="{ expanded: open }">
       <RouterLink class="wordmark rail-item" :to="homeOf(profile)" aria-label="智考云首页">
-        <PhBookOpenText :size="20" weight="duotone" />
+        <BrandMark icon-only />
         <span class="rail-tip" role="tooltip">智考云 · {{ area }}</span>
       </RouterLink>
       <div class="side-caption">{{ area }}</div>

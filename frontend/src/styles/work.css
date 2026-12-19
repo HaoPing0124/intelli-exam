@@ -100,14 +100,12 @@
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 999px;
-  background: var(--obsidian);
-  color: #ffffff;
+  border-radius: 14px;
+  background: transparent;
   text-decoration: none;
   margin-bottom: 12px;
   flex: none;
-  box-shadow: 0 6px 16px -4px rgba(18, 19, 22, 0.3);
-  transition: transform 0.24s var(--ease-spring);
+  transition: transform 0.28s var(--ease-smooth);
 }
 
 .wordmark:hover {
@@ -164,7 +162,7 @@
 }
 
 .side nav a:active {
-  transform: scale(0.94);
+  transform: scale(0.97);
 }
 
 .side nav a.active {
@@ -251,7 +249,7 @@
 }
 
 .icon:active {
-  transform: scale(0.92);
+  transform: scale(0.96);
 }
 
 .identity .icon:hover {
@@ -329,7 +327,7 @@
 }
 
 .top-pill:active {
-  transform: scale(0.95);
+  transform: scale(0.975);
 }
 
 .top-pill.active {
@@ -413,7 +411,7 @@
 }
 
 .top-user:active {
-  transform: scale(0.95);
+  transform: scale(0.975);
 }
 
 /* Synced Giant Page Title + Inline Scope Selector */

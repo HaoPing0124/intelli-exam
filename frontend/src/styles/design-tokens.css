@@ -63,7 +63,7 @@
   --shadow-float: 0 18px 44px -12px rgba(15, 23, 42, 0.14);
 
   /* Bencho Tactile Spring Curves */
-  --ease-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 160ms;
   --dur-base: 280ms;
@@ -248,7 +248,7 @@ body {
 }
 
 .ui-btn:active:not(:disabled) {
-  transform: scale(0.95) translateY(0);
+  transform: scale(0.975) translateY(0.5px);
   box-shadow: var(--shadow-xs);
 }
 
@@ -620,26 +620,24 @@ body {
 /* Route Transition */
 .page-glide-enter-active {
   transition:
-    opacity 0.26s var(--ease-smooth),
-    transform 0.32s var(--ease-smooth),
-    filter 0.26s var(--ease-smooth);
+    opacity 0.28s var(--ease-smooth),
+    transform 0.34s var(--ease-smooth);
 }
 
 .page-glide-leave-active {
   transition:
-    opacity 0.14s var(--ease-smooth),
+    opacity 0.15s var(--ease-smooth),
     transform 0.16s var(--ease-smooth);
 }
 
 .page-glide-enter-from {
   opacity: 0;
-  transform: translateY(12px) scale(0.992);
-  filter: blur(3px);
+  transform: translateY(10px);
 }
 
 .page-glide-leave-to {
   opacity: 0;
-  transform: translateY(-6px) scale(0.996);
+  transform: translateY(-5px);
 }
 
 /* ==========================================================================
@@ -819,7 +817,7 @@ body {
 }
 
 .segment button:active {
-  transform: scale(0.95);
+  transform: scale(0.975);
 }
 
 /* Tactile Pill Buttons (.btn) */
@@ -854,7 +852,7 @@ body {
 }
 
 .btn:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: scale(0.975);
 }
 
 .btn:disabled {
@@ -913,7 +911,7 @@ body {
 }
 
 .link:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: scale(0.975);
 }
 
 .link.danger {
@@ -1381,4 +1379,97 @@ table.data input:focus {
 
 .el-dialog__body {
   padding: 4px 0 2px !important;
+}
+
+
+/* ==========================================================================
+   Natural Fluid Table Row Stagger & Universal Tactile Button Micro-Interactions
+   ========================================================================== */
+@keyframes ieRowGlide {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+table.data tbody tr,
+.ui-table tbody tr {
+  animation: ieRowGlide 0.34s var(--ease-smooth) both;
+}
+
+table.data tbody tr:nth-child(1), .ui-table tbody tr:nth-child(1) { animation-delay: 25ms; }
+table.data tbody tr:nth-child(2), .ui-table tbody tr:nth-child(2) { animation-delay: 55ms; }
+table.data tbody tr:nth-child(3), .ui-table tbody tr:nth-child(3) { animation-delay: 85ms; }
+table.data tbody tr:nth-child(4), .ui-table tbody tr:nth-child(4) { animation-delay: 115ms; }
+table.data tbody tr:nth-child(5), .ui-table tbody tr:nth-child(5) { animation-delay: 145ms; }
+table.data tbody tr:nth-child(6), .ui-table tbody tr:nth-child(6) { animation-delay: 175ms; }
+table.data tbody tr:nth-child(n + 7), .ui-table tbody tr:nth-child(n + 7) { animation-delay: 205ms; }
+
+/* Smooth staggered reveal for cards, ticker, and right vertical panel */
+.ie-ticker {
+  animation: ieRowGlide 0.28s var(--ease-smooth) both;
+}
+
+.ie-main > .ui-card,
+.ie-main > .panel,
+.ie-main > .sheet {
+  animation: ieRowGlide 0.36s var(--ease-smooth) 55ms both;
+}
+
+.ie-vpanel {
+  animation: ieRowGlide 0.4s var(--ease-smooth) 90ms both;
+}
+
+/* Universal soft tactile feedback on every clickable button & control */
+button:not(:disabled),
+a.btn,
+a.ui-btn,
+a.link,
+a.ie-vp-btn,
+a.vp-action,
+.el-button {
+  transition:
+    transform 0.22s var(--ease-smooth),
+    background-color 0.2s var(--ease-smooth),
+    background 0.2s var(--ease-smooth),
+    box-shadow 0.22s var(--ease-smooth),
+    border-color 0.2s var(--ease-smooth),
+    color 0.18s var(--ease-smooth),
+    opacity 0.18s var(--ease-smooth);
+}
+
+button:not(:disabled):active,
+a.btn:active,
+a.ui-btn:active,
+a.link:active,
+a.ie-vp-btn:active,
+a.vp-action:active,
+.el-button:active {
+  transform: scale(0.975) translateY(0.5px);
+}
+
+/* Subtle soft sheen sweep on primary/accent buttons */
+.btn.primary,
+.ui-btn-accent {
+  overflow: hidden;
+}
+
+.btn.primary::after,
+.ui-btn-accent::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.36) 50%, transparent 75%);
+  transform: translateX(-130%);
+  transition: transform 0.6s var(--ease-smooth);
+  pointer-events: none;
+}
+
+.btn.primary:hover:not(:disabled)::after,
+.ui-btn-accent:hover:not(:disabled)::after {
+  transform: translateX(130%);
 }
