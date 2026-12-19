@@ -188,3 +188,21 @@ R01 管理端提交 dffde3f。feature/course 使用 V3 迁移和 CourseAccess �
 - **OpenAPI 契约同步与前端路由权限单测**：
   - 从本机运行实例 `/v3/api-docs` 实时导出并同步 `docs/04/openapi.json`，接口路径由 **97 条更新至 113 条**（完整收录 16 条新增 `/api/v1/ai/**` 契约，保留全部 97 条既有契约）。
   - 新增 `frontend/src/router/index.spec.ts` 验证 `/admin/ai`、`/teach/ai`、`/study/report` 路由注册、首页回退及跨角色权限拦截；前端 `eslint`、`vue-tsc`、`vitest`（**9 个文件 27 项全通过**）与 `vite build`（0 告警）全部通过。
+
+### 2026-12-19 AI 服务层单测、前端组件测试、DeepSeek 全栈 HTTP 闭环与 CI 对齐
+
+- **AI 核心服务层单元测试**：
+  - 新增 `GatewayLedgerTest`（四级配额预占、限流/预算/并发上限拒绝、待核销保留与结算冲正）、`MaterialServiceTest`（词法降级检索、撤权阻断与切片鉴权读取）与 `QuestionGenerationServiceTest`（草稿审核入库、证据绑定与防重复处理）。
+  - `./mvnw -B -ntp verify` 全 12 模块 0 告警通过，后端单测增至 **100 项通过**（4 项环境门控跳过，0 失败），纯单测行覆盖升至 **37.83% (1819/4808)**。
+- **前端 AI 页面组件交互测试**：
+  - 新增 `frontend/src/views/AiViews.spec.ts`（Vitest + jsdom），覆盖 `AiUsageView`（无密钥降级提示与统计窗口切换）、`StudyReportView`（报告生成、样本不足标注与 503 错误降级）、`AiPrepView`（课件/草稿加载与人工审核入库/驳回）。
+  - 前端 `eslint`、`vue-tsc`、`vitest`（**10 个文件 30 项全通过**）与 `vite build`（0 告警）全部通过。
+- **本机全栈 DeepSeek 真实 HTTP 闭环联调与缺陷修复（零密钥落盘）**：
+  - 临时通过进程环境变量注入 DeepSeek Key 并挂载 `deploy/ai-provider.example.yml` 启动 `intelli-exam.jar`（MariaDB 10.11 + Redis），真实走通 HTTP 完整闭环：
+    - R11：`POST /api/v1/ai/papers/blueprint` 返回合法 60 分钟试卷蓝图（`deepseek-chat`）；
+    - R12：首次 `POST /api/v1/ai/reports/student` 实时生成（`cached=false`），二次请求触发 8 维缓存命中（`cached=true`，同 `traceId`）；实测中发现并修复 `LearningReportService` 缓存读取 `TINYINT(1)` 布尔列时的类型转换缺陷（`r.num("insufficientSample") == 1` → `r.yes("insufficientSample")`）；
+    - R20：`GET /api/v1/ai/admin/overview` 与 `/calls` 真实核对 `totalCalls=2, success=2, tokens=755+497, confirmedCost=0.005486, todayQuotas=5`。
+  - 挂载 JaCoCo 代理合并单测与本机全栈 API 回归数据，全后端行覆盖达到 **61.34% (2949/4808)**；核心算法分支覆盖维持 `[Assembly, Blueprint, Examiner, Optimizer, Quality]` **93.60%**、`[ExamClock]` **100.00%**、`[Marking]` **100.00%**。
+- **CI 流水线与部署配置对齐**：
+  - 使用 `scripts/contract.py` 规范化导出 `docs/04/openapi.json`（113 路径，移除临时 `servers` 并按 key 排序），验证 `--check docs/04/openapi.json` 100% 通过，并在 `.github/workflows/verify.yml` 中启用 `--check docs/04/openapi.json` 强校验。
+  - 在 `deploy/compose.yaml` 中补齐零硬编码密钥的 AI 环境变量透传（`AI_BASE_URL`、`AI_API_KEY`、`AI_MODEL`、`SPRING_CONFIG_ADDITIONAL_LOCATION`）。

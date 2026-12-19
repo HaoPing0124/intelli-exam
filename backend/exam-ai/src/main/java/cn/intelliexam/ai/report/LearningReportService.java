@@ -158,7 +158,7 @@ public class LearningReportService {
                 return new Row()
                         .with("cached", true)
                         .with("scope", scope)
-                        .with("insufficientSample", r.num("insufficientSample") == 1)
+                        .with("insufficientSample", r.yes("insufficientSample"))
                         .with("model", route.model())
                         .with("templateVersion", TEMPLATE_VERSION)
                         .with("traceId", r.str("traceId"))

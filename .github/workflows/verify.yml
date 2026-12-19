@@ -56,7 +56,7 @@ jobs:
         run: |
           java -jar backend/exam-boot/target/intelli-exam.jar > artifacts/server.log 2>&1 &
           curl --fail --retry 40 --retry-all-errors --retry-delay 2 http://127.0.0.1:8080/api/v1/health
-          python3 scripts/contract.py --output artifacts/openapi.json
+          python3 scripts/contract.py --output artifacts/openapi.json --check docs/04/openapi.json
           python3 -m unittest discover -s tests/api -v
       - name: 前端浏览器回归
         working-directory: frontend
