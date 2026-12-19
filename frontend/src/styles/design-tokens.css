@@ -1,62 +1,66 @@
 /* ==========================================================================
-   IntelliExam Unified Design System
-   Inspired by Awesome Design (DESIGN.md) · HeroUI Pro · BoardUI · Bencho
+   IntelliExam Design System v2 — BoardUI × Bencho × HeroUI Pro
+   Neutral Zinc Surfaces · Floating Shell · Indigo Accent · Spring Motion
    ========================================================================== */
 
 :root {
-  /* HeroUI Pro Semantic Surfaces */
-  --bg-canvas: #f5f7fb;
+  /* BoardUI Semantic Surfaces */
+  --bg-canvas: #f7f7f8;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --bg-muted: #e8eef5;
+  --bg-subtle: #f4f4f5;
+  --bg-muted: #e4e4e7;
 
-  /* Ink & Borders */
-  --ink: #0f172a;
-  --ink-secondary: #334155;
-  --muted: #64748b;
-  --border-hairline: rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(15, 23, 42, 0.14);
-  --line: #e2e8f0;
+  /* Ink & Hairline Borders */
+  --ink: #09090b;
+  --ink-secondary: #3f3f46;
+  --muted: #71717a;
+  --border-hairline: rgba(9, 9, 11, 0.08);
+  --border-strong: rgba(9, 9, 11, 0.14);
+  --line: #e4e4e7;
 
-  /* Brand & Semantic Accents */
-  --accent: #0f766e;
-  --accent-hover: #115e59;
-  --accent-soft: #e6f7f4;
-  --accent-ring: rgba(15, 118, 110, 0.18);
-  --tint: #e6f7f4;
+  /* BoardUI Indigo Accent Ramp & Obsidian Primary */
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #eef2ff;
+  --accent-ring: rgba(79, 70, 229, 0.18);
+  --tint: #eef2ff;
 
+  --obsidian: #18181b;
+  --obsidian-hover: #27272a;
+
+  /* Semantic Status & Delta Colors */
   --success: #059669;
   --success-soft: #ecfdf5;
   --warn: #d97706;
   --warn-soft: #fffbeb;
-  --danger: #dc2626;
-  --danger-soft: #fef2f2;
-  --info: #2563eb;
-  --info-soft: #eff6ff;
+  --danger: #e11d48;
+  --danger-soft: #fff1f2;
+  --info: #4f46e5;
+  --info-soft: #eef2ff;
 
-  /* HeroUI Pro Radius Scale */
-  --radius-card: 20px;
-  --radius-panel: 16px;
-  --radius-control: 12px;
+  /* HeroUI Pro × BoardUI Radius Scale */
+  --radius-card: 16px;
+  --radius-panel: 14px;
+  --radius-control: 10px;
   --radius-sm: 8px;
   --radius-pill: 9999px;
 
-  /* Layered Elevation Shadows */
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -6px rgba(15, 23, 42, 0.06);
-  --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 16px 36px -8px rgba(15, 23, 42, 0.1);
-  --shadow-float: 0 12px 32px -4px rgba(15, 23, 42, 0.14);
+  /* Crisp BoardUI Micro-Elevation */
+  --shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.04);
+  --shadow-card: 0 1px 2px rgba(9, 9, 11, 0.03), 0 4px 16px -4px rgba(9, 9, 11, 0.04);
+  --shadow-card-hover: 0 2px 6px rgba(9, 9, 11, 0.05), 0 12px 28px -8px rgba(9, 9, 11, 0.08);
+  --shadow-float: 0 10px 30px -6px rgba(9, 9, 11, 0.12);
 
   /* Bencho Spring Motion Curves */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 160ms;
-  --dur-base: 260ms;
-  --dur-slow: 420ms;
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+  --dur-slow: 400ms;
 
   /* Element Plus Harmonization */
   --el-color-primary: var(--accent);
-  --el-border-radius-base: 12px;
+  --el-border-radius-base: 10px;
 }
 
 body {
@@ -70,12 +74,12 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- HeroUI Pro Page Layout & Cards ---------- */
+/* ---------- Page Container & Header ---------- */
 .ui-page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  max-width: 1380px;
+  gap: 18px;
+  max-width: 1400px;
   margin: 0 auto;
   animation: ieFadeUp var(--dur-slow) var(--ease-smooth) both;
 }
@@ -83,30 +87,31 @@ body {
 .ui-hero-head {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   gap: 16px;
   flex-wrap: wrap;
 }
 
 .ui-hero-head h1 {
-  font-size: 24px;
-  line-height: 1.3;
+  font-size: 22px;
+  line-height: 1.25;
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.028em;
   color: var(--ink);
 }
 
 .ui-hero-head p {
-  margin-top: 6px;
-  font-size: 14px;
+  margin-top: 4px;
+  font-size: 13.5px;
   color: var(--muted);
 }
 
+/* ---------- BoardUI Crisp Cards ---------- */
 .ui-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-card);
-  padding: 20px 24px;
+  padding: 18px 20px;
   box-shadow: var(--shadow-card);
   transition:
     box-shadow var(--dur-base) var(--ease-smooth),
@@ -117,7 +122,7 @@ body {
 .ui-card-interactive:hover {
   box-shadow: var(--shadow-card-hover);
   border-color: var(--border-strong);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 .ui-card-head {
@@ -126,18 +131,18 @@ body {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .ui-card-head h2,
 .ui-card-head h3 {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 650;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.018em;
   color: var(--ink);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 /* ---------- Bencho Tactile Buttons ---------- */
@@ -145,17 +150,17 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 38px;
-  padding: 0 16px;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
   border-radius: var(--radius-control);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: -0.01em;
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--ink);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-xs), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   transition:
     transform var(--dur-fast) var(--ease-spring),
     background var(--dur-fast) var(--ease-smooth),
@@ -166,9 +171,9 @@ body {
 
 .ui-btn:hover:not(:disabled) {
   background: var(--bg-subtle);
-  border-color: rgba(15, 23, 42, 0.22);
+  border-color: rgba(9, 9, 11, 0.2);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 3px 10px rgba(9, 9, 11, 0.06);
 }
 
 .ui-btn:active:not(:disabled) {
@@ -177,42 +182,60 @@ body {
 }
 
 .ui-btn-primary {
-  background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
-  border-color: transparent;
+  background: var(--obsidian);
+  border-color: var(--obsidian);
   color: #ffffff;
-  box-shadow: 0 4px 14px -2px rgba(15, 118, 110, 0.36);
+  box-shadow:
+    0 1px 2px rgba(9, 9, 11, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .ui-btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #115e59 0%, #0f766e 100%);
-  border-color: transparent;
-  box-shadow: 0 8px 20px -4px rgba(15, 118, 110, 0.45);
+  background: var(--obsidian-hover);
+  border-color: var(--obsidian-hover);
+  box-shadow:
+    0 6px 16px -4px rgba(9, 9, 11, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.ui-btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow:
+    0 2px 10px -2px rgba(79, 70, 229, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.ui-btn-accent:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .ui-btn-danger {
-  background: var(--danger-soft);
-  border-color: rgba(220, 38, 38, 0.22);
+  background: var(--bg-surface);
+  border-color: rgba(225, 29, 72, 0.24);
   color: var(--danger);
-  box-shadow: none;
+  box-shadow: var(--shadow-xs);
 }
 
 .ui-btn-danger:hover:not(:disabled) {
-  background: #fee2e2;
-  border-color: rgba(220, 38, 38, 0.35);
+  background: var(--danger-soft);
+  border-color: rgba(225, 29, 72, 0.36);
 }
 
 .ui-btn-sm {
-  height: 32px;
-  padding: 0 12px;
+  height: 30px;
+  padding: 0 11px;
   font-size: 12.5px;
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 .ui-btn-pill {
   border-radius: var(--radius-pill);
 }
 
-/* ---------- HeroUI Pro Inputs & Selects ---------- */
+/* ---------- Inputs & Selects ---------- */
 .ui-input,
 .ui-select,
 .ui-textarea {
@@ -221,18 +244,18 @@ body {
   border-radius: var(--radius-control);
   background: var(--bg-surface);
   color: var(--ink);
-  font-size: 14px;
-  padding: 9px 13px;
+  font-size: 13.5px;
+  padding: 8px 12px;
+  box-shadow: var(--shadow-xs);
   transition:
     border-color var(--dur-fast) var(--ease-smooth),
-    box-shadow var(--dur-fast) var(--ease-smooth),
-    background var(--dur-fast) var(--ease-smooth);
+    box-shadow var(--dur-fast) var(--ease-smooth);
 }
 
 .ui-input:hover,
 .ui-select:hover,
 .ui-textarea:hover {
-  border-color: rgba(15, 23, 42, 0.26);
+  border-color: rgba(9, 9, 11, 0.24);
 }
 
 .ui-input:focus,
@@ -240,17 +263,17 @@ body {
 .ui-textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3.5px var(--accent-ring);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
-/* ---------- Pills & Badges ---------- */
+/* ---------- BoardUI Pills & Delta Badges ---------- */
 .ui-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
+  gap: 4px;
+  padding: 2px 9px;
   border-radius: var(--radius-pill);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   background: var(--bg-subtle);
   color: var(--ink-secondary);
@@ -261,55 +284,57 @@ body {
 .ui-pill-accent {
   background: var(--accent-soft);
   color: var(--accent);
-  border-color: rgba(15, 118, 110, 0.2);
+  border-color: rgba(79, 70, 229, 0.18);
 }
 
 .ui-pill-success {
   background: var(--success-soft);
   color: var(--success);
-  border-color: rgba(5, 150, 105, 0.2);
+  border-color: rgba(5, 150, 105, 0.18);
 }
 
 .ui-pill-warn {
   background: var(--warn-soft);
   color: #b45309;
-  border-color: rgba(217, 119, 6, 0.24);
+  border-color: rgba(217, 119, 6, 0.22);
 }
 
 .ui-pill-danger {
   background: var(--danger-soft);
   color: var(--danger);
-  border-color: rgba(220, 38, 38, 0.22);
+  border-color: rgba(225, 29, 72, 0.2);
 }
 
 /* ---------- BoardUI Data Tables ---------- */
 .ui-table-wrap {
   width: 100%;
   overflow-x: auto;
-  border-radius: var(--radius-panel);
+  border-radius: 12px;
   border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
 }
 
 .ui-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
 .ui-table thead th {
   text-align: left;
-  padding: 11px 14px;
-  font-size: 12px;
-  font-weight: 650;
+  padding: 10px 14px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--muted);
-  background: var(--bg-subtle);
+  background: #fafafa;
   border-bottom: 1px solid var(--border-hairline);
   white-space: nowrap;
 }
 
 .ui-table tbody td {
-  padding: 13px 14px;
+  padding: 11px 14px;
   border-bottom: 1px solid var(--border-hairline);
   color: var(--ink);
   vertical-align: middle;
@@ -324,44 +349,44 @@ body {
 }
 
 .ui-table tbody tr:hover {
-  background: rgba(15, 118, 110, 0.035);
+  background: #fafafa;
 }
 
-/* ---------- Banners & Alerts ---------- */
+/* ---------- Banners ---------- */
 .ui-banner {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 16px;
-  border-radius: var(--radius-panel);
-  font-size: 13.5px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 13px;
   font-weight: 500;
   animation: iePopIn var(--dur-base) var(--ease-spring) both;
 }
 
 .ui-banner-info {
   background: var(--accent-soft);
-  color: #115e59;
-  border: 1px solid rgba(15, 118, 110, 0.2);
+  color: #3730a3;
+  border: 1px solid rgba(79, 70, 229, 0.18);
 }
 
 .ui-banner-warn {
   background: var(--warn-soft);
   color: #92400e;
-  border: 1px solid rgba(217, 119, 6, 0.25);
+  border: 1px solid rgba(217, 119, 6, 0.22);
 }
 
 .ui-banner-danger {
   background: var(--danger-soft);
-  color: #991b1b;
-  border: 1px solid rgba(220, 38, 38, 0.22);
+  color: #9f1239;
+  border: 1px solid rgba(225, 29, 72, 0.2);
 }
 
-/* ---------- Data Refresh Animations & Shimmer Skeletons ---------- */
+/* ---------- Refresh Animations & Shimmer Skeletons ---------- */
 @keyframes ieFadeUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -372,7 +397,7 @@ body {
 @keyframes iePopIn {
   from {
     opacity: 0;
-    transform: scale(0.97) translateY(6px);
+    transform: scale(0.975) translateY(5px);
   }
   to {
     opacity: 1;
@@ -397,53 +422,53 @@ body {
 
 @keyframes ieDataPulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.22);
+    box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.22);
   }
   70% {
-    box-shadow: 0 0 0 8px rgba(15, 118, 110, 0);
+    box-shadow: 0 0 0 7px rgba(79, 70, 229, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(15, 118, 110, 0);
+    box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
   }
 }
 
 .ie-spin {
-  animation: ieSpin 0.85s linear infinite;
+  animation: ieSpin 0.8s linear infinite;
 }
 
 .ie-skeleton {
-  border-radius: 10px;
-  background: linear-gradient(90deg, #edf2f7 25%, #f8fafc 50%, #edf2f7 75%);
+  border-radius: 8px;
+  background: linear-gradient(90deg, #f1f1f3 25%, #fafafa 50%, #f1f1f3 75%);
   background-size: 800px 100%;
-  animation: ieShimmer 1.3s ease-in-out infinite;
+  animation: ieShimmer 1.25s ease-in-out infinite;
 }
 
 .ie-refresh-enter {
-  animation: ieFadeUp 0.36s var(--ease-smooth) both;
+  animation: ieFadeUp 0.34s var(--ease-smooth) both;
 }
 
 .ie-stagger > * {
-  animation: ieFadeUp 0.38s var(--ease-smooth) both;
+  animation: iePopIn 0.36s var(--ease-spring) both;
 }
 .ie-stagger > *:nth-child(1) { animation-delay: 20ms; }
-.ie-stagger > *:nth-child(2) { animation-delay: 60ms; }
-.ie-stagger > *:nth-child(3) { animation-delay: 100ms; }
-.ie-stagger > *:nth-child(4) { animation-delay: 140ms; }
-.ie-stagger > *:nth-child(5) { animation-delay: 180ms; }
-.ie-stagger > *:nth-child(6) { animation-delay: 220ms; }
+.ie-stagger > *:nth-child(2) { animation-delay: 55ms; }
+.ie-stagger > *:nth-child(3) { animation-delay: 90ms; }
+.ie-stagger > *:nth-child(4) { animation-delay: 125ms; }
+.ie-stagger > *:nth-child(5) { animation-delay: 160ms; }
+.ie-stagger > *:nth-child(6) { animation-delay: 195ms; }
 
-/* Vue Route Transition (Bencho smooth glide) */
+/* Route Transition */
 .page-glide-enter-active,
 .page-glide-leave-active {
   transition:
-    opacity 0.22s var(--ease-smooth),
-    transform 0.24s var(--ease-smooth);
+    opacity 0.2s var(--ease-smooth),
+    transform 0.22s var(--ease-smooth);
 }
 .page-glide-enter-from {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(6px);
 }
 .page-glide-leave-to {
   opacity: 0;
-  transform: translateY(-6px);
+  transform: translateY(-4px);
 }

@@ -1,96 +1,99 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import {
+  PhSparkle,
   PhArrowsClockwise,
   PhChartBar,
   PhCheckCircle,
   PhLightbulb,
-  PhSparkle,
   PhWarningCircle,
+  PhBookOpen,
 } from '@phosphor-icons/vue'
-import type { EChartsOption } from 'echarts'
-import { describeError } from '../../api/actions'
 import { useCourses } from '../../api/courses'
 import { learningReportApi, type AiLearningReportResponse } from '../../api/ai'
+import { describeError } from '../../api/actions'
 import BoardKpiCard from '../../components/BoardKpiCard.vue'
 import BoardChartCard from '../../components/BoardChartCard.vue'
 
 const { choices, courseId } = useCourses()
-const busy = ref(false)
+const loading = ref(false)
 const error = ref('')
-const result = ref<AiLearningReportResponse | null>(null)
+const data = ref<AiLearningReportResponse | null>(null)
 const refreshKey = ref(0)
 
-const metricList = computed(() => (result.value ? Object.values(result.value.metrics || {}) : []))
-
-const numericChartOption = computed<EChartsOption>(() => {
-  const items = metricList.value
-    .map((m) => ({ label: m.label, val: Number(m.value), unit: m.unit }))
-    .filter((m) => Number.isFinite(m.val))
-  return {
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: { type: 'shadow' },
-      backgroundColor: 'rgba(15, 23, 42, 0.92)',
-      borderWidth: 0,
-      textStyle: { color: '#f8fafc', fontSize: 12 },
-    },
-    grid: { left: 16, right: 24, top: 18, bottom: 16, containLabel: true },
-    xAxis: {
-      type: 'category',
-      data: items.map((i) => i.label),
-      axisLine: { lineStyle: { color: '#e2e8f0' } },
-      axisTick: { show: false },
-      axisLabel: { color: '#334155', fontSize: 12 },
-    },
-    yAxis: {
-      type: 'value',
-      splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
-      axisLabel: { color: '#64748b', fontSize: 11 },
-    },
-    series: [
-      {
-        name: '真实统计值',
-        type: 'bar',
-        barMaxWidth: 40,
-        itemStyle: {
-          borderRadius: [10, 10, 2, 2],
-          color: {
-            type: 'linear',
-            x: 0,
-            y: 0,
-            x2: 0,
-            y2: 1,
-            colorStops: [
-              { offset: 0, color: '#0f766e' },
-              { offset: 1, color: '#5eead4' },
-            ],
-          },
-        },
-        data: items.map((i) => i.val),
-      },
-    ],
-  }
-})
-
-watch(courseId, () => {
-  result.value = null
-  error.value = ''
-})
-
-async function generate(refresh: boolean) {
+async function load(force = false) {
   if (!courseId.value) return
-  busy.value = true
+  loading.value = true
   error.value = ''
   try {
-    result.value = await learningReportApi.student(courseId.value, refresh)
+    data.value = await learningReportApi.student(courseId.value, force)
     refreshKey.value += 1
   } catch (e) {
     error.value = describeError(e)
   } finally {
-    busy.value = false
+    loading.value = false
   }
 }
+
+watch(courseId, () => {
+  data.value = null
+  error.value = ''
+})
+
+const metricEntries = computed(() => {
+  if (!data.value) return []
+  return Object.values(data.value.metrics)
+})
+
+const numericMetrics = computed(() =>
+  metricEntries.value
+    .map((m) => ({ ...m, num: Number(m.value) }))
+    .filter((m) => Number.isFinite(m.num) && m.value.trim() !== ''),
+)
+
+const metricsChartOption = computed(() => {
+  if (numericMetrics.value.length < 2) return null
+  return {
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      backgroundColor: '#18181b',
+      borderWidth: 0,
+      textStyle: { color: '#fafafa', fontSize: 12 },
+    },
+    grid: { top: 24, left: 10, right: 14, bottom: 10, containLabel: true },
+    xAxis: {
+      type: 'category',
+      data: numericMetrics.value.map((m) => m.label),
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { color: '#52525b', fontSize: 12, interval: 0 },
+    },
+    yAxis: {
+      type: 'value',
+      splitLine: { lineStyle: { color: '#f4f4f5', type: 'dashed' } },
+      axisLabel: { color: '#71717a', fontSize: 11 },
+    },
+    series: [
+      {
+        type: 'bar',
+        barMaxWidth: 36,
+        itemStyle: {
+          color: '#4f46e5',
+          borderRadius: [8, 8, 0, 0],
+        },
+        label: {
+          show: true,
+          position: 'top',
+          color: '#09090b',
+          fontWeight: 650,
+          fontSize: 12,
+        },
+        data: numericMetrics.value.map((m) => m.num),
+      },
+    ],
+  }
+})
 </script>
 
 <template>
@@ -105,235 +108,284 @@ async function generate(refresh: boolean) {
           <option v-for="c in choices" :key="c.id" :value="c.id">{{ c.name }}</option>
         </select>
         <button
-          class="ui-btn ui-btn-primary ui-btn-pill"
+          class="ui-btn ui-btn-primary"
           type="button"
-          :disabled="busy || !courseId"
-          @click="generate(false)"
+          :disabled="loading || !courseId"
+          @click="load(false)"
         >
-          <PhSparkle :size="16" :class="{ 'ie-spin': busy }" />
-          {{ busy ? '生成中…' : '生成/查看报告' }}
+          <PhSparkle :size="15" weight="duotone" :class="{ 'ie-spin': loading }" />
+          <span>{{ loading ? '分析中…' : '生成/查看报告' }}</span>
         </button>
         <button
-          v-if="result"
-          class="ui-btn ui-btn-pill"
+          class="ui-btn"
           type="button"
-          :disabled="busy || !courseId"
-          @click="generate(true)"
+          :disabled="loading || !courseId"
+          @click="load(true)"
         >
-          <PhArrowsClockwise :size="15" :class="{ 'ie-spin': busy }" />
-          强制刷新
+          <PhArrowsClockwise :size="15" :class="{ 'ie-spin': loading }" />
+          <span>强制刷新</span>
         </button>
       </div>
     </header>
 
-    <div v-if="error" class="ui-banner ui-banner-danger" role="alert">
-      <PhWarningCircle :size="18" />
+    <div v-if="error" class="ui-banner ui-banner-danger">
+      <PhWarningCircle :size="17" weight="duotone" />
       <span>{{ error }}</span>
     </div>
 
-    <div v-if="busy && !result" class="skel-stack">
-      <div class="ie-skeleton" style="height: 120px; border-radius: 20px" />
+    <div v-if="loading && !data" class="skel-stack">
+      <div class="ui-card">
+        <div class="ie-skeleton" style="height: 24px; width: 42%" />
+        <div class="ie-skeleton" style="height: 15px; width: 78%; margin-top: 12px" />
+      </div>
       <div class="kpi-grid">
-        <div v-for="i in 4" :key="i" class="ie-skeleton" style="height: 108px; border-radius: 20px" />
+        <div v-for="i in 4" :key="i" class="ui-card">
+          <div class="ie-skeleton" style="height: 14px; width: 45%" />
+          <div class="ie-skeleton" style="height: 28px; width: 65%; margin-top: 12px" />
+        </div>
       </div>
     </div>
 
-    <div v-else-if="!result" class="ui-card empty-state">
-      <div class="empty-icon"><PhSparkle :size="28" weight="duotone" /></div>
-      <p>选择课程后点击“生成/查看报告”，即可基于已公布成绩与错题记录生成个性化复习建议。</p>
+    <div v-else-if="!data && !error" class="ui-card empty-hero">
+      <span class="empty-icon"><PhBookOpen :size="26" weight="duotone" /></span>
+      <h3>准备就绪</h3>
+      <p>选择课程后点击“生成/查看报告”，系统将基于已公布成绩与错题记录生成可追溯的量化诊断。</p>
     </div>
 
-    <div v-else :key="refreshKey" class="stack ie-stagger">
-      <section class="ui-card summary-hero">
-        <div class="summary-top">
-          <div>
-            <h2>{{ result.report.headline }}</h2>
-            <p class="overview-text">{{ result.report.overview }}</p>
-          </div>
-          <div class="tag-row">
-            <span v-if="result.insufficientSample" class="ui-pill ui-pill-warn">样本量不足（仅供参考）</span>
-            <span class="ui-pill" :class="result.cached ? 'ui-pill-accent' : 'ui-pill-success'">
-              {{ result.cached ? '命中缓存' : '实时生成' }}
-            </span>
-            <span class="ui-pill">{{ result.model }} · {{ result.templateVersion }}</span>
+    <template v-else-if="data">
+      <!-- Top Hero Diagnosis + Sample Status -->
+      <section :key="`hero-${refreshKey}`" class="ui-card diag-hero ie-refresh-enter">
+        <div class="diag-top">
+          <div class="diag-copy">
+            <div class="diag-eyebrow">
+              <span class="ui-pill ui-pill-accent">
+                {{ data.cached ? '缓存命中' : '实时诊断' }}
+              </span>
+              <span class="ui-pill">{{ data.model }} · {{ data.templateVersion }}</span>
+              <span v-if="data.insufficientSample" class="ui-pill ui-pill-warn">
+                样本量不足（仅供参考）
+              </span>
+            </div>
+            <h2>{{ data.report.headline }}</h2>
+            <p>{{ data.report.overview }}</p>
           </div>
         </div>
       </section>
 
-      <div v-if="metricList.length" class="kpi-grid">
+      <!-- BoardUI 4-column Stat Cards -->
+      <div v-if="metricEntries.length" :key="`kpi-${refreshKey}`" class="kpi-grid ie-stagger">
         <BoardKpiCard
-          v-for="m in metricList"
+          v-for="m in metricEntries"
           :key="m.id"
           :label="m.label"
           :value="m.value"
           :decimals="m.value.includes('.') ? 1 : 0"
           :suffix="m.unit ? ` ${m.unit}` : ''"
           :sub="`指标 ID: ${m.id}`"
-          tone="accent"
-          :loading="busy"
           :icon="PhChartBar"
+          tone="accent"
         />
       </div>
 
-      <BoardChartCard
-        v-if="metricList.length"
-        title="核心学习指标可视化"
-        subtitle="服务端真实统计数据实时渲染"
-        :option="numericChartOption"
-        :height="220"
-        :loading="busy"
-      />
+      <!-- Asymmetric 7.5fr : 4.5fr Chart + Action Plan -->
+      <div class="report-bento">
+        <div class="bento-main">
+          <BoardChartCard
+            v-if="metricsChartOption"
+            title="核心学习指标可视化"
+            subtitle="服务端真实统计数据实时渲染"
+            period="本课程累计"
+            :option="metricsChartOption"
+            :height="220"
+            :loading="loading"
+          />
 
-      <section v-if="result.report.findings?.length" class="ui-card">
-        <header class="ui-card-head">
-          <h2><PhCheckCircle :size="18" weight="duotone" />核心诊断发现</h2>
-          <span class="ui-pill ui-pill-accent">{{ result.report.findings.length }} 项结论</span>
-        </header>
-        <div class="findings-grid">
-          <article v-for="(f, idx) in result.report.findings" :key="idx" class="finding-card">
-            <h4>{{ f.title }}</h4>
-            <p>{{ f.detail }}</p>
-            <div v-if="f.metricIds?.length" class="metric-refs">
-              <span v-for="id in f.metricIds" :key="id" class="ui-pill">
-                {{ result.metrics[id]?.label || id }}：{{ result.metrics[id]?.value ?? '' }}{{ result.metrics[id]?.unit ?? '' }}
-              </span>
+          <section
+            v-if="data.report.findings.length"
+            :key="`find-${refreshKey}`"
+            class="ui-card ie-refresh-enter"
+          >
+            <div class="ui-card-head">
+              <h3>
+                <PhCheckCircle :size="17" weight="duotone" class="head-ico" />
+                <span>核心诊断发现</span>
+              </h3>
+              <span class="ui-pill ui-pill-accent">{{ data.report.findings.length }} 项结论</span>
             </div>
-          </article>
+            <div class="findings-grid ie-stagger">
+              <article v-for="(f, idx) in data.report.findings" :key="idx" class="finding-card">
+                <h4>{{ f.title }}</h4>
+                <p>{{ f.detail }}</p>
+                <div v-if="f.metricIds?.length" class="metric-tags">
+                  <span v-for="id in f.metricIds" :key="id" class="ui-pill">
+                    {{ data.metrics[id]?.label || id }}：{{ data.metrics[id]?.value ?? ''
+                    }}{{ data.metrics[id]?.unit || '' }}
+                  </span>
+                </div>
+              </article>
+            </div>
+          </section>
         </div>
-      </section>
 
-      <section v-if="result.report.recommendations?.length" class="ui-card">
-        <header class="ui-card-head">
-          <h2><PhLightbulb :size="18" weight="duotone" />后续巩固建议</h2>
-        </header>
-        <ol class="rec-list">
-          <li v-for="(rec, i) in result.report.recommendations" :key="i">
-            <span class="rec-idx">{{ i + 1 }}</span>
-            <span>{{ rec }}</span>
-          </li>
-        </ol>
-      </section>
-    </div>
+        <section
+          v-if="data.report.recommendations.length"
+          :key="`rec-${refreshKey}`"
+          class="ui-card rec-card ie-refresh-enter"
+        >
+          <div class="ui-card-head">
+            <h3>
+              <PhLightbulb :size="17" weight="duotone" class="head-ico" />
+              <span>可执行复习建议</span>
+            </h3>
+            <span class="ui-pill">{{ data.report.recommendations.length }} 步行动</span>
+          </div>
+          <ol class="rec-list ie-stagger">
+            <li v-for="(r, idx) in data.report.recommendations" :key="idx">
+              <span class="rec-num tabular-nums">{{ idx + 1 }}</span>
+              <span>{{ r }}</span>
+            </li>
+          </ol>
+        </section>
+      </div>
+    </template>
   </section>
 </template>
 
 <style scoped>
 .head-controls {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
   flex-wrap: wrap;
 }
 
 .course-select {
-  width: auto;
-  min-width: 220px;
+  width: 220px;
 }
 
-.stack,
 .skel-stack {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
-.empty-state {
-  text-align: center;
-  padding: 52px 24px;
+.empty-hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  color: var(--muted);
+  text-align: center;
+  padding: 48px 24px;
+  gap: 10px;
 }
 
 .empty-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
   display: grid;
   place-items: center;
   background: var(--accent-soft);
   color: var(--accent);
 }
 
-.summary-hero {
-  position: relative;
-  overflow: hidden;
-  border-top: 3px solid var(--accent);
-}
-
-.summary-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.summary-top h2 {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+.empty-hero h3 {
+  font-size: 16px;
+  font-weight: 650;
   color: var(--ink);
 }
 
-.overview-text {
-  margin-top: 8px;
-  color: var(--ink-secondary);
-  line-height: 1.7;
-  max-width: 820px;
+.empty-hero p {
+  max-width: 460px;
+  font-size: 13.5px;
+  color: var(--muted);
 }
 
-.tag-row {
+.diag-hero {
+  border-left: 3px solid var(--accent);
+}
+
+.diag-eyebrow {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 7px;
   flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.diag-copy h2 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.024em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.diag-copy p {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-secondary);
 }
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
+}
+
+/* Asymmetric 7.5fr : 4.5fr Layout */
+.report-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 7.5fr) minmax(0, 4.5fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.bento-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.head-ico {
+  color: var(--accent);
 }
 
 .findings-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .finding-card {
-  padding: 16px 18px;
-  border-radius: var(--radius-panel);
-  background: var(--bg-subtle);
+  background: #fafafa;
   border: 1px solid var(--border-hairline);
-  transition: transform var(--dur-base) var(--ease-smooth), box-shadow var(--dur-base);
-}
-
-.finding-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .finding-card h4 {
-  font-size: 15px;
+  margin: 0;
+  font-size: 14px;
   font-weight: 650;
   color: var(--ink);
-  margin-bottom: 6px;
 }
 
 .finding-card p {
-  font-size: 13.5px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
   color: var(--ink-secondary);
-  line-height: 1.65;
 }
 
-.metric-refs {
+.metric-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 4px;
 }
 
 .rec-list {
@@ -348,26 +400,43 @@ async function generate(refresh: boolean) {
 .rec-list li {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: var(--radius-control);
-  background: var(--bg-subtle);
-  font-size: 14px;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: #fafafa;
+  border: 1px solid var(--border-hairline);
+  font-size: 13px;
   line-height: 1.6;
   color: var(--ink);
 }
 
-.rec-idx {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #fff;
-  font-size: 12px;
+.rec-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--obsidian);
+  color: #ffffff;
+  font-size: 11.5px;
   font-weight: 700;
-  display: inline-grid;
+  display: grid;
   place-items: center;
   flex-shrink: 0;
   margin-top: 1px;
+}
+
+@media (max-width: 1100px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .report-bento {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .kpi-grid,
+  .findings-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

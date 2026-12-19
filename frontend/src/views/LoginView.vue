@@ -41,38 +41,73 @@ async function login() {
 
 <template>
   <main class="sign">
-    <section class="art">
-      <div class="art-glow" aria-hidden="true" />
-      <BrandMark />
-      <div class="intro">
-        <span class="eyebrow">IntelliExam · 智考云</span>
-        <h1>在线考试与<br />智能题库</h1>
-        <p>从课件溯源备课、智能组卷到在线考试与学情诊断</p>
-        <ul class="highlights">
-          <li><PhSparkle :size="15" weight="duotone" /><span>课件溯源出题与审核入库</span></li>
-          <li><PhChartLineUp :size="15" weight="duotone" /><span>多维度学情洞察与量化报告</span></li>
-          <li><PhShieldCheck :size="15" weight="duotone" /><span>统一模型网关与配额审计</span></li>
-        </ul>
+    <!-- Left: BoardUI Obsidian Showcase with floating bento stat cards -->
+    <section class="showcase">
+      <div class="grid-bg" aria-hidden="true" />
+      <div class="glow-orb" aria-hidden="true" />
+
+      <div class="brand-wrap">
+        <BrandMark />
       </div>
-      <img src="/campus.svg" alt="" />
+
+      <div class="hero-copy">
+        <span class="eyebrow">IntelliExam · 智考云 2.0</span>
+        <h1>面向高校的<br />智能考试与学情工作台</h1>
+        <p>将课件溯源命题、智能组卷、防作弊监考与个体学情诊断收束于同一高密度工作空间。</p>
+      </div>
+
+      <!-- BoardUI-style floating live preview widgets -->
+      <div class="bento-preview" aria-hidden="true">
+        <div class="mini-card">
+          <div class="mini-top">
+            <span>课件溯源命中率</span>
+            <span class="mini-delta">+12.4%</span>
+          </div>
+          <strong class="tabular-nums">98.6%</strong>
+          <div class="mini-bars">
+            <span style="height: 42%" />
+            <span style="height: 62%" />
+            <span style="height: 55%" />
+            <span style="height: 78%" />
+            <span style="height: 92%" class="hi" />
+            <span style="height: 86%" class="hi" />
+          </div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-top">
+            <span>AI 网关可用性</span>
+            <span class="mini-delta">CLOSED</span>
+          </div>
+          <strong class="tabular-nums">99.92%</strong>
+          <div class="mini-list">
+            <div><PhSparkle :size="13" /><span>R10 溯源出题与人工审核</span></div>
+            <div><PhChartLineUp :size="13" /><span>R12 服务端量化诊断报告</span></div>
+            <div><PhShieldCheck :size="13" /><span>R20 四维配额与熔断保护</span></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="foot-note">BoardUI × Bencho Design System · Academic Edition</p>
     </section>
 
+    <!-- Right: Crisp BoardUI Auth Card on #F7F7F8 canvas -->
     <section class="signin">
       <div class="card-shell">
-        <form class="login-card" @submit.prevent="login">
+        <form class="auth-card" @submit.prevent="login">
           <header class="card-top">
             <h2>登录智考云</h2>
-            <p class="muted">使用学校或机构分配的账号登录</p>
+            <p class="muted">使用学校或机构分配的账号继续</p>
           </header>
 
           <div class="field-group">
             <label for="account">账号</label>
             <div class="input-box">
-              <PhUser :size="19" class="ico" />
+              <PhUser :size="18" class="ico" />
               <input
                 id="account"
                 v-model.trim="account"
-                placeholder="请输入账号"
+                placeholder="请输入学号、工号或管理员账号"
                 autocomplete="username"
                 required
                 maxlength="60"
@@ -82,9 +117,19 @@ async function login() {
           </div>
 
           <div class="field-group">
-            <label for="password">密码</label>
+            <div class="label-row">
+              <label for="password">密码</label>
+              <button
+                type="button"
+                class="forgot"
+                :aria-expanded="help"
+                @click="help = !help"
+              >
+                忘记密码？
+              </button>
+            </div>
             <div class="input-box">
-              <PhKeyhole :size="19" class="ico" />
+              <PhKeyhole :size="18" class="ico" />
               <input
                 id="password"
                 v-model="password"
@@ -100,17 +145,13 @@ async function login() {
                 :aria-label="visible ? '隐藏密码' : '显示密码'"
                 @click="visible = !visible"
               >
-                <component :is="visible ? PhEyeSlash : PhEye" :size="19" />
+                <component :is="visible ? PhEyeSlash : PhEye" :size="18" />
               </button>
             </div>
           </div>
 
-          <div class="help">
-            <button type="button" :aria-expanded="help" @click="help = !help">忘记密码？</button>
-          </div>
-
           <p v-if="help" class="ui-banner ui-banner-info hint">
-            <PhInfo :size="18" weight="duotone" />
+            <PhInfo :size="16" weight="duotone" />
             <span>请联系教务管理员核验身份并重置密码。</span>
           </p>
           <p v-if="error" role="alert" class="ui-banner ui-banner-danger err">{{ error }}</p>
@@ -119,7 +160,7 @@ async function login() {
             <span>{{ busy ? '正在登录…' : '登录' }}</span>
             <component
               :is="busy ? PhCircleNotch : PhArrowRight"
-              :size="18"
+              :size="17"
               :class="{ 'ie-spin': busy }"
             />
           </button>
@@ -128,7 +169,7 @@ async function login() {
 
       <footer>
         <ServiceStatus />
-        <span>IntelliExam · Academic Workspace</span>
+        <span>IntelliExam</span>
       </footer>
     </section>
   </main>
@@ -138,269 +179,328 @@ async function login() {
 .sign {
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: 1.06fr 1fr;
+  grid-template-columns: 1.15fr 1fr;
   background: var(--bg-canvas);
+  padding: 14px;
+  gap: 14px;
 }
-.art {
-  isolation: isolate;
+
+.showcase {
   position: relative;
   overflow: hidden;
-  padding: clamp(32px, 4vw, 68px) 5vw;
-  background: linear-gradient(155deg, #071d32 0%, #0d324d 48%, #0f6b66 100%);
-  color: #ffffff;
+  border-radius: 22px;
+  background: #09090b;
+  color: #fafafa;
+  padding: clamp(28px, 3.6vw, 52px);
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
-.art:before {
-  content: '';
+
+.grid-bg {
   position: absolute;
   inset: 0;
-  z-index: -2;
-  background-image: radial-gradient(rgba(200, 227, 238, 0.22) 1px, transparent 1px);
-  background-size: 24px 24px;
-  mask-image: linear-gradient(110deg, transparent 10%, #000 85%);
-}
-.art-glow {
-  position: absolute;
-  width: 440px;
-  height: 440px;
-  right: -110px;
-  top: -110px;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgba(45, 212, 191, 0.24) 0%, transparent 70%);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(circle at 25% 25%, #000 30%, transparent 80%);
   pointer-events: none;
-  z-index: -1;
 }
-.art img {
-  width: 100%;
+
+.glow-orb {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  z-index: -1;
-  opacity: 0.92;
+  width: 520px;
+  height: 520px;
+  right: -160px;
+  top: -160px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.34) 0%, rgba(79, 70, 229, 0.08) 45%, transparent 72%);
+  pointer-events: none;
 }
-.intro {
-  margin-top: clamp(44px, 9vh, 112px);
-  max-width: 520px;
-  animation: ieFadeUp 0.45s var(--ease-smooth) both;
+
+.brand-wrap {
+  position: relative;
+  z-index: 1;
 }
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+  margin-top: 24px;
+}
+
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  padding: 5px 12px;
+  padding: 4px 11px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  color: #ccf3ee;
-  backdrop-filter: blur(8px);
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.16);
+  border: 1px solid rgba(129, 140, 248, 0.28);
 }
-h1 {
-  margin-top: 18px;
-  font-size: clamp(38px, min(3.9vw, 6.8vh), 68px);
-  font-weight: 750;
-  letter-spacing: -0.025em;
-  line-height: 1.16;
-  text-shadow: 0 6px 24px rgba(5, 24, 42, 0.35);
-}
-.intro p {
-  font-size: clamp(15px, 1.15vw, 19px);
+
+.hero-copy h1 {
   margin-top: 16px;
-  line-height: 1.6;
-  color: #c5e6e4;
+  font-size: clamp(32px, 3.2vw, 48px);
+  font-weight: 750;
+  letter-spacing: -0.032em;
+  line-height: 1.15;
+  color: #ffffff;
 }
-.highlights {
-  list-style: none;
-  padding: 0;
-  margin: 26px 0 0;
+
+.hero-copy p {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #a1a1aa;
+}
+
+.bento-preview {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.mini-card {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 16px;
+  backdrop-filter: blur(12px);
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
 }
-.highlights li {
-  display: inline-flex;
+
+.mini-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #a1a1aa;
+}
+
+.mini-delta {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+}
+
+.mini-card strong {
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.mini-bars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  align-items: end;
+  height: 54px;
+  margin-top: 4px;
+}
+
+.mini-bars span {
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.mini-bars span.hi {
+  background: linear-gradient(180deg, #818cf8 0%, #4f46e5 100%);
+}
+
+.mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.mini-list div {
+  display: flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 13px;
-  border-radius: 999px;
-  background: rgba(7, 29, 50, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 13px;
-  color: #e6f7f5;
-  backdrop-filter: blur(8px);
+  font-size: 12px;
+  color: #d4d4d8;
+}
+
+.foot-note {
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  color: #71717a;
+  margin-top: 24px;
 }
 
 .signin {
   display: grid;
   grid-template-rows: 1fr auto;
-  padding: 40px 36px 24px;
-  background: var(--bg-canvas);
+  padding: 24px 32px 12px;
 }
+
 .card-shell {
   display: grid;
   place-items: center;
 }
-.login-card {
-  width: min(100%, 424px);
+
+.auth-card {
+  width: min(100%, 408px);
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
-  border-radius: 24px;
-  padding: 36px 34px 32px;
+  border-radius: 20px;
+  padding: 34px 32px 30px;
   box-shadow: var(--shadow-card);
-  animation: iePopIn 0.4s var(--ease-smooth) both;
+  animation: iePopIn 0.36s var(--ease-smooth) both;
 }
+
 .card-top {
-  margin-bottom: 26px;
+  margin-bottom: 24px;
 }
+
 h2 {
-  font-size: 26px;
+  font-size: 23px;
   font-weight: 700;
   letter-spacing: -0.025em;
-  line-height: 1.3;
   color: var(--ink);
 }
+
 .card-top .muted {
-  margin-top: 6px;
-  font-size: 14px;
+  margin-top: 5px;
+  font-size: 13.5px;
   color: var(--muted);
 }
+
 .field-group {
   margin-bottom: 16px;
 }
+
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
 label {
   font-weight: 600;
-  font-size: 13.5px;
-  color: var(--ink-secondary);
+  font-size: 13px;
+  color: var(--ink);
   display: block;
-  margin-bottom: 7px;
+  margin-bottom: 6px;
 }
+
+.label-row label {
+  margin-bottom: 0;
+}
+
+.forgot {
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--accent);
+}
+
+.forgot:hover {
+  text-decoration: underline;
+}
+
 .input-box {
   display: flex;
   align-items: center;
   border: 1px solid var(--border-strong);
-  padding-left: 14px;
-  gap: 10px;
-  border-radius: 14px;
+  padding-left: 12px;
+  gap: 9px;
+  border-radius: 11px;
   background: var(--bg-surface);
   color: var(--muted);
+  box-shadow: var(--shadow-xs);
   transition:
     border-color var(--dur-fast) var(--ease-smooth),
     box-shadow var(--dur-fast) var(--ease-smooth);
 }
+
 .input-box:hover {
-  border-color: rgba(15, 23, 42, 0.28);
+  border-color: rgba(9, 9, 11, 0.24);
 }
+
 .input-box:focus-within {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3.5px var(--accent-ring);
+  box-shadow: 0 0 0 3px var(--accent-ring);
   color: var(--accent);
 }
+
 .ico {
   flex: none;
 }
+
 .input-box input {
   background: transparent;
   border: 0;
-  padding: 12px 10px 12px 0;
+  padding: 11px 10px 11px 0;
   outline: 0;
   color: var(--ink);
-  font-size: 14.5px;
+  font-size: 14px;
   flex: 1;
   min-width: 0;
 }
+
 .eye-btn {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   color: var(--muted);
-  border-radius: 10px;
+  border-radius: 9px;
   transition: color var(--dur-fast), transform var(--dur-fast) var(--ease-spring);
 }
+
 .eye-btn:hover {
   color: var(--ink);
 }
+
 .eye-btn:active {
   transform: scale(0.92);
 }
-.help {
-  text-align: right;
-  margin: -4px 0 14px;
-}
-.help button {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--accent);
-  padding: 6px 4px;
-  border-radius: 8px;
-}
-.help button:hover {
-  text-decoration: underline;
-}
+
 .hint,
 .err {
-  margin-bottom: 16px;
-  font-size: 13px;
+  margin-bottom: 14px;
+  font-size: 12.5px;
 }
+
 .enter {
   width: 100%;
-  height: 48px;
-  border-radius: 14px;
-  font-size: 15.5px;
-  font-weight: 650;
+  height: 44px;
+  border-radius: 11px;
+  font-size: 14.5px;
+  margin-top: 6px;
 }
+
 footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   color: var(--muted);
   font-size: 12px;
-  letter-spacing: 0.02em;
-  padding-top: 16px;
 }
 
-@media (max-aspect-ratio: 1/1) {
-  .art img {
-    width: 145%;
-    left: -28%;
-  }
-}
-@media (min-aspect-ratio: 7/4) {
-  .art img {
-    width: 78%;
-    left: auto;
-    right: 0;
-    mask-image: linear-gradient(to right, transparent, #000 25%);
-  }
-  .intro {
-    margin-top: 4vh;
-  }
-}
-@media (max-width: 840px) {
+@media (max-width: 900px) {
   .sign {
     grid-template-columns: 1fr;
-    grid-template-rows: 112px 1fr;
+    padding: 10px;
   }
-  .art {
-    padding: 0 7%;
-    justify-content: center;
-  }
-  .art img {
-    width: 210px;
-    left: auto;
-    right: -36px;
-    mask-image: linear-gradient(to right, transparent 12%, #000 53%);
-  }
-  .intro {
+  .showcase {
     display: none;
-  }
-  .signin {
-    padding: 24px 6% 16px;
-  }
-  .login-card {
-    padding: 28px 24px;
   }
 }
 </style>

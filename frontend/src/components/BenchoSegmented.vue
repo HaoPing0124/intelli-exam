@@ -1,57 +1,47 @@
-<script setup lang="ts" generic="T extends string | number">
+<script setup lang="ts">
 import { computed } from 'vue'
 
-export interface SegmentOption<V = string | number> {
+export interface SegmentedOption {
   label: string
-  value: V
+  value: string | number
 }
 
 const props = defineProps<{
-  modelValue: T
-  options: SegmentOption<T>[]
-  disabled?: boolean
+  modelValue: string | number
+  options: SegmentedOption[]
 }>()
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: T): void
-  (e: 'change', value: T): void
+  (e: 'update:modelValue', value: string | number): void
 }>()
 
-const activeIndex = computed(() =>
-  Math.max(
-    0,
-    props.options.findIndex((o) => o.value === props.modelValue),
-  ),
-)
+const activeIndex = computed(() => {
+  const idx = props.options.findIndex((o) => o.value === props.modelValue)
+  return idx >= 0 ? idx : 0
+})
 
 const thumbStyle = computed(() => {
   const count = Math.max(1, props.options.length)
+  const pct = 100 / count
   return {
-    width: `calc((100% - 8px) / ${count})`,
+    width: `calc(${pct}% - 3px)`,
     transform: `translateX(${activeIndex.value * 100}%)`,
   }
 })
-
-function pick(v: T) {
-  if (props.disabled) return
-  emit('update:modelValue', v)
-  emit('change', v)
-}
 </script>
 
 <template>
-  <div class="bencho-seg" role="tablist" :class="{ 'is-disabled': disabled }">
-    <div class="bencho-seg-thumb" :style="thumbStyle" aria-hidden="true" />
+  <div class="bencho-seg" role="tablist">
+    <div class="bencho-thumb" :style="thumbStyle" aria-hidden="true" />
     <button
       v-for="opt in options"
       :key="String(opt.value)"
       type="button"
       role="tab"
-      :aria-selected="modelValue === opt.value"
-      class="bencho-seg-btn"
-      :class="{ active: modelValue === opt.value }"
-      :disabled="disabled"
-      @click="pick(opt.value)"
+      class="bencho-item"
+      :aria-selected="opt.value === modelValue"
+      :class="{ active: opt.value === modelValue }"
+      @click="emit('update:modelValue', opt.value)"
     >
       {{ opt.label }}
     </button>
@@ -64,51 +54,52 @@ function pick(v: T) {
   display: inline-grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  padding: 4px;
-  border-radius: var(--radius-pill);
+  align-items: center;
   background: var(--bg-subtle);
   border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  padding: 3px;
   user-select: none;
 }
 
-.bencho-seg-thumb {
+.bencho-thumb {
   position: absolute;
-  top: 4px;
-  left: 4px;
-  bottom: 4px;
-  border-radius: var(--radius-pill);
+  top: 3px;
+  left: 3px;
+  bottom: 3px;
+  border-radius: 7px;
   background: var(--bg-surface);
   box-shadow:
-    0 2px 6px rgba(15, 23, 42, 0.08),
-    0 1px 2px rgba(15, 23, 42, 0.04);
-  transition: transform 0.34s var(--ease-spring);
+    0 1px 2px rgba(9, 9, 11, 0.08),
+    0 2px 6px rgba(9, 9, 11, 0.04);
+  transition: transform 0.3s var(--ease-spring);
   pointer-events: none;
 }
 
-.bencho-seg-btn {
+.bencho-item {
   position: relative;
   z-index: 1;
-  height: 30px;
-  padding: 0 14px;
-  border-radius: var(--radius-pill);
-  font-size: 13px;
+  height: 28px;
+  padding: 0 13px;
+  border-radius: 7px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--muted);
   white-space: nowrap;
   transition:
-    color 0.2s var(--ease-smooth),
+    color 0.18s var(--ease-smooth),
     transform 0.14s var(--ease-spring);
 }
 
-.bencho-seg-btn:hover:not(.active):not(:disabled) {
+.bencho-item:hover {
   color: var(--ink);
 }
 
-.bencho-seg-btn:active:not(:disabled) {
+.bencho-item:active {
   transform: scale(0.95);
 }
 
-.bencho-seg-btn.active {
-  color: var(--accent);
+.bencho-item.active {
+  color: var(--ink);
 }
 </style>

@@ -45,11 +45,10 @@ function animateTo(target: number) {
     return
   }
   let start = 0
-  const duration = 520
+  const duration = 480
   const tick = (now: number) => {
     if (!start) start = now
     const t = Math.max(0, Math.min(1, (now - start) / duration))
-    // cubicOut easing
     const eased = 1 - Math.pow(1 - t, 3)
     displayNum.value = from + (target - from) * eased
     if (t < 1) {
@@ -71,7 +70,7 @@ watch(
         pulse.value = true
         setTimeout(() => {
           pulse.value = false
-        }, 550)
+        }, 500)
       }
     }
   },
@@ -93,45 +92,41 @@ const formattedValue = computed(() => {
 </script>
 
 <template>
-  <article
-    class="board-kpi ui-card ui-card-interactive"
-    :class="[`tone-${tone}`, { 'is-pulsing': pulse }]"
-  >
+  <article class="board-kpi ui-card ui-card-interactive" :class="{ 'is-pulsing': pulse }">
     <div class="kpi-top">
-      <span class="kpi-label">{{ label }}</span>
-      <span v-if="icon" class="kpi-icon" :class="`icon-${tone}`">
-        <component :is="icon" :size="18" weight="duotone" />
+      <div class="kpi-head-left">
+        <span v-if="icon" class="kpi-icon">
+          <component :is="icon" :size="16" weight="duotone" />
+        </span>
+        <span class="kpi-label">{{ label }}</span>
+      </div>
+      <span v-if="badge" class="ui-pill" :class="`ui-pill-${tone === 'info' ? 'accent' : tone}`">
+        {{ badge }}
       </span>
     </div>
 
     <div v-if="loading" class="kpi-skel">
-      <div class="ie-skeleton" style="height: 30px; width: 62%" />
-      <div class="ie-skeleton" style="height: 14px; width: 45%; margin-top: 10px" />
+      <div class="ie-skeleton" style="height: 28px; width: 58%" />
+      <div class="ie-skeleton" style="height: 13px; width: 42%; margin-top: 8px" />
     </div>
     <template v-else>
       <div class="kpi-value tabular-nums">{{ formattedValue }}</div>
-      <div class="kpi-foot">
-        <span v-if="sub" class="kpi-sub">{{ sub }}</span>
-        <span v-if="badge" class="ui-pill" :class="`ui-pill-${tone === 'info' ? 'accent' : tone}`">
-          {{ badge }}
-        </span>
-      </div>
+      <div v-if="sub" class="kpi-sub">{{ sub }}</div>
     </template>
   </article>
 </template>
 
 <style scoped>
 .board-kpi {
-  padding: 18px 20px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   position: relative;
-  overflow: hidden;
 }
 
 .board-kpi.is-pulsing {
-  animation: ieDataPulse 0.55s var(--ease-smooth);
+  animation: ieDataPulse 0.5s var(--ease-smooth);
 }
 
 .kpi-top {
@@ -141,6 +136,26 @@ const formattedValue = computed(() => {
   gap: 8px;
 }
 
+.kpi-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* BoardUI signature neutral icon tile */
+.kpi-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-secondary);
+}
+
 .kpi-label {
   font-size: 13px;
   font-weight: 550;
@@ -148,58 +163,21 @@ const formattedValue = computed(() => {
   letter-spacing: -0.01em;
 }
 
-.kpi-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.icon-accent {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.icon-success {
-  background: var(--success-soft);
-  color: var(--success);
-}
-.icon-warn {
-  background: var(--warn-soft);
-  color: var(--warn);
-}
-.icon-danger {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-.icon-info {
-  background: var(--info-soft);
-  color: var(--info);
-}
-
 .kpi-value {
-  font-size: 28px;
+  font-size: 26px;
   line-height: 1.15;
   font-weight: 750;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.032em;
   color: var(--ink);
-}
-
-.kpi-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+  margin-top: 2px;
 }
 
 .kpi-sub {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--muted);
 }
 
 .kpi-skel {
-  padding: 4px 0;
+  padding: 2px 0;
 }
 </style>

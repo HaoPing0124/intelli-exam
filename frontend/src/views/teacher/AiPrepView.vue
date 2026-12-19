@@ -679,7 +679,7 @@ async function rejectDraft(d: GeneratedDraftRow) {
 }
 .bento-two {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 18px;
   align-items: start;
 }
@@ -698,7 +698,7 @@ async function rejectDraft(d: GeneratedDraftRow) {
 }
 .upload-box {
   background: var(--bg-subtle);
-  border: 1px dashed rgba(15, 118, 110, 0.32);
+  border: 1px dashed rgba(79, 70, 229, 0.28);
   border-radius: var(--radius-panel);
   padding: 14px;
   display: flex;
@@ -708,7 +708,7 @@ async function rejectDraft(d: GeneratedDraftRow) {
 }
 .upload-box:hover {
   border-color: var(--accent);
-  background: rgba(15, 118, 110, 0.03);
+  background: rgba(79, 70, 229, 0.03);
 }
 .upload-top {
   display: grid;
@@ -721,7 +721,7 @@ async function rejectDraft(d: GeneratedDraftRow) {
   max-width: 200px;
 }
 .file-picker.picked {
-  border-color: rgba(15, 118, 110, 0.4);
+  border-color: rgba(79, 70, 229, 0.35);
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -940,7 +940,7 @@ async function rejectDraft(d: GeneratedDraftRow) {
   color: var(--ink-secondary);
 }
 .citations {
-  background: rgba(15, 118, 110, 0.045);
+  background: rgba(79, 70, 229, 0.045);
   border-left: 3px solid var(--accent);
   border-radius: 0 12px 12px 0;
   padding: 10px 12px;

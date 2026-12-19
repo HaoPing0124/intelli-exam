@@ -2,89 +2,84 @@
 import { computed, onMounted, ref } from 'vue'
 import {
   PhArrowsClockwise,
-  PhCoins,
   PhCpu,
+  PhCoins,
   PhLightning,
   PhPulse,
   PhShieldCheck,
   PhWarningCircle,
 } from '@phosphor-icons/vue'
-import type { EChartsOption } from 'echarts'
-import { aiAdminApi, type AiAdminOverview, type AiCallLog } from '../../api/ai'
-import { formatTime, useAction } from '../../api/actions'
+import { aiAdminApi, type AiCallLog, type AiAdminOverview } from '../../api/ai'
+import { describeError, formatTime } from '../../api/actions'
 import type { Page } from '../../api/client'
 import PagerNav from '../../components/PagerNav.vue'
 import BoardKpiCard from '../../components/BoardKpiCard.vue'
-import BoardChartCard from '../../components/BoardChartCard.vue'
+import BoardChartCard, { type ChartStatTile } from '../../components/BoardChartCard.vue'
 import BenchoSegmented from '../../components/BenchoSegmented.vue'
 
 const days = ref(7)
+const onlyPending = ref(false)
+const loading = ref(false)
+const error = ref('')
+const overview = ref<AiAdminOverview | null>(null)
+const calls = ref<Page<AiCallLog> | null>(null)
+const refreshKey = ref(0)
+
 const dayOptions = [
   { label: '近 1 天', value: 1 },
   { label: '近 7 天', value: 7 },
   { label: '近 30 天', value: 30 },
 ]
 
-const pendingOnly = ref(false)
-const overview = ref<AiAdminOverview | null>(null)
-const calls = ref<Page<AiCallLog> | null>(null)
-const refreshKey = ref(0)
-const { busy, error, run } = useAction()
-
-async function load(nextPage = 1) {
-  await run(async () => {
-    const [ov, pg] = await Promise.all([
+async function load(page = 1) {
+  loading.value = true
+  error.value = ''
+  try {
+    const [ov, list] = await Promise.all([
       aiAdminApi.overview(days.value),
-      aiAdminApi.calls({ page: nextPage, size: 20, pendingCostOnly: pendingOnly.value || undefined }),
+      aiAdminApi.calls({ page, size: 20, pendingCostOnly: onlyPending.value }),
     ])
     overview.value = ov
-    calls.value = pg
+    calls.value = list
     refreshKey.value += 1
-  })
+  } catch (e) {
+    error.value = describeError(e)
+  } finally {
+    loading.value = false
+  }
 }
 
-function setDays(d: number) {
-  days.value = d
-  void load(1)
+function switchDays(val: string | number) {
+  days.value = Number(val)
+  load(1)
 }
 
 function togglePending() {
-  pendingOnly.value = !pendingOnly.value
-  void load(1)
+  onlyPending.value = !onlyPending.value
+  load(1)
 }
 
-function num(v: number | string | null | undefined): number {
-  if (v === null || v === undefined) return 0
-  const n = Number(v)
-  return Number.isFinite(n) ? n : 0
-}
-
-function money(v: number | string | null | undefined) {
-  if (v === null || v === undefined) return '待核对'
-  const n = Number(v)
-  return Number.isFinite(n) ? `¥${n.toFixed(4)}` : String(v)
-}
-
-const totalTokens = computed(
-  () => num(overview.value?.summary.inputTokens) + num(overview.value?.summary.outputTokens),
-)
-
-const successRate = computed(() => {
-  const total = num(overview.value?.summary.totalCalls)
-  if (!total) return '100%'
-  return `${((num(overview.value?.summary.successCalls) / total) * 100).toFixed(1)}%`
+const totalTokens = computed(() => {
+  const s = overview.value?.summary
+  return s ? s.inputTokens + s.outputTokens : 0
 })
 
-const tokenChartOption = computed<EChartsOption>(() => {
-  const rows = overview.value?.byProvider || []
-  const labels = rows.map((r) => `${r.provider}\n${r.model}`)
+const successRate = computed(() => {
+  const s = overview.value?.summary
+  if (!s || !s.totalCalls) return 100
+  return Number(((s.successCalls / s.totalCalls) * 100).toFixed(1))
+})
+
+const tokenChartOption = computed(() => {
+  const rows = overview.value?.byProvider ?? []
+  if (!rows.length) return null
   return {
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
-      backgroundColor: 'rgba(15, 23, 42, 0.92)',
+      backgroundColor: '#18181b',
       borderWidth: 0,
-      textStyle: { color: '#f8fafc', fontSize: 12 },
+      textStyle: { color: '#fafafa', fontSize: 12 },
     },
     legend: {
       top: 0,
@@ -92,91 +87,112 @@ const tokenChartOption = computed<EChartsOption>(() => {
       icon: 'circle',
       itemWidth: 8,
       itemHeight: 8,
-      textStyle: { color: '#64748b', fontSize: 12 },
+      textStyle: { color: '#71717a', fontSize: 12 },
     },
-    grid: { left: 16, right: 16, top: 36, bottom: 16, containLabel: true },
+    grid: { top: 34, left: 10, right: 10, bottom: 8, containLabel: true },
     xAxis: {
       type: 'category',
-      data: labels,
-      axisLine: { lineStyle: { color: '#e2e8f0' } },
+      data: rows.map((r) => r.model || r.provider),
+      axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { color: '#475569', fontSize: 11 },
+      axisLabel: { color: '#52525b', fontSize: 12, margin: 12 },
     },
     yAxis: {
       type: 'value',
-      splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
-      axisLabel: { color: '#64748b', fontSize: 11 },
+      splitLine: { lineStyle: { color: '#f4f4f5', type: 'dashed' } },
+      axisLabel: { color: '#71717a', fontSize: 11 },
     },
     series: [
       {
-        name: '输入 Token',
+        name: '输入 Tokens',
         type: 'bar',
         barMaxWidth: 32,
-        itemStyle: { color: '#0f766e', borderRadius: [8, 8, 2, 2] },
-        data: rows.map((r) => num(r.inputTokens)),
+        barGap: '18%',
+        itemStyle: { color: '#4f46e5', borderRadius: [7, 7, 0, 0] },
+        data: rows.map((r) => r.inputTokens),
       },
       {
-        name: '输出 Token',
+        name: '输出 Tokens',
         type: 'bar',
         barMaxWidth: 32,
-        itemStyle: { color: '#38bdf8', borderRadius: [8, 8, 2, 2] },
-        data: rows.map((r) => num(r.outputTokens)),
+        itemStyle: { color: '#a5b4fc', borderRadius: [7, 7, 0, 0] },
+        data: rows.map((r) => r.outputTokens),
       },
     ],
   }
 })
 
-const quotaChartOption = computed<EChartsOption>(() => {
-  const rows = overview.value?.todayQuotas || []
+const quotaChartOption = computed(() => {
+  const qs = overview.value?.todayQuotas ?? []
+  const budgets = overview.value?.budgets
+  if (!qs.length || !budgets) return null
+  const limitOf = (key: string) => {
+    const k = key.toUpperCase()
+    if (k.startsWith('COURSE')) return Number(budgets.courseDailyBudget || 1)
+    if (k.startsWith('USER')) return Number(budgets.userDailyBudget || 1)
+    return Number(budgets.dailyBudget || 1)
+  }
+  const labelOf = (key: string) => {
+    const k = key.toUpperCase()
+    if (k.startsWith('COURSE')) return '单课程配额'
+    if (k.startsWith('USER')) return '单用户配额'
+    return '全局日预算'
+  }
   return {
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
-      backgroundColor: 'rgba(15, 23, 42, 0.92)',
+      backgroundColor: '#18181b',
       borderWidth: 0,
-      textStyle: { color: '#f8fafc', fontSize: 12 },
+      textStyle: { color: '#fafafa', fontSize: 12 },
     },
-    grid: { left: 12, right: 24, top: 14, bottom: 14, containLabel: true },
+    grid: { top: 12, left: 10, right: 24, bottom: 8, containLabel: true },
     xAxis: {
       type: 'value',
-      splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
-      axisLabel: { color: '#64748b', fontSize: 11 },
+      max: 100,
+      splitLine: { lineStyle: { color: '#f4f4f5', type: 'dashed' } },
+      axisLabel: { color: '#71717a', fontSize: 11, formatter: '{value}%' },
     },
     yAxis: {
       type: 'category',
-      data: rows.map((r) => r.scopeKey),
+      data: qs.map((q) => labelOf(q.scopeKey)),
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { color: '#334155', fontSize: 12, fontWeight: 500 },
+      axisLabel: { color: '#3f3f46', fontSize: 12, fontWeight: 600 },
     },
     series: [
       {
-        name: '今日请求数',
+        name: '已消耗占比',
         type: 'bar',
-        barMaxWidth: 20,
+        barWidth: 14,
         showBackground: true,
-        backgroundStyle: { color: '#f1f5f9', borderRadius: 8 },
-        itemStyle: {
-          borderRadius: 8,
-          color: {
-            type: 'linear',
-            x: 0,
-            y: 0,
-            x2: 1,
-            y2: 0,
-            colorStops: [
-              { offset: 0, color: '#0f766e' },
-              { offset: 1, color: '#2dd4bf' },
-            ],
-          },
-        },
-        data: rows.map((r) => num(r.requests)),
+        backgroundStyle: { color: '#f4f4f5', borderRadius: 8 },
+        itemStyle: { color: '#4f46e5', borderRadius: 8 },
+        data: qs.map((q) => {
+          const lim = Math.max(0.01, limitOf(q.scopeKey))
+          return Number(((Number(q.allocated || 0) / lim) * 100).toFixed(1))
+        }),
       },
     ],
   }
 })
 
-onMounted(() => void load(1))
+const quotaTiles = computed<ChartStatTile[]>(() => {
+  const b = overview.value?.budgets
+  if (!b) return []
+  return [
+    { label: '全局日限额', value: `¥${b.dailyBudget}`, color: '#4f46e5' },
+    { label: '单课程限额', value: `¥${b.courseDailyBudget}`, color: '#818cf8' },
+    { label: '单用户限额', value: `¥${b.userDailyBudget}`, color: '#c7d2fe' },
+  ]
+})
+
+function money(v?: number | string | null) {
+  if (v === undefined || v === null) return '—'
+  return `¥${Number(v).toFixed(4)}`
+}
+
+onMounted(() => load(1))
 </script>
 
 <template>
@@ -187,92 +203,111 @@ onMounted(() => void load(1))
         <p>实时观测 AI 供应商熔断健康度、四维配额消耗、Token 分布与费用核销审计</p>
       </div>
       <div class="head-actions">
-        <BenchoSegmented :model-value="days" :options="dayOptions" :disabled="busy" @change="setDays" />
-        <button type="button" class="ui-btn ui-btn-pill" :disabled="busy" @click="load(1)">
-          <PhArrowsClockwise :size="16" :class="{ 'ie-spin': busy }" />
-          {{ busy ? '刷新中…' : '刷新' }}
+        <BenchoSegmented
+          :model-value="days"
+          :options="dayOptions"
+          @update:model-value="switchDays"
+        />
+        <button class="ui-btn" type="button" :disabled="loading" @click="load(1)">
+          <PhArrowsClockwise :size="15" :class="{ 'ie-spin': loading }" />
+          <span>{{ loading ? '刷新中…' : '刷新' }}</span>
         </button>
       </div>
     </header>
 
-    <div v-if="error" class="ui-banner ui-banner-danger" role="alert">
-      <PhWarningCircle :size="18" />
+    <div v-if="error" class="ui-banner ui-banner-danger">
+      <PhWarningCircle :size="17" weight="duotone" />
       <span>{{ error }}</span>
     </div>
 
     <div v-if="overview && !overview.configured" class="ui-banner ui-banner-warn">
-      <PhWarningCircle :size="18" />
+      <PhWarningCircle :size="17" weight="duotone" />
       <span>
-        当前处于<strong>无密钥安全降级模式</strong>：未配置任何外部 AI 供应商，所有 AI 入口均已安全禁用，不影响核心考试与阅卷功能。
+        当前处于 <strong>无密钥安全降级模式</strong>（未配置任何可用 AI 供应商密钥）；所有 AI
+        能力会返回清晰降级提示而不影响核心考试流程。
       </span>
     </div>
 
-    <div v-if="overview" class="kpi-grid ie-stagger" :key="`kpi-${refreshKey}`">
+    <!-- BoardUI 4-column Stat Cards -->
+    <div v-if="overview" class="kpi-grid ie-stagger">
       <BoardKpiCard
         label="总调用次数"
-        :value="num(overview.summary.totalCalls)"
+        :value="overview.summary.totalCalls"
         :sub="`成功 ${overview.summary.successCalls} · 失败 ${overview.summary.failedCalls}`"
-        :badge="`成功率 ${successRate}`"
-        tone="accent"
-        :loading="busy && !overview"
+        :badge="`${successRate}%`"
+        :tone="successRate >= 95 ? 'success' : 'warn'"
         :icon="PhPulse"
+        :loading="loading && !overview"
       />
       <BoardKpiCard
         label="已确认费用"
-        :value="num(overview.summary.confirmedCost)"
+        :value="overview.summary.confirmedCost"
         :decimals="4"
         suffix=" 元"
         :sub="`待核对调用 ${overview.summary.pendingCostCalls} 次`"
-        :badge="overview.summary.pendingCostCalls ? '有待核对' : '已全额核销'"
-        :tone="overview.summary.pendingCostCalls ? 'warn' : 'success'"
-        :loading="busy && !overview"
+        :badge="overview.summary.pendingCostCalls > 0 ? '待核对' : '已结清'"
+        :tone="overview.summary.pendingCostCalls > 0 ? 'warn' : 'success'"
         :icon="PhCoins"
+        :loading="loading && !overview"
       />
       <BoardKpiCard
         label="Token 消耗总量"
         :value="totalTokens"
-        :sub="`输入 ${overview.summary.inputTokens} · 输出 ${overview.summary.outputTokens}`"
-        tone="info"
-        :loading="busy && !overview"
+        :sub="`输入 ${overview.summary.inputTokens.toLocaleString()} · 输出 ${overview.summary.outputTokens.toLocaleString()}`"
+        badge="Tokens"
+        tone="accent"
         :icon="PhCpu"
+        :loading="loading && !overview"
       />
       <BoardKpiCard
         label="平均响应耗时"
-        :value="Math.round(num(overview.summary.avgElapsedMs))"
+        :value="overview.summary.avgElapsedMs"
         suffix=" ms"
-        :sub="`系统日预算 ${overview.budgets.dailyBudget} / 限流 ${overview.budgets.rpm} RPM`"
-        tone="accent"
-        :loading="busy && !overview"
+        :sub="`日预算 ¥${overview.budgets.dailyBudget} · 限流 ${overview.budgets.rpm} RPM`"
+        tone="info"
         :icon="PhLightning"
+        :loading="loading && !overview"
       />
     </div>
 
-    <div v-if="overview" class="chart-grid">
+    <!-- BoardUI Asymmetric 7fr : 5fr Chart Row -->
+    <div v-if="overview && (tokenChartOption || quotaChartOption)" class="charts-asym">
       <BoardChartCard
+        v-if="tokenChartOption"
         title="供应商 Token 消耗分布"
-        :subtitle="`统计窗口：近 ${overview.days} 天`"
+        :headline="totalTokens.toLocaleString()"
+        :delta="`${overview.byProvider.length} 个活跃模型`"
+        delta-tone="accent"
+        :period="`近 ${days} 天`"
         :option="tokenChartOption"
-        :loading="busy"
-        :empty="!overview.byProvider.length"
-        empty-text="当前窗口暂无模型调用记录"
+        :height="236"
+        :loading="loading"
       />
       <BoardChartCard
-        title="今日四维配额请求分布"
-        subtitle="SYSTEM · PROVIDER · COURSE · USER 实时限流统计"
+        v-if="quotaChartOption"
+        title="今日四维配额消耗"
+        :headline="`¥${Number(overview.summary.confirmedCost || 0).toFixed(2)}`"
+        :delta="`占比 ${((Number(overview.summary.confirmedCost || 0) / Math.max(1, Number(overview.budgets.dailyBudget || 1))) * 100).toFixed(1)}%`"
+        delta-tone="success"
+        period="实时限流"
         :option="quotaChartOption"
-        :loading="busy"
-        :empty="!overview.todayQuotas.length"
-        empty-text="今日暂无配额消耗记录"
+        :tiles="quotaTiles"
+        :height="168"
+        :loading="loading"
       />
     </div>
 
+    <!-- Providers Table -->
     <section v-if="overview" class="ui-card">
-      <header class="ui-card-head">
-        <h2><PhShieldCheck :size="18" weight="duotone" />已配置供应商与熔断状态</h2>
+      <div class="ui-card-head">
+        <h2>
+          <PhShieldCheck :size="17" weight="duotone" class="head-ico" />
+          <span>已配置供应商与熔断状态</span>
+        </h2>
         <span class="ui-pill ui-pill-accent">{{ overview.providers.length }} 个接入点</span>
-      </header>
-      <div v-if="!overview.providers.length" class="empty-box">暂无已启用供应商</div>
-      <div v-else class="ui-table-wrap">
+      </div>
+      <div v-if="!overview.providers.length" class="empty-tip">尚未在环境变量中配置任何供应商</div>
+      <div v-else :key="`prov-${refreshKey}`" class="ui-table-wrap ie-refresh-enter">
         <table class="ui-table">
           <thead>
             <tr>
@@ -286,15 +321,15 @@ onMounted(() => void load(1))
               <th>熔断状态</th>
             </tr>
           </thead>
-          <tbody :key="`prov-${refreshKey}`" class="ie-refresh-enter">
+          <tbody>
             <tr v-for="p in overview.providers" :key="p.id">
               <td><strong>{{ p.id }}</strong></td>
               <td>{{ p.model }}</td>
               <td>{{ p.capabilities.join(', ') }}</td>
               <td>{{ p.allowedData.join(', ') }}</td>
-              <td>{{ p.policy }}</td>
-              <td>¥{{ p.dailyBudget }}</td>
-              <td>{{ p.timeoutMs }} ms / {{ p.concurrency }}</td>
+              <td><span class="ui-pill">{{ p.policy }}</span></td>
+              <td class="tabular-nums">¥{{ p.dailyBudget }}</td>
+              <td class="tabular-nums">{{ p.timeoutMs }} ms / {{ p.concurrency }}</td>
               <td>
                 <span
                   class="ui-pill"
@@ -309,24 +344,25 @@ onMounted(() => void load(1))
       </div>
     </section>
 
+    <!-- Audit Calls Table -->
     <section class="ui-card">
-      <header class="ui-card-head">
+      <div class="ui-card-head">
         <h2>调用审计记录</h2>
         <button
+          class="ui-btn ui-btn-sm"
+          :class="onlyPending ? 'ui-btn-primary' : ''"
           type="button"
-          class="ui-btn ui-btn-sm ui-btn-pill"
-          :class="{ 'ui-btn-primary': pendingOnly }"
           @click="togglePending"
         >
-          {{ pendingOnly ? '✓ 仅看费用待核对' : '仅看费用待核对' }}
+          {{ onlyPending ? '✓ 仅看费用待核对' : '仅看费用待核对' }}
         </button>
-      </header>
-
-      <div v-if="busy && !calls" class="skel-rows">
-        <div v-for="i in 4" :key="i" class="ie-skeleton" style="height: 44px" />
       </div>
-      <div v-else-if="!calls?.items.length" class="empty-box">暂无调用审计记录</div>
-      <div v-else class="ui-table-wrap">
+
+      <div v-if="loading && !calls" class="skel-rows">
+        <div v-for="i in 4" :key="i" class="ie-skeleton" style="height: 40px" />
+      </div>
+      <div v-else-if="!calls || !calls.items.length" class="empty-tip">暂无符合条件的 AI 调用记录</div>
+      <div v-else :key="`calls-${refreshKey}`" class="ui-table-wrap ie-refresh-enter">
         <table class="ui-table">
           <thead>
             <tr>
@@ -340,7 +376,7 @@ onMounted(() => void load(1))
               <th>结果</th>
             </tr>
           </thead>
-          <tbody :key="`calls-${refreshKey}`" class="ie-refresh-enter">
+          <tbody>
             <tr v-for="c in calls.items" :key="c.id">
               <td>{{ formatTime(c.createdAt) }}</td>
               <td><strong>{{ c.task }}</strong> <span class="muted">/ {{ c.templateVersion }}</span></td>
@@ -366,35 +402,59 @@ onMounted(() => void load(1))
 <style scoped>
 .head-actions {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
   flex-wrap: wrap;
 }
 
+.head-ico {
+  color: var(--accent);
+}
+
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
 }
 
-.chart-grid {
+/* BoardUI Asymmetric 7fr : 5fr Dashboard Split */
+.charts-asym {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-  gap: 16px;
-}
-
-.empty-box {
-  padding: 28px;
-  text-align: center;
-  border-radius: var(--radius-panel);
-  background: var(--bg-subtle);
-  color: var(--muted);
-  font-size: 13.5px;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 14px;
+  align-items: stretch;
 }
 
 .skel-rows {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.empty-tip {
+  padding: 28px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 1120px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .charts-asym {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
