@@ -1,4 +1,5 @@
-import { get, type Page } from './client'
+import { get, post, type Page } from './client'
+import type { Optimization, Rule, Summary } from './papers'
 
 export interface AiProviderStatus {
   id: string
@@ -85,6 +86,25 @@ export interface AiCallLog {
   finishedAt?: string | null
 }
 
+export interface AiRouteStatus {
+  available: boolean
+  model: string
+  configDigest: string
+}
+
+export interface NlPaperProposal {
+  title: string
+  minutes: number
+  rule: Rule
+  optimization: Optimization
+  ambiguities: string[]
+  assumptions: string[]
+  inventoryWarnings: string[]
+  inventory: Summary
+  model: string
+  traceId: string
+}
+
 export const aiAdminApi = {
   overview: (days = 7) => get<AiAdminOverview>('/ai/admin/overview', { days }),
   calls: (params: {
@@ -94,4 +114,10 @@ export const aiAdminApi = {
     task?: string
     pendingCostOnly?: boolean
   }) => get<Page<AiCallLog>>('/ai/admin/calls', params),
+}
+
+export const nlPaperApi = {
+  status: () => get<AiRouteStatus>('/ai/papers/status'),
+  blueprint: (courseId: string, description: string, preferGenetic = false) =>
+    post<NlPaperProposal>('/ai/papers/blueprint', { courseId, description, preferGenetic }),
 }

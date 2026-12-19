@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { PhPlus, PhTrash, PhShuffle, PhCheckCircle } from '@phosphor-icons/vue'
 import { type Bank, type Point, outline } from '../api/courses'
 import { kinds, levels } from '../api/questions'
@@ -14,7 +14,8 @@ import {
   type Generated,
 } from '../api/papers'
 import { post } from '../api/client'
-import { useAction } from '../api/actions'
+import { describeError, useAction } from '../api/actions'
+import { nlPaperApi, type NlPaperProposal } from '../api/ai'
 const props = defineProps<{
   courseId: string
   stock: Summary
@@ -51,6 +52,63 @@ const expected = computed(() => {
   const values = targets(rule.value.ratios, byCount ? count.value : Math.round(total.value * 100))
   return values.map((v) => (byCount ? v : v / 100)).join(' / ') + (byCount ? ' 题' : ' 分')
 })
+
+const nlText = ref('')
+const nlAvailable = ref<boolean | null>(null)
+const nlBusy = ref(false)
+const nlError = ref('')
+const nlProposal = ref<NlPaperProposal>()
+
+onMounted(async () => {
+  try {
+    const r = await nlPaperApi.status()
+    nlAvailable.value = r.available
+  } catch {
+    nlAvailable.value = false
+  }
+})
+
+async function parseNlBlueprint() {
+  if (!nlText.value.trim() || nlBusy.value) return
+  nlBusy.value = true
+  nlError.value = ''
+  try {
+    const res = await nlPaperApi.blueprint(
+      props.courseId,
+      nlText.value.trim(),
+      optimization.value.algorithm === 'GENETIC',
+    )
+    nlProposal.value = res
+    model.value.title = res.title
+    model.value.minutes = res.minutes
+    rule.value.total = res.rule.total
+    rule.value.basis = res.rule.basis
+    if (res.rule.ratios?.length === 3) {
+      ratioOn.value = true
+      soft.value = false
+      rule.value.ratios = [...res.rule.ratios]
+    }
+    rule.value.bands = defaultRules().rule.bands.map((b) => {
+      const hit = res.rule.bands.find((q) => q.kind === b.kind)
+      return hit
+        ? { ...b, ...hit, minimum: hit.minimum?.length ? hit.minimum : [0, 0, 0] }
+        : { ...b, count: 0 }
+    })
+    rule.value.quotas = (res.rule.quotas || []).map((q) => ({
+      pointId: String(q.pointId),
+      basis: q.basis,
+      minimum: Number(q.minimum),
+    }))
+    if (res.optimization) {
+      optimization.value = { ...defaultOptimization(), ...res.optimization }
+    }
+  } catch (e) {
+    nlError.value = describeError(e)
+  } finally {
+    nlBusy.value = false
+  }
+}
+
 function generate() {
   return run(
     async () => {
@@ -90,6 +148,50 @@ function generate() {
     </div>
     <div class="grid blueprint">
       <div class="stack">
+        <section class="panel form" aria-label="自然语言组卷">
+          <div class="bar">
+            <h2>自然语言解析蓝图（AI）</h2>
+            <small v-if="nlAvailable === false">AI 未配置，请直接使用下方规则表单手动组卷</small>
+            <small v-else>解析后可逐项修改，确认后再由确定性引擎组卷</small>
+          </div>
+          <div class="actions">
+            <input
+              v-model.trim="nlText"
+              maxlength="2000"
+              placeholder="例：C 语言期末 100 分、90 分钟，重点数组与指针，困难题 20%，尽量避开上次试题"
+              :disabled="nlBusy || nlAvailable === false"
+            />
+            <button
+              type="button"
+              class="btn"
+              :disabled="nlBusy || nlAvailable === false || !nlText.trim()"
+              @click="parseNlBlueprint"
+            >
+              {{ nlBusy ? '解析中…' : '解析蓝图' }}
+            </button>
+          </div>
+          <div v-if="nlError" class="alert error">{{ nlError }}</div>
+          <div v-if="nlProposal" class="stack">
+            <div v-if="nlProposal.ambiguities.length" class="alert">
+              <strong>需确认的歧义口径：</strong>
+              <ul>
+                <li v-for="(item, idx) in nlProposal.ambiguities" :key="'amb-' + idx">{{ item }}</li>
+              </ul>
+            </div>
+            <div v-if="nlProposal.assumptions.length" class="alert">
+              <strong>默认补全假设：</strong>
+              <ul>
+                <li v-for="(item, idx) in nlProposal.assumptions" :key="'ass-' + idx">{{ item }}</li>
+              </ul>
+            </div>
+            <div v-if="nlProposal.inventoryWarnings.length" class="alert error">
+              <strong>库存预检提示：</strong>
+              <ul>
+                <li v-for="(item, idx) in nlProposal.inventoryWarnings" :key="'warn-' + idx">{{ item }}</li>
+              </ul>
+            </div>
+          </div>
+        </section>
         <section class="panel form">
           <div class="grid three">
             <label
