@@ -8,6 +8,7 @@ import {
   PhUsersThree,
   PhExam,
   PhMagnifyingGlass,
+  PhBroadcast,
 } from '@phosphor-icons/vue'
 import { get, post, put, type Page } from '../../api/client'
 import {
@@ -121,6 +122,18 @@ async function eligibility(c: Candidate) {
     await Promise.all([show(exam.id, roster.value?.page), load(exams.value?.page)])
   }, '考试资格已更新')
 }
+function canMonitor(exam: TeacherExam) {
+  return (
+    auth.profile?.kind === 'TEACHER' &&
+    auth.has('exam.manage') &&
+    ['SCHEDULED', 'ACTIVE', 'ENDED', 'GRADING', 'READY', 'PUBLISHED', 'ARCHIVED'].includes(
+      exam.status,
+    )
+  )
+}
+function monitoringLink(exam: TeacherExam) {
+  return { path: '/teach/exams/' + exam.id + '/monitor', query: { course: exam.courseId } }
+}
 function search(page = 1) {
   if (active.value) return run(() => list(active.value!.id, page))
 }
@@ -178,8 +191,9 @@ function search(page = 1) {
             <tbody>
               <tr v-for="e in exams.items" :key="e.id">
                 <td>
-                  <strong>{{ e.title }}</strong
-                  ><small>{{ e.paperTitle }} · v{{ e.paperRevision }}</small>
+                  <strong>{{ e.title }}</strong><small
+                    >{{ e.paperTitle }} · v{{ e.paperRevision }}</small
+                  >
                 </td>
                 <td class="date">
                   {{ when(e.startsAt, e.timezone)
@@ -203,11 +217,11 @@ function search(page = 1) {
                     <button class="link" :disabled="busy" @click="open(e.id)">
                       {{ e.status === 'DRAFT' ? '核对并发布' : '详情与名单' }}
                     </button>
-                    <RouterLink
-                      class="link"
-                      :to="'/teach/exams/' + e.id + '/monitor'"
-                      v-if="['SCHEDULED', 'ACTIVE', 'ENDED', 'GRADING'].includes(e.status)"
-                      >监考</RouterLink
+                    <RouterLink class="link" :to="monitoringLink(e)" v-if="canMonitor(e)"
+                      ><PhBroadcast aria-hidden="true" />
+                      {{
+                        e.status === 'ACTIVE' || e.status === 'SCHEDULED' ? '监考' : '监考记录'
+                      }}</RouterLink
                     >
                     <RouterLink
                       class="link"
@@ -236,10 +250,16 @@ function search(page = 1) {
     <ElDrawer v-model="opened" :title="active?.title" size="min(740px,100%)">
       <div class="stack" v-if="active">
         <div class="bar">
-          <span class="tag">{{ examStates[active.status] }}</span
-          ><strong>{{ active.paperTitle }} · v{{ active.paperRevision }}</strong>
+          <span class="tag">{{ examStates[active.status] }}</span><strong
+            >{{ active.paperTitle }} · v{{ active.paperRevision }}</strong
+          >
         </div>
         <ExamPolicy :exam="active" />
+        <div v-if="canMonitor(active)" class="actions">
+          <RouterLink class="btn" :to="monitoringLink(active)">
+            <PhBroadcast aria-hidden="true" />查看监考
+          </RouterLink>
+        </div>
         <div class="row">
           <b>参加班级</b
           ><span v-for="item in active.classes" class="tag neutral" :key="item.classId">{{

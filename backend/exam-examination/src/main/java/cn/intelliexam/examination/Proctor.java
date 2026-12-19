@@ -67,6 +67,7 @@ public class Proctor {
         return new Row().with("stats",stats).with("students",rows).with("serverTime",now)
             .with("status",ExamAccess.state(e,now)).with("title",e.str("title")).with("timezone",e.str("timezone"))
             .with("policyVersion",e.get("policyVersion")).with("allowForce",e.yes("allowForce"))
+            .with("switchPolicy",e.str("switchPolicy")).with("switchLimit",e.get("switchLimit"))
             .with("endsAt",e.time("endsAt")).with("sequence",e.get("noticeSequence"))
             .with("questions",db.list("""
                 select p.id,s.title as section_title,p.sort_no,v.stem from paper_question p

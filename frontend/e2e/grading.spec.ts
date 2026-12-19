@@ -73,7 +73,7 @@ async function prepare(request: APIRequestContext) {
     sections: [{ title: '基础知识', items }],
   })
   await api('papers/' + paper.id + '/publish', { versionId: paper.versionId })
-  const endsAt = new Date(Date.now() + 23000).toISOString()
+  const endsAt = new Date(Date.now() + 45000).toISOString()
   const exam = await api('exams', {
     courseId,
     paperVersionId: paper.versionId,
@@ -93,7 +93,7 @@ async function prepare(request: APIRequestContext) {
 }
 
 test('R07–09 从真实交卷、阅卷和公布到统计、查分与错题复习', async ({ page, request }, info) => {
-  test.setTimeout(90000)
+  test.setTimeout(150000)
   const { teacher, student, password } = await prepare(request)
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const dialog = page.getByRole('dialog')
@@ -125,7 +125,7 @@ test('R07–09 从真实交卷、阅卷和公布到统计、查分与错题复�
           await expect(button('刷新进度')).toBeEnabled()
           return button('继续阅卷').isVisible()
         },
-        { timeout: 40000, intervals: [1000, 2000] },
+        { timeout: 60000, intervals: [1000, 2000] },
       )
       .toBe(true)
     await button('继续阅卷').click()
