@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ScopeSlot from '../../components/ScopeSlot.vue'
 import { computed, onMounted, ref } from 'vue'
 import { ElDialog } from 'element-plus'
 import { PhPlus, PhUploadSimple, PhMagnifyingGlass, PhUsersThree } from '@phosphor-icons/vue'
@@ -26,7 +27,6 @@ const q = ref('')
 const dialog = ref(false)
 const batch = ref(false)
 const raw = ref('')
-const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 const editing = ref<User>()
 
 const blank = () => ({
@@ -44,7 +44,6 @@ async function load(page = 1) {
 }
 
 onMounted(() => {
-  hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
   run(async () => {
     roles.value = await get('/roles')
     await load()
@@ -154,7 +153,7 @@ const submitBatch = () =>
 
 <template>
   <section class="ui-page">
-    <Teleport to="#ie-scope-slot" :disabled="!hasScopeSlot">
+    <ScopeSlot>
       <div class="ie-scope-bar">
         <button class="ui-btn" type="button" @click="batch = true">
           <PhUploadSimple :size="15" />
@@ -165,7 +164,7 @@ const submitBatch = () =>
           <span>新建账号</span>
         </button>
       </div>
-    </Teleport>
+    </ScopeSlot>
 
     <div class="ie-asym">
       <!-- LEFT MAIN COLUMN -->

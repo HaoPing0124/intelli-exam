@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ScopeSlot from '../../components/ScopeSlot.vue'
 import { onMounted, ref } from 'vue'
 import { PhSlidersHorizontal, PhArrowsClockwise, PhCheck } from '@phosphor-icons/vue'
 import { get, put } from '../../api/client'
@@ -12,7 +13,6 @@ interface Setting {
 }
 
 const settings = ref<Setting[]>([])
-const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 const { busy, run } = useAction()
 
 async function load() {
@@ -20,7 +20,6 @@ async function load() {
 }
 
 onMounted(() => {
-  hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
   run(load)
 })
 
@@ -33,14 +32,14 @@ const save = (s: Setting) =>
 
 <template>
   <section class="ui-page">
-    <Teleport to="#ie-scope-slot" :disabled="!hasScopeSlot">
+    <ScopeSlot>
       <div class="ie-scope-bar">
         <button class="ui-btn ui-btn-accent" type="button" :disabled="busy" @click="run(load)">
           <PhArrowsClockwise :size="15" :class="{ 'ie-spin': busy }" />
           <span>重新读取</span>
         </button>
       </div>
-    </Teleport>
+    </ScopeSlot>
 
     <div class="ie-asym">
       <div class="ie-main">

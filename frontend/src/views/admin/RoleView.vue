@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ScopeSlot from '../../components/ScopeSlot.vue'
 import { computed, ref, onMounted } from 'vue'
 import { ElDialog } from 'element-plus'
 import { PhPlus, PhShieldCheck, PhSlidersHorizontal, PhPencilSimple } from '@phosphor-icons/vue'
@@ -33,7 +34,6 @@ const tabOptions = [
   { label: '菜单设置', value: 'menus' },
 ]
 const modal = ref(false)
-const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 const blank = (): Role => ({ code: '', name: '', kind: 'TEACHER', permissions: [] })
 const draft = ref(blank())
 const { run, busy } = useAction()
@@ -46,7 +46,6 @@ async function load() {
 }
 
 onMounted(() => {
-  hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
   run(load)
 })
 
@@ -94,7 +93,7 @@ const update = (g: Grant) =>
 
 <template>
   <section class="ui-page">
-    <Teleport to="#ie-scope-slot" :disabled="!hasScopeSlot">
+    <ScopeSlot>
       <div class="ie-scope-bar">
         <BenchoSegmented
           :model-value="tab"
@@ -106,7 +105,7 @@ const update = (g: Grant) =>
           <span>新建角色</span>
         </button>
       </div>
-    </Teleport>
+    </ScopeSlot>
 
     <!-- Skeleton while first loading -->
     <div v-if="busy && !roles.length" class="ie-asym">

@@ -13,8 +13,8 @@
     radial-gradient(circle at 88% 14%, rgba(218, 232, 244, 0.36) 0%, transparent 44%),
     radial-gradient(circle at 50% 94%, rgba(226, 242, 222, 0.32) 0%, transparent 46%),
     #f3f6f4;
-  padding: 16px 22px 16px 14px;
-  gap: 18px;
+  padding: 18px 28px 22px 18px;
+  gap: 22px;
 }
 
 /* Pure Floating Icon Rail (overflow: visible so right-side tooltips pop cleanly) */
@@ -421,13 +421,13 @@
   gap: 16px;
   flex-wrap: wrap;
   padding: 4px 4px 2px;
-  max-width: 1760px;
+  max-width: 100%;
   width: 100%;
-  margin: 0 auto;
+  margin: 0;
 }
 
 .stage-page-title {
-  font-size: clamp(28px, 2.8vw, 36px);
+  font-size: clamp(30px, 2.5vw, 42px);
   font-weight: 580;
   letter-spacing: -0.036em;
   line-height: 1.15;
@@ -598,5 +598,194 @@
   .toggle {
     display: grid;
     margin-right: auto;
+  }
+}
+
+/* Full-viewport fluid page container & silky route shimmer skeleton */
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-transition-shell {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  transition:
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page-transition-shell.is-revealing {
+  opacity: 0.14;
+  transform: translateY(8px);
+}
+
+.route-skeleton {
+  position: absolute;
+  inset: 2px 4px 28px;
+  z-index: 12;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(360px, 22vw, 430px);
+  gap: 22px;
+  pointer-events: none;
+  background: transparent;
+}
+
+.rs-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.rs-bar {
+  height: 48px;
+  border-radius: 16px;
+}
+
+.rs-kpis {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.rs-card-tall {
+  min-height: 220px;
+  border-radius: 24px;
+}
+
+.rs-card-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.rs-card {
+  min-height: 103px;
+  border-radius: 22px;
+}
+
+.rs-table {
+  flex: 1;
+  min-height: 260px;
+  border-radius: 24px;
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rs-line {
+  display: block;
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(20, 32, 26, 0.06);
+}
+
+.rs-line.w-35 { width: 32%; height: 18px; }
+.rs-line.w-100 { width: 100%; }
+.rs-line.w-92 { width: 92%; }
+.rs-line.w-86 { width: 84%; }
+
+.rs-side {
+  min-height: calc(100dvh - 190px);
+  border-radius: 28px;
+}
+
+.ie-shimmer-block {
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0.86) 24%,
+    rgba(255, 255, 255, 1) 48%,
+    rgba(232, 244, 236, 0.72) 54%,
+    rgba(255, 255, 255, 0.86) 76%
+  );
+  background-size: 260% 100%;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 30px -14px rgba(15, 23, 42, 0.06);
+  animation: ieLiquidShimmer 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ie-shimmer-side {
+  background: linear-gradient(
+    155deg,
+    rgba(198, 146, 152, 0.42) 0%,
+    rgba(124, 145, 174, 0.46) 52%,
+    rgba(62, 124, 150, 0.54) 100%
+  );
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 20px 44px -18px rgba(47, 116, 144, 0.24);
+  position: relative;
+  overflow: hidden;
+}
+
+.ie-shimmer-side::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.24) 50%, transparent 78%);
+  background-size: 240% 100%;
+  animation: ieLiquidShimmer 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes ieLiquidShimmer {
+  0% { background-position: 140% 0; }
+  100% { background-position: -140% 0; }
+}
+
+.ie-skel-fade-enter-active {
+  transition: opacity 0.16s ease-out;
+}
+
+.ie-skel-fade-leave-active {
+  transition:
+    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ie-skel-fade-enter-from {
+  opacity: 0;
+}
+
+.ie-skel-fade-leave-to {
+  opacity: 0;
+  transform: scale(0.994);
+}
+
+@media (min-width: 1680px) {
+  .workspace {
+    grid-template-columns: 76px minmax(0, 1fr);
+    padding: 20px 34px 26px 22px;
+    gap: 26px;
+  }
+  .top-pill {
+    height: 38px;
+    padding: 0 16px;
+    font-size: 14.2px;
+  }
+  .top-user {
+    height: 38px;
+    font-size: 13.8px;
+    padding: 0 14px 0 6px;
+  }
+  .crumb-chip {
+    font-size: 13.2px;
+  }
+  .side nav a {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .route-skeleton {
+    grid-template-columns: 1fr;
+  }
+  .rs-side {
+    display: none;
   }
 }

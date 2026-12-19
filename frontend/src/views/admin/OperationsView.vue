@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ScopeSlot from '../../components/ScopeSlot.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ElDialog } from 'element-plus'
 import { PhArrowsClockwise, PhClock, PhQueue, PhWarningCircle, PhPulse } from '@phosphor-icons/vue'
@@ -27,7 +28,6 @@ const replayBusy = ref(false)
 const error = ref('')
 const replayError = ref('')
 const message = ref('')
-const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 let newest = 0
 let stopped = false
 
@@ -111,7 +111,6 @@ async function replay() {
 }
 
 onMounted(() => {
-  hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
   void load()
 })
 onBeforeUnmount(() => {
@@ -121,7 +120,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="ui-page">
-    <Teleport to="#ie-scope-slot" :disabled="!hasScopeSlot">
+    <ScopeSlot>
       <div class="ie-scope-bar">
         <button
           class="ui-btn ui-btn-accent"
@@ -133,7 +132,7 @@ onBeforeUnmount(() => {
           <span>{{ busy ? '刷新中…' : '刷新数据' }}</span>
         </button>
       </div>
-    </Teleport>
+    </ScopeSlot>
 
     <p v-if="!authorized" class="alert error" role="alert">当前账号没有考试运维权限。</p>
     <p v-if="error" class="alert error" role="alert">

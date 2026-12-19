@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ScopeSlot from '../../components/ScopeSlot.vue'
 import { onMounted, ref } from 'vue'
 import { PhClipboardText, PhArrowsClockwise } from '@phosphor-icons/vue'
 import { get, type Page } from '../../api/client'
@@ -19,7 +20,6 @@ interface Log {
 
 const rows = ref<Page<Log>>()
 const kind = ref<'operation' | 'login'>('operation')
-const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 const { busy, run, error } = useAction()
 
 const kindOptions = [
@@ -35,14 +35,13 @@ function load(page = 1, type: 'operation' | 'login' = kind.value) {
 }
 
 onMounted(() => {
-  hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
   load()
 })
 </script>
 
 <template>
   <section class="ui-page">
-    <Teleport to="#ie-scope-slot" :disabled="!hasScopeSlot">
+    <ScopeSlot>
       <div class="ie-scope-bar">
         <BenchoSegmented
           :model-value="kind"
@@ -54,7 +53,7 @@ onMounted(() => {
           <span>刷新日志</span>
         </button>
       </div>
-    </Teleport>
+    </ScopeSlot>
 
     <div class="ie-asym">
       <div class="ie-main">

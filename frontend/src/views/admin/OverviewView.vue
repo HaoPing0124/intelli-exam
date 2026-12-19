@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ScopeSlot from '../../components/ScopeSlot.vue'
 import { computed, onMounted, ref } from 'vue'
 import {
   PhUsersThree,
@@ -25,7 +26,6 @@ interface Overview {
 
 const auth = useAuth()
 const summary = ref<Overview>()
-const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 const refreshKey = ref(0)
 const { run, error, busy } = useAction()
 
@@ -36,7 +36,6 @@ const load = () =>
   })
 
 onMounted(() => {
-  hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
   load()
 })
 
@@ -73,14 +72,14 @@ const weekDays = ['一', '二', '三', '四', '五', '六', '日']
         <h1>运行总览</h1>
         <p v-if="summary">最近同步于 {{ formatTime(summary.serverTime) }} · 实时账号与会话观测</p>
       </div>
-      <Teleport to="#ie-scope-slot" :disabled="!hasScopeSlot">
+      <ScopeSlot>
         <div class="head-actions">
           <button class="ui-btn ui-btn-accent" type="button" :disabled="busy" @click="load">
             <PhArrowsClockwise :size="15" :class="{ 'ie-spin': busy }" />
             <span>{{ busy ? '同步中…' : '刷新数据' }}</span>
           </button>
         </div>
-      </Teleport>
+      </ScopeSlot>
     </header>
 
     <div v-if="error" class="ui-banner ui-banner-danger">{{ error }}</div>
@@ -353,9 +352,10 @@ const weekDays = ['一', '二', '三', '四', '五', '六', '日']
 
 .asym-dashboard {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 348px;
-  gap: 20px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) clamp(356px, 22vw, 430px);
+  gap: 22px;
+  align-items: stretch;
+  min-height: calc(100dvh - 186px);
 }
 
 .asym-main {
@@ -618,6 +618,7 @@ const weekDays = ['一', '二', '三', '四', '五', '六', '日']
 }
 
 .bottom-asym-row {
+  flex: 1;
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: 16px;

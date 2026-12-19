@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ScopeSlot from '../../components/ScopeSlot.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import {
@@ -29,7 +30,6 @@ const list = ref<Page<Course>>()
 const q = ref('')
 const inspect = ref('')
 const rooms = ref<Room[]>([])
-const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 const { run, error, busy } = useAction()
 
 async function load(page = 1) {
@@ -40,7 +40,6 @@ function reload() {
 }
 
 onMounted(() => {
-  hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
   reload()
 })
 watch(() => router.currentRoute.value.query.refresh, reload)
@@ -75,7 +74,7 @@ defineExpose({ reload, form })
 
 <template>
   <section class="ui-page">
-    <Teleport to="#ie-scope-slot" :disabled="!hasScopeSlot">
+    <ScopeSlot>
       <div class="ie-scope-bar">
         <button v-if="student" class="ui-btn ui-btn-accent" type="button" @click="join">
           <PhKey :size="15" />
@@ -91,7 +90,7 @@ defineExpose({ reload, form })
           <span>创建课程</span>
         </button>
       </div>
-    </Teleport>
+    </ScopeSlot>
 
     <div class="ie-asym">
       <div class="ie-main">

@@ -92,9 +92,9 @@ body {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  max-width: 1760px;
+  max-width: 100%;
   width: 100%;
-  margin: 0 auto;
+  margin: 0;
   animation: ieFadeUp var(--dur-slow) var(--ease-smooth) both;
 }
 
@@ -617,29 +617,27 @@ body {
 .ie-stagger > *:nth-child(5) { animation-delay: 205ms; }
 .ie-stagger > *:nth-child(6) { animation-delay: 250ms; }
 
-/* Route Transition — Apple Materialize Choreography */
+/* Route Transition — Silky Non-Blocking Crossfade (paired with shimmer skeleton) */
 .page-glide-enter-active {
   transition:
-    opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.54s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .page-glide-leave-active {
-  transition:
-    opacity 0.18s cubic-bezier(0.32, 0.72, 0, 1),
-    transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease-out;
 }
 
 .page-glide-enter-from {
   opacity: 0;
-  transform: translateY(16px) scale(0.992);
-  filter: blur(2.5px);
+  transform: translateY(12px);
 }
 
 .page-glide-leave-to {
   opacity: 0;
-  transform: translateY(-6px) scale(0.996);
 }
 
 /* ==========================================================================
@@ -648,10 +646,8 @@ body {
    tactile spring buttons, and generous spacing of AiUsageView.
    ========================================================================== */
 .workspace .page > * {
-  max-width: 1760px;
+  max-width: 100%;
   width: 100%;
-  margin-left: auto;
-  margin-right: auto;
 }
 
 .heading {
@@ -1402,12 +1398,10 @@ table.data input:focus {
   from {
     opacity: 0;
     transform: translateY(18px) scale(0.988);
-    filter: blur(2px);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-    filter: blur(0);
   }
 }
 
@@ -1541,5 +1535,75 @@ a.vp-action:active,
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Full-Viewport Fluid Scale & 2K/Desktop Proportional Breathing Room
+   ========================================================================== */
+.ui-page {
+  flex: 1;
+}
+
+.ie-asym {
+  grid-template-columns: minmax(0, 1fr) clamp(356px, 22vw, 430px) !important;
+  gap: 22px !important;
+  align-items: stretch !important;
+  flex: 1;
+  min-height: calc(100dvh - 186px);
+}
+
+.ie-main {
+  gap: 18px !important;
+}
+
+.ie-main > .sheet:last-of-type,
+.ie-main > .panel:last-of-type,
+.ie-main > .ui-card:last-of-type {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ie-vpanel {
+  min-height: calc(100dvh - 196px) !important;
+  padding: 26px 24px !important;
+}
+
+@media (min-width: 1680px) {
+  body {
+    font-size: 15px;
+  }
+  .ui-card,
+  .panel,
+  .sheet {
+    padding: 26px 28px;
+    border-radius: 24px;
+  }
+  .ui-btn,
+  .btn {
+    height: 40px;
+    padding: 0 20px;
+    font-size: 13.8px;
+  }
+  .ie-ticker {
+    padding: 13px 20px;
+    font-size: 13.8px;
+  }
+  table.data th,
+  .ui-table th {
+    padding: 13px 16px;
+    font-size: 12.6px;
+  }
+  table.data td,
+  .ui-table td {
+    padding: 16px 16px;
+    font-size: 14.5px;
+  }
+  .ie-vp-big strong {
+    font-size: 48px !important;
+  }
+  .ie-vp-title {
+    font-size: 21px !important;
   }
 }

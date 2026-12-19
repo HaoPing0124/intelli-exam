@@ -113,14 +113,11 @@ watch(
   () => {
     open.value = false
     document.title = title.value + ' · 智考云'
-    switching.value = false
-    requestAnimationFrame(() => {
-      switching.value = true
-    })
+    switching.value = true
     if (switchTimer) clearTimeout(switchTimer)
     switchTimer = setTimeout(() => {
       switching.value = false
-    }, 640)
+    }, 340)
   },
   { immediate: true },
 )
@@ -254,12 +251,39 @@ async function mark(n: Notice) {
       </div>
 
       <main class="page">
-        <RouterView v-slot="{ Component }">
-          <Transition name="page-glide" mode="out-in">
-            <div v-if="Component" :key="route.path" class="page-transition-shell">
-              <component :is="Component" />
+        <Transition name="ie-skel-fade">
+          <div v-if="switching" class="route-skeleton" aria-hidden="true">
+            <div class="rs-main">
+              <div class="rs-bar ie-shimmer-block" />
+              <div class="rs-kpis">
+                <div class="rs-card rs-card-tall ie-shimmer-block" />
+                <div class="rs-card-grid">
+                  <div class="rs-card ie-shimmer-block" />
+                  <div class="rs-card ie-shimmer-block" />
+                  <div class="rs-card ie-shimmer-block" />
+                  <div class="rs-card ie-shimmer-block" />
+                </div>
+              </div>
+              <div class="rs-table ie-shimmer-block">
+                <span class="rs-line w-35" />
+                <span class="rs-line w-100" />
+                <span class="rs-line w-92" />
+                <span class="rs-line w-86" />
+              </div>
             </div>
-          </Transition>
+            <div class="rs-side ie-shimmer-side" />
+          </div>
+        </Transition>
+
+        <RouterView v-slot="{ Component }">
+          <div
+            v-if="Component"
+            :key="route.path"
+            class="page-transition-shell"
+            :class="{ 'is-revealing': switching }"
+          >
+            <component :is="Component" />
+          </div>
         </RouterView>
       </main>
     </div>

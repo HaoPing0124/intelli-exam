@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import ScopeSlot from '../../components/ScopeSlot.vue'
+import { computed, ref, watch } from 'vue'
 import {
   PhSparkle,
   PhArrowsClockwise,
@@ -20,10 +21,6 @@ const loading = ref(false)
 const error = ref('')
 const data = ref<AiLearningReportResponse | null>(null)
 const refreshKey = ref(0)
-const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
-onMounted(() => {
-  hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
-})
 
 async function load(force = false) {
   if (!courseId.value) return
@@ -120,7 +117,7 @@ const metricsChartOption = computed(() => {
         <h1>个人 AI 学情诊断</h1>
         <p>所有成绩与掌握度指标均由服务端真实统计注入，杜绝模型编造数字</p>
       </div>
-      <Teleport to="#ie-scope-slot" :disabled="!hasScopeSlot">
+      <ScopeSlot>
         <div class="head-controls">
           <select v-model="courseId" class="ui-select course-select" aria-label="选择课程">
             <option v-for="c in choices" :key="c.id" :value="c.id">{{ c.name }}</option>
@@ -144,7 +141,7 @@ const metricsChartOption = computed(() => {
             <span>强制刷新</span>
           </button>
         </div>
-      </Teleport>
+      </ScopeSlot>
     </header>
 
     <div v-if="error" class="ui-banner ui-banner-danger">

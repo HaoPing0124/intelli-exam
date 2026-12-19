@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ScopeSlot from '../../components/ScopeSlot.vue'
 import { computed, onMounted, ref } from 'vue'
 import {
   PhArrowsClockwise,
@@ -24,7 +25,6 @@ const error = ref('')
 const overview = ref<AiAdminOverview | null>(null)
 const calls = ref<Page<AiCallLog> | null>(null)
 const refreshKey = ref(0)
-const hasScopeSlot = ref(typeof document !== 'undefined' && Boolean(document.getElementById('ie-scope-slot')))
 const railTab = ref<'quota' | 'providers'>('quota')
 
 const dayOptions = [
@@ -187,7 +187,6 @@ function money(v?: number | string | null) {
 }
 
 onMounted(() => {
-  hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
   load(1)
 })
 </script>
@@ -199,7 +198,7 @@ onMounted(() => {
         <h1>模型与用量</h1>
         <p>实时观测 AI 供应商熔断健康度、四维配额消耗与费用核销审计</p>
       </div>
-      <Teleport to="#ie-scope-slot" :disabled="!hasScopeSlot">
+      <ScopeSlot>
         <div class="head-actions">
           <BenchoSegmented
             :model-value="days"
@@ -211,7 +210,7 @@ onMounted(() => {
             <span>{{ loading ? '同步中…' : '刷新数据' }}</span>
           </button>
         </div>
-      </Teleport>
+      </ScopeSlot>
     </header>
 
     <div v-if="error" class="ui-banner ui-banner-danger">
@@ -550,9 +549,10 @@ onMounted(() => {
 /* Asymmetric 2-Zone Editorial Dashboard */
 .asym-dashboard {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 348px;
-  gap: 20px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) clamp(356px, 22vw, 430px);
+  gap: 22px;
+  align-items: stretch;
+  min-height: calc(100dvh - 186px);
 }
 
 .asym-main {
@@ -848,6 +848,7 @@ onMounted(() => {
 
 /* Bottom Asymmetric Dual Row */
 .bottom-asym-row {
+  flex: 1;
   display: grid;
   grid-template-columns: 0.92fr 1.32fr;
   gap: 16px;
