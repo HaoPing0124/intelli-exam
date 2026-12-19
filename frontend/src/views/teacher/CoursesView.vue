@@ -18,26 +18,40 @@ import { useAction, promptText } from '../../api/actions'
 import { type Course, type Room, visibility } from '../../api/courses'
 import CourseForm from '../../components/CourseForm.vue'
 import PagerNav from '../../components/PagerNav.vue'
-const auth = useAuth(),
-  router = useRouter()
-const mode = auth.profile!.kind,
-  student = mode === 'STUDENT',
-  admin = mode === 'ADMIN'
-const title = computed(() => (student ? '我的课程' : admin ? '课程与班级' : '课程工作台'))
+
+const auth = useAuth()
+const router = useRouter()
+const mode = auth.profile!.kind
+const student = mode === 'STUDENT'
+const admin = mode === 'ADMIN'
 const form = ref<InstanceType<typeof CourseForm>>()
-const list = ref<Page<Course>>(),
-  q = ref(''),
-  inspect = ref(''),
-  rooms = ref<Room[]>([])
+const list = ref<Page<Course>>()
+const q = ref('')
+const inspect = ref('')
+const rooms = ref<Room[]>([])
+const hasScopeSlot = ref(false)
 const { run, error, busy } = useAction()
+
 async function load(page = 1) {
   list.value = await get('/courses', { page, q: q.value })
 }
 function reload() {
   return run(() => load())
 }
-onMounted(reload)
+
+onMounted(() => {
+  hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
+  reload()
+})
 watch(() => router.currentRoute.value.query.refresh, reload)
+
+const totalClasses = computed(
+  () => list.value?.items.reduce((acc, c) => acc + (c.classCount ?? 0), 0) ?? 0,
+)
+const totalStudents = computed(
+  () => list.value?.items.reduce((acc, c) => acc + (c.studentCount ?? 0), 0) ?? 0,
+)
+
 async function join() {
   const code = await promptText('加入班级', '输入教师提供的班级邀请码')
   if (code)
@@ -46,6 +60,7 @@ async function join() {
       await load()
     }, '已加入班级')
 }
+
 async function open(c: Course) {
   if (admin) {
     await run(async () => {
@@ -54,172 +69,299 @@ async function open(c: Course) {
     })
   } else await router.push((student ? '/study/courses/' : '/teach/course/') + c.id)
 }
+
 defineExpose({ reload, form })
 </script>
+
 <template>
-  <div class="heading">
-    <div>
-      <h1>{{ title }}</h1>
-      <p>
-        {{ list?.total ?? '—' }} 门课程 ·
-        {{
-          admin
-            ? '查看开课与教学班情况'
-            : student
-              ? '查看已加入的班级与课程大纲'
-              : '管理教学班、知识点与题库'
-        }}
-      </p>
-    </div>
-    <button v-if="student" class="btn primary" @click="join"><PhKey :size="18" />加入班级</button>
-    <button v-else-if="auth.has('course.manage')" class="btn primary" @click="form?.show()">
-      <PhPlus :size="18" />创建课程
-    </button>
-  </div>
-  <div class="bar">
-    <form class="row" @submit.prevent="reload">
-      <input
-        v-model.trim="q"
-        type="search"
-        placeholder="查找课程"
-        aria-label="搜索课程名称"
-      /><button class="btn" :disabled="busy"><PhMagnifyingGlass />搜索</button>
-    </form>
-  </div>
-  <div class="alert error" v-if="error">
-    {{ error }} <button class="link" @click="reload">重试</button>
-  </div>
-  <div v-else-if="!list?.total" class="panel empty">
-    <PhBookOpen :size="48" weight="duotone" />
-    <h2>{{ busy ? '正在读取…' : '暂无课程' }}</h2>
-    <p v-if="!busy">
-      {{
-        q
-          ? '尝试更换搜索词'
-          : student
-            ? '向老师索取邀请码，即可加入教学班。'
-            : admin
-              ? '教师创建课程后将在这里显示。'
-              : '创建第一门课程，开始安排教学。'
-      }}
-    </p>
-  </div>
-  <div v-else class="shelf">
-    <button class="sheet course" v-for="(c, i) in list.items" :key="c.id" @click="open(c)">
-      <div class="cover" :class="'color' + (i % 4)">
+  <section class="ui-page">
+    <Teleport to="#ie-scope-slot" :disabled="!hasScopeSlot">
+      <div class="ie-scope-bar">
+        <button v-if="student" class="ui-btn ui-btn-accent" type="button" @click="join">
+          <PhKey :size="15" />
+          <span>加入班级</span>
+        </button>
+        <button
+          v-else-if="auth.has('course.manage')"
+          class="ui-btn ui-btn-accent"
+          type="button"
+          @click="form?.show()"
+        >
+          <PhPlus :size="15" />
+          <span>创建课程</span>
+        </button>
+      </div>
+    </Teleport>
+
+    <div class="ie-asym">
+      <div class="ie-main">
+        <div class="ie-ticker">
+          <div class="ie-ticker-left">
+            <span class="ie-ticker-dot" />
+            <strong class="ie-ticker-hi">共 {{ list?.total ?? 0 }} 门课程</strong>
+            <span>
+              {{
+                admin
+                  ? '全院开课与教学班巡检，点击课程卡片即可查看下属教学班'
+                  : student
+                    ? '查看已加入的教学班与课程学习大纲'
+                    : '管理教学班、知识图谱与课程题库'
+              }}
+            </span>
+          </div>
+        </div>
+
+        <section class="ui-card">
+          <form class="bar" @submit.prevent="reload">
+            <div class="row" style="flex: 1">
+              <input
+                v-model.trim="q"
+                type="search"
+                style="width: min(320px, 100%)"
+                placeholder="查找课程名称…"
+                aria-label="搜索课程名称"
+              />
+              <button class="btn" :disabled="busy"><PhMagnifyingGlass :size="15" /> 搜索</button>
+            </div>
+            <span class="tag neutral tabular-nums">{{ list?.items.length ?? 0 }} 门显示中</span>
+          </form>
+
+          <div v-if="error" class="alert error">
+            {{ error }} <button class="link" @click="reload">重试</button>
+          </div>
+
+          <div v-else-if="busy && !list" class="shelf">
+            <div v-for="i in 3" :key="i" class="ie-skeleton" style="height: 220px; border-radius: 22px" />
+          </div>
+
+          <div v-else-if="!list?.total" class="empty">
+            <PhBookOpen :size="36" weight="duotone" style="margin-bottom: 8px; opacity: 0.65" />
+            <div style="font-weight: 600; color: var(--ink); margin-bottom: 4px">
+              {{ busy ? '正在读取…' : '暂无课程' }}
+            </div>
+            <p v-if="!busy" style="margin: 0">
+              {{
+                q
+                  ? '尝试更换搜索词'
+                  : student
+                    ? '向老师索取邀请码，即可加入教学班。'
+                    : admin
+                      ? '教师创建课程后将在这里显示。'
+                      : '创建第一门课程，开始安排教学。'
+              }}
+            </p>
+          </div>
+
+          <div v-else class="shelf ie-stagger">
+            <button
+              v-for="(c, i) in list.items"
+              :key="c.id"
+              type="button"
+              class="course-card"
+              @click="open(c)"
+            >
+              <div class="cover" :class="'tone' + (i % 4)">
+                <div>
+                  <small>{{ c.term || '待设置学期' }}</small>
+                  <h3>{{ c.name }}</h3>
+                </div>
+                <span class="cover-arr"><PhArrowUpRight :size="16" /></span>
+              </div>
+              <div class="facts">
+                <div class="bar" style="margin-bottom: 10px">
+                  <span class="muted">{{ c.teacher }} · 任课教师</span>
+                  <span class="tag" :class="{ neutral: c.visibility === 'PRIVATE' }">
+                    {{ visibility[c.visibility] }}
+                  </span>
+                </div>
+                <p v-if="student" class="row" style="margin: 0"><PhStudent />{{ c.classNames }}</p>
+                <div v-else class="stats tabular-nums">
+                  <span><PhUsersThree />{{ c.classCount }} 班</span>
+                  <span><PhStudent />{{ c.studentCount }} 人</span>
+                  <span><PhTreeStructure />{{ c.pointCount }} 节点</span>
+                  <span><PhBooks />{{ c.bankCount }} 题库</span>
+                </div>
+              </div>
+            </button>
+          </div>
+          <PagerNav :page="list" @change="(p) => run(() => load(p))" />
+        </section>
+
+        <section v-if="inspect" class="ui-card stack">
+          <div class="bar" style="margin-bottom: 0">
+            <h3>{{ inspect }} · 教学班明细</h3>
+            <button class="link" type="button" @click="inspect = ''">收起</button>
+          </div>
+          <div v-if="!rooms.length" class="empty">暂未建班</div>
+          <div v-else class="ie-well stack" style="gap: 8px">
+            <div v-for="r in rooms" :key="r.id" class="bar" style="margin: 0; padding: 6px 8px">
+              <strong>{{ r.name }}</strong>
+              <div class="row">
+                <span class="muted tabular-nums">{{ r.memberCount }} 人</span>
+                <span class="tag" :class="r.published ? 'ok' : 'neutral'">
+                  {{ r.published ? '已开放' : '未开放' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT INDEPENDENT VERTICAL PANEL -->
+      <aside class="ie-vpanel">
+        <div class="ie-vp-head">
+          <span class="ie-vp-tag">
+            <PhBookOpen :size="14" weight="duotone" />
+            <span>课程班级纵览</span>
+          </span>
+        </div>
+
         <div>
-          <small>{{ c.term || '待设置学期' }}</small>
-          <h2>{{ c.name }}</h2>
+          <span class="ie-vp-eyebrow">智考云 · 教学组织</span>
+          <h2 class="ie-vp-title">课程为界，井然有序。</h2>
+          <div class="ie-vp-num-row">
+            <strong class="tabular-nums">{{ list?.total ?? 0 }}</strong>
+            <span>门在册课程</span>
+          </div>
         </div>
-        <PhArrowUpRight :size="22" />
-      </div>
-      <div class="facts">
-        <div class="bar">
-          <span class="muted">{{ c.teacher }} · 任课教师</span
-          ><span class="tag" :class="{ neutral: c.visibility === 'PRIVATE' }">{{
-            visibility[c.visibility]
-          }}</span>
+
+        <div class="ie-vp-list">
+          <div class="ie-vp-item">
+            <div class="ie-vp-item-top">
+              <strong>本页教学班总数</strong>
+              <span class="tabular-nums">{{ totalClasses }} 个班级</span>
+            </div>
+          </div>
+          <div class="ie-vp-item">
+            <div class="ie-vp-item-top">
+              <strong>本页覆盖学生</strong>
+              <span class="tabular-nums">{{ totalStudents }} 人次</span>
+            </div>
+          </div>
         </div>
-        <p v-if="student" class="row"><PhStudent />{{ c.classNames }}</p>
-        <div v-else class="stats">
-          <span><PhUsersThree />{{ c.classCount }} 班</span
-          ><span><PhStudent />{{ c.studentCount }} 人</span
-          ><span><PhTreeStructure />{{ c.pointCount }} 节点</span
-          ><span><PhBooks />{{ c.bankCount }} 题库</span>
+
+        <div class="ie-vp-foot">
+          <button
+            v-if="student"
+            class="ie-vp-btn ie-vp-btn-white"
+            type="button"
+            @click="join"
+          >
+            加入班级
+          </button>
+          <button
+            v-else-if="auth.has('course.manage')"
+            class="ie-vp-btn ie-vp-btn-white"
+            type="button"
+            @click="form?.show()"
+          >
+            <PhPlus :size="14" /> 创建课程
+          </button>
+          <button class="ie-vp-btn ie-vp-btn-glass" type="button" :disabled="busy" @click="reload">
+            刷新课程 →
+          </button>
         </div>
-      </div>
-    </button>
-  </div>
-  <PagerNav :page="list" @change="(p) => run(() => load(p))" />
-  <CourseForm ref="form" @saved="open" />
-  <section v-if="inspect" class="panel stack" style="margin-top: 20px">
-    <div class="bar">
-      <h2>{{ inspect }} · 班级</h2>
-      <button class="link" @click="inspect = ''">收起</button>
+      </aside>
     </div>
-    <div v-if="!rooms.length">暂未建班</div>
-    <div v-for="r in rooms" :key="r.id" class="row">
-      {{ r.name }} · {{ r.memberCount }} 人
-      <span class="tag">{{ r.published ? '已开放' : '未开放' }}</span>
-    </div>
+
+    <CourseForm ref="form" @saved="open" />
   </section>
 </template>
+
 <style scoped>
 .shelf {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(315px, 100%), 1fr));
-  gap: 22px;
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+  gap: 16px;
 }
-.course {
+
+.course-card {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(20, 32, 26, 0.07);
+  background: #ffffff;
   text-align: left;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+  cursor: pointer;
   display: grid;
   grid-template-rows: auto 1fr;
+  box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.045);
+  transition:
+    transform 0.24s var(--ease-spring),
+    box-shadow 0.24s var(--ease-smooth),
+    border-color 0.2s var(--ease-smooth);
 }
-.course:hover {
-  border-color: #73aea8;
-  box-shadow: 0 8px 24px #164c5e12;
+
+.course-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(20, 32, 26, 0.14);
+  box-shadow: 0 16px 32px -14px rgba(15, 23, 42, 0.12);
 }
+
 .cover {
-  min-height: 152px;
+  min-height: 126px;
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   gap: 12px;
-  padding: 23px 24px;
-  color: white;
-  isolation: isolate;
-  position: relative;
-  overflow: hidden;
-  background: #194365;
-}
-.cover:after {
-  content: '';
-  position: absolute;
-  inset: 0 0 0 20%;
-  z-index: -1;
-  background: url(/campus.svg) no-repeat right 57% / cover;
-  opacity: 0.34;
-  mask-image: linear-gradient(to right, transparent, #000 99%);
-}
-.color1 {
-  background: #176560;
-}
-.color2 {
-  background: #305477;
-}
-.color3 {
-  background: #435573;
-}
-.cover small {
-  color: #dbeded;
-  letter-spacing: 0.04em;
-}
-.cover h2 {
-  font-size: 22px;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-  margin-top: 12px;
-}
-.facts {
   padding: 18px 20px;
-  font-size: 13px;
+  color: #ffffff;
 }
+
+.tone0 {
+  background: linear-gradient(145deg, #2d6c86 0%, #3d8797 100%);
+}
+.tone1 {
+  background: linear-gradient(145deg, #5e6d92 0%, #7d89ab 100%);
+}
+.tone2 {
+  background: linear-gradient(145deg, #3c7a62 0%, #599c7e 100%);
+}
+.tone3 {
+  background: linear-gradient(145deg, #9f677f 0%, #ba837e 100%);
+}
+
+.cover small {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 11.5px;
+}
+
+.cover h3 {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 580;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+.cover-arr {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+}
+
+.facts {
+  padding: 14px 18px 16px;
+  font-size: 12.8px;
+}
+
 .stats {
   display: flex;
-  gap: 10px 16px;
+  gap: 8px 14px;
   flex-wrap: wrap;
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
+  border-top: 1px solid rgba(20, 32, 26, 0.06);
+  padding-top: 12px;
+  color: var(--ink-secondary);
 }
+
 .stats span {
-  display: flex;
+  display: inline-flex;
   gap: 4px;
   align-items: center;
-}
-.stats svg {
-  color: var(--muted);
-  font-size: 17px;
+  font-size: 12px;
 }
 </style>

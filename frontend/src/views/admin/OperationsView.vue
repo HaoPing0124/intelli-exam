@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ElDialog } from 'element-plus'
-import { PhArrowClockwise, PhClock, PhQueue, PhWarningCircle } from '@phosphor-icons/vue'
+import { PhArrowsClockwise, PhClock, PhQueue, PhWarningCircle, PhPulse } from '@phosphor-icons/vue'
 import { describeError, formatTime } from '../../api/actions'
 import {
   canReplay,
@@ -27,12 +27,18 @@ const replayBusy = ref(false)
 const error = ref('')
 const replayError = ref('')
 const message = ref('')
+const hasScopeSlot = ref(false)
 let newest = 0
 let stopped = false
 
 const filters: DeliveryStatus[] = ['DEAD', 'PENDING', 'SENDING', 'SENT']
 const authorized = computed(() => auth.has('exam.operate'))
 const counts = computed(() => new Map(snapshot.value?.summary.map(({ status, n }) => [status, n])))
+const totalEvents = computed(() =>
+  filters.reduce((acc, k) => acc + (counts.value.get(k) ?? 0), 0),
+)
+const deadCount = computed(() => counts.value.get('DEAD') ?? 0)
+
 const topics: Record<string, string> = {
   'attempt.submitted.v1': '交卷后评分',
   'grade.completed.v1': '评分后统计',
@@ -61,11 +67,13 @@ async function load(next = page.value) {
     if (request === newest) busy.value = false
   }
 }
+
 function filter(next: DeliveryStatus) {
   if (status.value === next) return
   status.value = next
   void load(1)
 }
+
 function openReplay(event: DeliveryEvent) {
   if (!authorized.value || !canReplay(event)) return
   target.value = event
@@ -74,6 +82,7 @@ function openReplay(event: DeliveryEvent) {
   replayError.value = ''
   replayOpen.value = true
 }
+
 async function replay() {
   const event = target.value
   if (
@@ -100,155 +109,258 @@ async function replay() {
     replayBusy.value = false
   }
 }
-onMounted(() => void load())
+
+onMounted(() => {
+  hasScopeSlot.value = Boolean(document.getElementById('ie-scope-slot'))
+  void load()
+})
 onBeforeUnmount(() => {
   stopped = true
 })
 </script>
 
 <template>
-  <div class="stack operations">
-    <header class="operations-hero">
-      <div class="bar">
-        <div>
-          <h1>考试运维</h1>
-          <p>检查收卷、评分积压和事件投递状态</p>
-        </div>
-        <button class="btn" :disabled="!authorized || busy || replayBusy" @click="load()">
-          <PhArrowClockwise aria-hidden="true" />刷新数据
+  <section class="ui-page">
+    <Teleport to="#ie-scope-slot" :disabled="!hasScopeSlot">
+      <div class="ie-scope-bar">
+        <button
+          class="ui-btn ui-btn-accent"
+          type="button"
+          :disabled="!authorized || busy || replayBusy"
+          @click="load()"
+        >
+          <PhArrowsClockwise :size="15" :class="{ 'ie-spin': busy }" />
+          <span>{{ busy ? '刷新中…' : '刷新数据' }}</span>
         </button>
       </div>
-      <dl v-if="snapshot" class="operations-metrics" aria-label="运维概况">
-        <div>
-          <PhClock aria-hidden="true" />
-          <div>
-            <dt>到期未收卷</dt>
-            <dd>{{ snapshot.overdue }}</dd>
-          </div>
-        </div>
-        <div>
-          <PhQueue aria-hidden="true" />
-          <div>
-            <dt>待评分作答</dt>
-            <dd>{{ snapshot.ungraded }}</dd>
-          </div>
-        </div>
-        <div>
-          <PhWarningCircle aria-hidden="true" />
-          <div>
-            <dt>投递死信</dt>
-            <dd>{{ counts.get('DEAD') ?? 0 }}</dd>
-          </div>
-        </div>
-      </dl>
-    </header>
+    </Teleport>
 
     <p v-if="!authorized" class="alert error" role="alert">当前账号没有考试运维权限。</p>
     <p v-if="error" class="alert error" role="alert">
       {{ error }} <button class="link" @click="load()">重试</button>
     </p>
     <p v-if="message" class="alert" role="status">{{ message }}</p>
-    <section v-if="authorized" class="sheet" aria-labelledby="delivery-list">
-      <div class="bar">
-        <h2 id="delivery-list">事件投递</h2>
-        <div class="segment" role="group" aria-label="投递状态筛选">
-          <button
-            v-for="item in filters"
-            :key="item"
-            type="button"
-            :class="{ chosen: status === item }"
-            :aria-pressed="status === item"
-            @click="filter(item)"
+
+    <div v-if="authorized" class="ie-asym">
+      <div class="ie-main">
+        <div class="ie-ticker">
+          <div class="ie-ticker-left">
+            <span class="ie-ticker-dot" :class="{ warn: deadCount > 0 }" />
+            <strong class="ie-ticker-hi">
+              {{ deadCount > 0 ? `${deadCount} 条死信事件待处理` : '事件投递通道零死信' }}
+            </strong>
+            <span>实时巡检收卷积压、评分队列与异步消息投递状态</span>
+          </div>
+          <div class="ie-ticker-right">
+            <span class="tabular-nums">累计追踪 {{ totalEvents }} 条事件</span>
+          </div>
+        </div>
+
+        <!-- 3 Crisp Pure-White KPI Cards -->
+        <div class="ops-kpi-row ie-stagger">
+          <article class="ui-card ui-card-interactive ops-kpi" :class="{ 'is-loading': busy }">
+            <div class="ops-kpi-top">
+              <span>到期未收卷</span>
+              <span class="ops-ico"><PhClock :size="15" weight="duotone" /></span>
+            </div>
+            <strong class="tabular-nums">{{ snapshot?.overdue ?? '—' }}</strong>
+            <small>超过交卷截止时间尚未封卷</small>
+          </article>
+
+          <article class="ui-card ui-card-interactive ops-kpi" :class="{ 'is-loading': busy }">
+            <div class="ops-kpi-top">
+              <span>待评分作答</span>
+              <span class="ops-ico"><PhQueue :size="15" weight="duotone" /></span>
+            </div>
+            <strong class="tabular-nums">{{ snapshot?.ungraded ?? '—' }}</strong>
+            <small>等待自动或人工判分队列</small>
+          </article>
+
+          <article
+            class="ui-card ui-card-interactive ops-kpi"
+            :class="{ 'is-loading': busy }"
+            @click="filter('DEAD')"
           >
-            {{ deliveryLabels[item] }} <span v-if="snapshot">{{ counts.get(item) ?? 0 }}</span>
+            <div class="ops-kpi-top">
+              <span>投递死信</span>
+              <span class="ops-ico ops-ico-warn"><PhWarningCircle :size="15" weight="duotone" /></span>
+            </div>
+            <strong class="tabular-nums" :class="{ 'ops-amber': deadCount > 0 }">
+              {{ snapshot ? deadCount : '—' }}
+            </strong>
+            <small>支持核对原因后安全重放</small>
+          </article>
+        </div>
+
+        <!-- Delivery Events Card -->
+        <section class="ui-card" aria-labelledby="delivery-list">
+          <div class="bar">
+            <div>
+              <h3 id="delivery-list">事件投递记录</h3>
+              <p class="sub-note">按投递状态筛选异步评分、统计与模型任务事件</p>
+            </div>
+            <div class="segment" role="group" aria-label="投递状态筛选">
+              <button
+                v-for="item in filters"
+                :key="item"
+                type="button"
+                :class="{ chosen: status === item }"
+                :aria-pressed="status === item"
+                @click="filter(item)"
+              >
+                {{ deliveryLabels[item] }}
+                <span v-if="snapshot" class="tabular-nums">{{ counts.get(item) ?? 0 }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div v-if="busy && !snapshot" class="stack" style="gap: 8px">
+            <div v-for="i in 4" :key="i" class="ie-skeleton" style="height: 44px; border-radius: 12px" />
+          </div>
+
+          <div
+            v-else-if="snapshot?.events.items.length && snapshot.events.items[0].status === status"
+            class="ie-well"
+          >
+            <div class="scroll" tabindex="0" role="region" aria-label="事件投递表">
+              <table class="data delivery-table">
+                <thead>
+                  <tr>
+                    <th scope="col">事件 / 业务标识</th>
+                    <th scope="col">时间</th>
+                    <th scope="col">投递状态</th>
+                    <th scope="col">最近错误</th>
+                    <th scope="col">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="event in snapshot.events.items" :key="event.eventId">
+                    <td>
+                      <strong>{{ topics[event.topic] ?? event.topic }}</strong>
+                      <small class="muted" style="display: block">
+                        {{ event.topic }} · v{{ event.version }}
+                      </small>
+                      <small class="muted" style="display: block">事件 {{ event.eventId }}</small>
+                    </td>
+                    <td class="tabular-nums">
+                      {{ formatTime(event.occurredAt) }}
+                      <small v-if="event.sentAt" class="muted" style="display: block">
+                        发送 {{ formatTime(event.sentAt) }}
+                      </small>
+                      <small
+                        v-else-if="event.status === 'PENDING' && event.nextAt"
+                        class="muted"
+                        style="display: block"
+                      >
+                        下次 {{ formatTime(event.nextAt) }}
+                      </small>
+                    </td>
+                    <td>
+                      <span
+                        class="tag"
+                        :class="{
+                          danger: event.status === 'DEAD',
+                          warn: event.status === 'PENDING',
+                          neutral: event.status === 'SENDING',
+                          ok: event.status === 'SENT',
+                        }"
+                      >
+                        {{ deliveryLabels[event.status] }}
+                      </span>
+                      <small class="muted" style="display: block; margin-top: 4px">
+                        尝试 {{ event.tries }} 次
+                      </small>
+                    </td>
+                    <td>
+                      <details v-if="event.lastError" class="event-error">
+                        <summary>查看错误</summary>
+                        <p>{{ event.lastError }}</p>
+                      </details>
+                      <span v-else class="muted">—</span>
+                    </td>
+                    <td>
+                      <button
+                        v-if="canReplay(event)"
+                        class="link danger"
+                        type="button"
+                        :disabled="busy || replayBusy || !!error"
+                        @click="openReplay(event)"
+                      >
+                        重放死信
+                      </button>
+                      <span v-else-if="event.status === 'DEAD'" class="muted">
+                        {{ event.processedAt ? '已处理' : '需先核实任务' }}
+                      </span>
+                      <span v-else class="muted">—</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div v-else class="empty">
+            {{
+              busy
+                ? '正在读取投递记录…'
+                : error
+                  ? '当前投递记录不可用'
+                  : '暂无' + deliveryLabels[status] + '事件'
+            }}
+          </div>
+          <PagerNav
+            v-if="snapshot?.events.items[0]?.status === status"
+            :page="snapshot.events"
+            @change="load"
+          />
+        </section>
+      </div>
+
+      <!-- RIGHT INDEPENDENT VERTICAL PANEL -->
+      <aside class="ie-vpanel">
+        <div class="ie-vp-head">
+          <span class="ie-vp-tag">
+            <PhPulse :size="14" weight="duotone" />
+            <span>运维投递纵览</span>
+          </span>
+        </div>
+
+        <div>
+          <span class="ie-vp-eyebrow">智考云 · 考试运维中心</span>
+          <h2 class="ie-vp-title">异步队列，实时护航。</h2>
+          <div class="ie-vp-num-row">
+            <strong class="tabular-nums">{{ totalEvents }}</strong>
+            <span>事件总数</span>
+          </div>
+        </div>
+
+        <div class="ie-vp-list">
+          <div v-for="item in filters" :key="`vp-${item}`" class="ie-vp-item">
+            <div class="ie-vp-item-top">
+              <strong>{{ deliveryLabels[item] }}</strong>
+              <span class="tabular-nums">{{ counts.get(item) ?? 0 }} 条</span>
+            </div>
+            <div class="ie-vp-track">
+              <div
+                class="ie-vp-fill"
+                :style="{
+                  width: `${Math.round(((counts.get(item) ?? 0) / Math.max(1, totalEvents)) * 100)}%`,
+                }"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="ie-vp-foot">
+          <button class="ie-vp-btn ie-vp-btn-white" type="button" @click="filter('DEAD')">
+            查看死信
+          </button>
+          <button class="ie-vp-btn ie-vp-btn-glass" type="button" :disabled="busy" @click="load()">
+            立即刷新 →
           </button>
         </div>
-      </div>
-      <div
-        v-if="snapshot?.events.items.length && snapshot.events.items[0].status === status"
-        class="scroll"
-        tabindex="0"
-        role="region"
-        aria-label="事件投递表"
-      >
-        <table class="data delivery-table">
-          <thead>
-            <tr>
-              <th scope="col">事件 / 业务标识</th>
-              <th scope="col">时间</th>
-              <th scope="col">投递状态</th>
-              <th scope="col">最近错误</th>
-              <th scope="col">操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="event in snapshot.events.items" :key="event.eventId">
-              <td>
-                <strong>{{ topics[event.topic] ?? event.topic }}</strong>
-                <small>{{ event.topic }} · 版本 {{ event.version }}</small>
-                <small>事件 {{ event.eventId }}</small>
-                <small>业务 {{ event.aggregateId }} · 追踪 {{ event.traceId }}</small>
-              </td>
-              <td>
-                {{ formatTime(event.occurredAt) }}
-                <small v-if="event.sentAt">发送 {{ formatTime(event.sentAt) }}</small>
-                <small v-else-if="event.status === 'PENDING' && event.nextAt"
-                  >下次投递 {{ formatTime(event.nextAt) }}</small
-                >
-                <small v-if="event.processedAt">处理 {{ formatTime(event.processedAt) }}</small>
-              </td>
-              <td>
-                <span
-                  class="tag"
-                  :class="{
-                    bad: event.status === 'DEAD',
-                    warn: event.status === 'PENDING',
-                    neutral: event.status === 'SENDING',
-                  }"
-                  >{{ deliveryLabels[event.status] }}</span
-                >
-                <small>投递尝试 {{ event.tries }} 次</small>
-              </td>
-              <td>
-                <details v-if="event.lastError" class="event-error">
-                  <summary>查看错误</summary>
-                  <p>{{ event.lastError }}</p>
-                </details>
-                <span v-else>—</span>
-              </td>
-              <td>
-                <button
-                  class="link danger"
-                  v-if="canReplay(event)"
-                  :disabled="busy || replayBusy || !!error"
-                  @click="openReplay(event)"
-                >
-                  重放死信
-                </button>
-                <span v-else-if="event.status === 'DEAD'" class="help-text">
-                  {{ event.processedAt ? '已处理' : '需先核实模型任务' }}
-                </span>
-                <span v-else>—</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="empty" v-else>
-        {{
-          busy
-            ? '正在读取投递记录…'
-            : error
-              ? '当前投递记录不可用'
-              : '暂无' + deliveryLabels[status] + '事件'
-        }}
-      </div>
-      <PagerNav
-        v-if="snapshot?.events.items[0]?.status === status"
-        :page="snapshot.events"
-        @change="load"
-      />
-    </section>
+      </aside>
+    </div>
 
     <ElDialog
       v-model="replayOpen"
@@ -260,9 +372,11 @@ onBeforeUnmount(() => {
     >
       <form class="form" v-if="target" @submit.prevent="replay">
         <div class="alert warn">
-          <strong>{{ topics[target.topic] ?? target.topic }}</strong>
-          <p>事件 {{ target.eventId }} · 业务 {{ target.aggregateId }}</p>
-          <p>重放会把原事件放回待投递队列，保留原事件标识、业务标识和版本，并记录操作原因。</p>
+          <div>
+            <strong>{{ topics[target.topic] ?? target.topic }}</strong>
+            <p style="margin: 4px 0 0">事件 {{ target.eventId }} · 业务 {{ target.aggregateId }}</p>
+            <p style="margin: 4px 0 0">重放会把原事件放回待投递队列，并记录操作原因。</p>
+          </div>
         </div>
         <p v-if="replayError" class="alert error" role="alert">{{ replayError }}</p>
         <label>
@@ -270,13 +384,10 @@ onBeforeUnmount(() => {
           <textarea v-model="reason" maxlength="300" :disabled="replayBusy" required />
         </label>
         <label class="check">
-          <input
-            type="checkbox"
-            v-model="confirmed"
-            :disabled="replayBusy"
-          />我已核对事件并确认重新投递
+          <input type="checkbox" v-model="confirmed" :disabled="replayBusy" />
+          我已核对事件并确认重新投递
         </label>
-        <div class="actions push">
+        <div class="actions">
           <button class="btn" type="button" :disabled="replayBusy" @click="replayOpen = false">
             取消
           </button>
@@ -289,63 +400,87 @@ onBeforeUnmount(() => {
         </div>
       </form>
     </ElDialog>
-  </div>
+  </section>
 </template>
 
 <style scoped>
-.operations-hero {
-  border-radius: 17px;
-  padding: clamp(18px, 3vw, 34px);
-  color: #eff8fa;
-  background: linear-gradient(128deg, #102c47 28%, #10535a 135%);
-}
-.operations-hero p {
-  color: #d5e5ee;
-}
-.operations-metrics {
-  margin: 22px 0 0;
+.ops-kpi-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 14px;
 }
-.operations-metrics > div {
+
+.ops-kpi {
+  padding: 18px 20px;
   display: flex;
-  align-items: start;
-  gap: 9px;
-  padding: clamp(9px, 2vw, 18px);
-  border-radius: 9px;
-  background: #ffffff16;
+  flex-direction: column;
+  gap: 6px;
 }
-.operations-metrics svg {
-  flex: none;
-  color: #a4eedb;
-  font-size: 21px;
+
+.ops-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.2px;
+  color: var(--muted);
 }
-.operations-metrics dt {
-  font-size: 13px;
+
+.ops-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: #f3f6f4;
+  color: var(--ink-secondary);
 }
-.operations-metrics dd {
-  margin: 2px 0 0;
-  color: #a4eedb;
-  font-size: clamp(21px, 3vw, 32px);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
+
+.ops-ico-warn {
+  background: #fdf5e4;
+  color: #c4841d;
 }
+
+.ops-kpi strong {
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.ops-kpi strong.ops-amber {
+  color: #d08c1e;
+}
+
+.ops-kpi small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.sub-note {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .delivery-table {
-  min-width: 700px;
+  min-width: 680px;
 }
+
 .event-error summary {
   cursor: pointer;
   color: var(--accent);
 }
+
 .event-error p {
   margin-top: 6px;
   max-width: 320px;
   white-space: pre-wrap;
 }
-@media (max-width: 530px) {
-  .operations-metrics svg {
-    display: none;
+
+@media (max-width: 720px) {
+  .ops-kpi-row {
+    grid-template-columns: 1fr;
   }
 }
 </style>
