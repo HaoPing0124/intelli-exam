@@ -76,10 +76,10 @@ const tokenChartOption = computed(() => {
   return {
     tooltip: {
       trigger: 'axis',
-      axisPointer: { type: 'shadow' },
-      backgroundColor: '#18181b',
-      borderWidth: 0,
-      textStyle: { color: '#fafafa', fontSize: 12 },
+      axisPointer: {
+        type: 'shadow',
+        shadowStyle: { color: 'rgba(20, 21, 23, 0.04)' },
+      },
     },
     legend: {
       top: 0,
@@ -108,14 +108,32 @@ const tokenChartOption = computed(() => {
         type: 'bar',
         barMaxWidth: 32,
         barGap: '18%',
-        itemStyle: { color: '#4f46e5', borderRadius: [7, 7, 0, 0] },
+        itemStyle: { color: '#1f2937', borderRadius: [8, 8, 0, 0] },
+        emphasis: {
+          focus: 'series',
+          itemStyle: {
+            color: '#6b8e23',
+            shadowBlur: 14,
+            shadowColor: 'rgba(20, 21, 23, 0.14)',
+          },
+        },
+        blur: { itemStyle: { opacity: 0.35 } },
         data: rows.map((r) => r.inputTokens),
       },
       {
         name: '输出 Tokens',
         type: 'bar',
         barMaxWidth: 32,
-        itemStyle: { color: '#a5b4fc', borderRadius: [7, 7, 0, 0] },
+        itemStyle: { color: '#cbd5e1', borderRadius: [8, 8, 0, 0] },
+        emphasis: {
+          focus: 'series',
+          itemStyle: {
+            color: '#a3c639',
+            shadowBlur: 12,
+            shadowColor: 'rgba(20, 21, 23, 0.12)',
+          },
+        },
+        blur: { itemStyle: { opacity: 0.35 } },
         data: rows.map((r) => r.outputTokens),
       },
     ],
@@ -141,10 +159,10 @@ const quotaChartOption = computed(() => {
   return {
     tooltip: {
       trigger: 'axis',
-      axisPointer: { type: 'shadow' },
-      backgroundColor: '#18181b',
-      borderWidth: 0,
-      textStyle: { color: '#fafafa', fontSize: 12 },
+      axisPointer: {
+        type: 'shadow',
+        shadowStyle: { color: 'rgba(20, 21, 23, 0.04)' },
+      },
     },
     grid: { top: 12, left: 10, right: 24, bottom: 8, containLabel: true },
     xAxis: {
@@ -167,7 +185,14 @@ const quotaChartOption = computed(() => {
         barWidth: 14,
         showBackground: true,
         backgroundStyle: { color: '#f4f4f5', borderRadius: 8 },
-        itemStyle: { color: '#4f46e5', borderRadius: 8 },
+        itemStyle: { color: '#27272a', borderRadius: 8 },
+        emphasis: {
+          itemStyle: {
+            color: '#6b8e23',
+            shadowBlur: 10,
+            shadowColor: 'rgba(20, 21, 23, 0.14)',
+          },
+        },
         data: qs.map((q) => {
           const lim = Math.max(0.01, limitOf(q.scopeKey))
           return Number(((Number(q.allocated || 0) / lim) * 100).toFixed(1))
@@ -181,9 +206,9 @@ const quotaTiles = computed<ChartStatTile[]>(() => {
   const b = overview.value?.budgets
   if (!b) return []
   return [
-    { label: '全局日限额', value: `¥${b.dailyBudget}`, color: '#4f46e5' },
-    { label: '单课程限额', value: `¥${b.courseDailyBudget}`, color: '#818cf8' },
-    { label: '单用户限额', value: `¥${b.userDailyBudget}`, color: '#c7d2fe' },
+    { label: '全局日限额', value: `¥${b.dailyBudget}`, color: '#18181b' },
+    { label: '单课程限额', value: `¥${b.courseDailyBudget}`, color: '#7c9a32' },
+    { label: '单用户限额', value: `¥${b.userDailyBudget}`, color: '#9ca3af' },
   ]
 })
 
@@ -237,7 +262,7 @@ onMounted(() => load(1))
         :badge="`${successRate}%`"
         :tone="successRate >= 95 ? 'success' : 'warn'"
         :icon="PhPulse"
-        :loading="loading && !overview"
+        :loading="loading"
       />
       <BoardKpiCard
         label="已确认费用"
@@ -248,7 +273,7 @@ onMounted(() => load(1))
         :badge="overview.summary.pendingCostCalls > 0 ? '待核对' : '已结清'"
         :tone="overview.summary.pendingCostCalls > 0 ? 'warn' : 'success'"
         :icon="PhCoins"
-        :loading="loading && !overview"
+        :loading="loading"
       />
       <BoardKpiCard
         label="Token 消耗总量"
@@ -257,7 +282,7 @@ onMounted(() => load(1))
         badge="Tokens"
         tone="accent"
         :icon="PhCpu"
-        :loading="loading && !overview"
+        :loading="loading"
       />
       <BoardKpiCard
         label="平均响应耗时"
@@ -266,7 +291,7 @@ onMounted(() => load(1))
         :sub="`日预算 ¥${overview.budgets.dailyBudget} · 限流 ${overview.budgets.rpm} RPM`"
         tone="info"
         :icon="PhLightning"
-        :loading="loading && !overview"
+        :loading="loading"
       />
     </div>
 

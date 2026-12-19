@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import * as echarts from 'echarts'
 
 export interface ChartStatTile {
@@ -38,17 +38,40 @@ let chart: echarts.ECharts | null = null
 let ro: ResizeObserver | null = null
 
 function renderChart() {
-  if (!el.value || !props.option) return
+  if (!el.value || !props.option || props.loading) return
   if (el.value.clientWidth === 0 && el.value.clientHeight === 0) return
   if (!chart) {
     chart = echarts.init(el.value)
   }
+  const baseTooltip = {
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+    borderColor: 'rgba(20, 21, 23, 0.08)',
+    borderWidth: 1,
+    padding: [10, 12],
+    textStyle: {
+      color: '#141517',
+      fontSize: 12,
+    },
+    extraCssText:
+      'border-radius: 12px; box-shadow: 0 10px 28px -6px rgba(15, 23, 42, 0.14); backdrop-filter: blur(8px);',
+  }
+  const userTooltip =
+    typeof props.option === 'object' && props.option && 'tooltip' in props.option
+      ? (props.option as Record<string, unknown>).tooltip
+      : undefined
   chart.setOption(
     {
       animation: true,
-      animationDuration: 680,
+      animationDuration: 720,
       animationEasing: 'cubicOut',
+      animationDurationUpdate: 480,
+      animationEasingUpdate: 'cubicOut',
+      animationDelay: (idx: number) => idx * 65,
       ...props.option,
+      tooltip:
+        userTooltip && typeof userTooltip === 'object'
+          ? { ...baseTooltip, ...(userTooltip as Record<string, unknown>) }
+          : baseTooltip,
     },
     true,
   )
@@ -70,6 +93,25 @@ watch(
   { deep: true },
 )
 
+watch(
+  () => props.loading,
+  async (isLoading, wasLoading) => {
+    if (wasLoading && !isLoading) {
+      await nextTick()
+      if (chart) {
+        chart.dispose()
+        chart = null
+      }
+      renderChart()
+      if (typeof ResizeObserver !== 'undefined' && el.value) {
+        ro?.disconnect()
+        ro = new ResizeObserver(() => chart?.resize())
+        ro.observe(el.value)
+      }
+    }
+  },
+)
+
 onUnmounted(() => {
   ro?.disconnect()
   chart?.dispose()
@@ -78,7 +120,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section class="ui-card board-chart-card">
+  <section class="ui-card ui-card-interactive board-chart-card" :class="{ 'is-loading': loading }">
     <header class="chart-head">
       <div class="chart-head-left">
         <div class="chart-title-row">
@@ -96,8 +138,10 @@ onUnmounted(() => {
       </div>
     </header>
 
-    <div v-if="loading" class="ie-skeleton" :style="{ height: `${height}px` }" />
-    <div v-else ref="el" class="chart-canvas" :style="{ height: `${height}px` }" />
+    <div v-if="loading" class="chart-skel" :style="{ height: `${height}px` }">
+      <div class="ie-skeleton" style="height: 100%; width: 100%; border-radius: 14px" />
+    </div>
+    <div v-else ref="el" class="chart-canvas ie-refresh-enter" :style="{ height: `${height}px` }" />
 
     <div v-if="tiles && tiles.length" class="chart-tiles">
       <div v-for="t in tiles" :key="t.label" class="chart-tile">
@@ -133,8 +177,8 @@ onUnmounted(() => {
 
 .chart-title-row h3 {
   font-size: 14.5px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
+  font-weight: 640;
+  letter-spacing: -0.016em;
   color: var(--ink);
   margin: 0;
 }
@@ -152,9 +196,9 @@ onUnmounted(() => {
 }
 
 .chart-headline {
-  font-size: 24px;
-  font-weight: 750;
-  letter-spacing: -0.03em;
+  font-size: 26px;
+  font-weight: 680;
+  letter-spacing: -0.032em;
   color: var(--ink);
   line-height: 1.1;
 }
@@ -166,35 +210,55 @@ onUnmounted(() => {
 }
 
 .period-pill {
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 560;
   color: var(--ink-secondary);
   background: var(--bg-subtle);
   border: 1px solid var(--border-hairline);
+  transition:
+    background 0.18s var(--ease-smooth),
+    color 0.18s var(--ease-smooth),
+    border-color 0.18s var(--ease-smooth);
 }
 
-.chart-canvas {
+.board-chart-card:hover .period-pill {
+  background: var(--obsidian);
+  color: #ffffff;
+  border-color: var(--obsidian);
+}
+
+.chart-canvas,
+.chart-skel {
   width: 100%;
 }
 
-/* BoardUI bottom stat tiles */
 .chart-tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  padding-top: 4px;
+  padding-top: 2px;
 }
 
 .chart-tile {
-  background: #fafafa;
+  background: #f8f9fa;
   border: 1px solid var(--border-hairline);
-  border-radius: 10px;
-  padding: 9px 11px;
+  border-radius: 13px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 3px;
+  transition:
+    transform 0.2s var(--ease-spring),
+    background 0.18s var(--ease-smooth),
+    border-color 0.18s var(--ease-smooth);
+}
+
+.chart-tile:hover {
+  transform: translateY(-1.5px);
+  background: #ffffff;
+  border-color: var(--border-strong);
 }
 
 .tile-label {
@@ -203,7 +267,7 @@ onUnmounted(() => {
   gap: 6px;
   font-size: 11.5px;
   color: var(--muted);
-  font-weight: 550;
+  font-weight: 540;
 }
 
 .tile-dot {
@@ -215,7 +279,7 @@ onUnmounted(() => {
 
 .tile-val {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 660;
   color: var(--ink);
   letter-spacing: -0.02em;
 }

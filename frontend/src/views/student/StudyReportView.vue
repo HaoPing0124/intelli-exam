@@ -56,10 +56,10 @@ const metricsChartOption = computed(() => {
   return {
     tooltip: {
       trigger: 'axis',
-      axisPointer: { type: 'shadow' },
-      backgroundColor: '#18181b',
-      borderWidth: 0,
-      textStyle: { color: '#fafafa', fontSize: 12 },
+      axisPointer: {
+        type: 'shadow',
+        shadowStyle: { color: 'rgba(20, 21, 23, 0.04)' },
+      },
     },
     grid: { top: 24, left: 10, right: 14, bottom: 10, containLabel: true },
     xAxis: {
@@ -79,17 +79,27 @@ const metricsChartOption = computed(() => {
         type: 'bar',
         barMaxWidth: 36,
         itemStyle: {
-          color: '#4f46e5',
-          borderRadius: [8, 8, 0, 0],
+          color: '#1f2937',
+          borderRadius: [9, 9, 0, 0],
+        },
+        emphasis: {
+          itemStyle: {
+            color: '#6b8e23',
+            shadowBlur: 14,
+            shadowColor: 'rgba(20, 21, 23, 0.14)',
+          },
         },
         label: {
           show: true,
           position: 'top',
-          color: '#09090b',
-          fontWeight: 650,
+          color: '#141517',
+          fontWeight: 620,
           fontSize: 12,
         },
-        data: numericMetrics.value.map((m) => m.num),
+        data: numericMetrics.value.map((m, i) => ({
+          value: m.num,
+          itemStyle: i === numericMetrics.value.length - 1 ? { color: '#7c9a32' } : undefined,
+        })),
       },
     ],
   }
@@ -184,6 +194,7 @@ const metricsChartOption = computed(() => {
           :sub="`指标 ID: ${m.id}`"
           :icon="PhChartBar"
           tone="accent"
+          :loading="loading"
         />
       </div>
 

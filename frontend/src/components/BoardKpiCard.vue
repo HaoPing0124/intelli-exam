@@ -45,7 +45,7 @@ function animateTo(target: number) {
     return
   }
   let start = 0
-  const duration = 480
+  const duration = 520
   const tick = (now: number) => {
     if (!start) start = now
     const t = Math.max(0, Math.min(1, (now - start) / duration))
@@ -70,7 +70,7 @@ watch(
         pulse.value = true
         setTimeout(() => {
           pulse.value = false
-        }, 500)
+        }, 560)
       }
     }
   },
@@ -92,11 +92,14 @@ const formattedValue = computed(() => {
 </script>
 
 <template>
-  <article class="board-kpi ui-card ui-card-interactive" :class="{ 'is-pulsing': pulse }">
+  <article
+    class="board-kpi ui-card ui-card-interactive"
+    :class="{ 'is-pulsing': pulse, 'is-loading': loading }"
+  >
     <div class="kpi-top">
       <div class="kpi-head-left">
         <span v-if="icon" class="kpi-icon">
-          <component :is="icon" :size="16" weight="duotone" />
+          <component :is="icon" :size="15" weight="duotone" />
         </span>
         <span class="kpi-label">{{ label }}</span>
       </div>
@@ -106,27 +109,27 @@ const formattedValue = computed(() => {
     </div>
 
     <div v-if="loading" class="kpi-skel">
-      <div class="ie-skeleton" style="height: 28px; width: 58%" />
-      <div class="ie-skeleton" style="height: 13px; width: 42%; margin-top: 8px" />
+      <div class="ie-skeleton" style="height: 30px; width: 56%" />
+      <div class="ie-skeleton" style="height: 12px; width: 42%; margin-top: 9px" />
     </div>
-    <template v-else>
+    <div v-else class="kpi-body ie-refresh-enter">
       <div class="kpi-value tabular-nums">{{ formattedValue }}</div>
       <div v-if="sub" class="kpi-sub">{{ sub }}</div>
-    </template>
+    </div>
   </article>
 </template>
 
 <style scoped>
 .board-kpi {
-  padding: 16px 18px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   position: relative;
 }
 
 .board-kpi.is-pulsing {
-  animation: ieDataPulse 0.5s var(--ease-smooth);
+  animation: ieDataPulse 0.56s var(--ease-smooth);
 }
 
 .kpi-top {
@@ -143,37 +146,51 @@ const formattedValue = computed(() => {
   min-width: 0;
 }
 
-/* BoardUI signature neutral icon tile */
 .kpi-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
   background: var(--bg-subtle);
   border: 1px solid var(--border-hairline);
   color: var(--ink-secondary);
+  transition:
+    background 0.2s var(--ease-smooth),
+    color 0.2s var(--ease-smooth),
+    transform 0.22s var(--ease-spring);
+}
+
+.board-kpi:hover .kpi-icon {
+  background: var(--obsidian);
+  color: #ffffff;
+  transform: scale(1.06);
 }
 
 .kpi-label {
-  font-size: 13px;
-  font-weight: 550;
+  font-size: 12.5px;
+  font-weight: 540;
   color: var(--muted);
   letter-spacing: -0.01em;
 }
 
+.kpi-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .kpi-value {
-  font-size: 26px;
-  line-height: 1.15;
-  font-weight: 750;
+  font-size: 29px;
+  line-height: 1.12;
+  font-weight: 680;
   letter-spacing: -0.032em;
   color: var(--ink);
-  margin-top: 2px;
 }
 
 .kpi-sub {
-  font-size: 12px;
+  font-size: 11.8px;
   color: var(--muted);
 }
 
