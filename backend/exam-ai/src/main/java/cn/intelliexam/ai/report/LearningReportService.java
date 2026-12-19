@@ -85,8 +85,8 @@ public class LearningReportService {
         Actor.require("ai.study");
         long actorId = Actor.userId();
         boolean enrolled = db.find("""
-                select 1 from class_member m join classroom c on c.id=m.class_id
-                where c.course_id=? and m.user_id=? limit 1
+                select 1 from course_class b join class_member m on b.class_id=m.class_id
+                where b.course_id=? and m.user_id=? limit 1
                 """, courseId, actorId).isPresent();
         if (!enrolled) {
             throw Problem.denied();
@@ -96,7 +96,7 @@ public class LearningReportService {
 
         List<Row> scores = db.list("""
                 select e.id as exam_id, e.title, e.full_score, e.pass_score, e.results_version,
-                       e.answer_visible_at, f.total
+                       e.answers_at, f.total
                 from final_score f
                 join exam e on e.id=f.exam_id
                 where e.course_id=? and f.user_id=? and e.results_at is not null

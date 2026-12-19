@@ -174,3 +174,17 @@ R01 管理端提交 dffde3f。feature/course 使用 V3 迁移和 CourseAccess �
   - R10：真实生成单选题并通过 `QuestionDraftValidator` 逐字原句引文校验（`Tokens[input=239, output=212]`）；
   - R12：真实生成学情报告并通过 `MetricRenderer` 后端权威数值替换，零编造指标 ID（`Tokens[input=218, output=472]`）。
   - 另附零密钥运行时配置模板 `deploy/ai-provider.example.yml`。注：DeepSeek 官方暂不提供 Embedding 端点，R18 在未配置独立向量供应商时自动降级词法检索（可按需追加独立 Embedding 供应商）。
+
+### 2026-12-19 质量加固、本机全栈 API 回归与 OpenAPI 契约同步
+
+- **后端单测补齐与编译清理（`21e247b`）**：
+  - 消除 `EventRelay.java` 弃用方法编译告警（`isAck()` -> `ack()`），全 12 模块 0 编译告警。
+  - 为原 0 单测 / 低覆盖模块补齐 5 组单元测试（`CommonCoreTest`、`SecurityCoreTest`、`DocumentReaderTest`、`ReviewScheduleTest`、`AiErrorsAndCircuitTest`），后端单测增至 **92 项通过**（4 项环境开关跳过，0 失败），单测行覆盖率由 32.47% 提升至 **34.40% (1654/4808)**。
+- **本机隔离 MariaDB 10.11 + Redis + `intelli-exam.jar` 真实全栈 API 回归与缺陷修复**：
+  - 新增零密钥确定性接口集成测试 `tests/api/test_ai.py`，覆盖 R20（`/ai/admin/overview`、`/calls` 权限隔离）、R18（课件列表、检索结构、撤权权限与无 S3 时 503 降级）、R11/R10/R12（状态查询、跨角色 403 拦截、无课件证据 422 拒答及无密钥 503 优雅降级）。
+  - 实测中暴露并修复 `LearningReportService.studentReport` 的两处真实 SQL 字段/表名缺陷（`e.answer_visible_at` -> `e.answers_at`、`classroom` -> `course_class`）。
+  - 本机实测通过 `test_ai`、`test_identity`、`test_sessions`、`test_questions`、`test_import` 共 **18 项通过 / 1 项跳过（S3）/ 0 失败**（注：既有 `PaperWriter`/`CourseController` 使用 MySQL 8.0 专属 `FOR SHARE` 语法，在 MariaDB 10.11 下不兼容，已按不改动既有核心业务 SQL 原则保留，部署 MySQL 8.0 后可运行完整 12 套 API 回归）。
+  - 挂载 JaCoCo 代理合并单测与本机 API 回归执行数据，`sh scripts/coverage.sh` 实测全后端行覆盖达到 **57.84% (2781/4808)**；核心算法分支覆盖维持 `[Assembly, Blueprint, Examiner, Optimizer, Quality]` **93.60%**、`[ExamClock]` **100.00%**、`[Marking]` **100.00%**。
+- **OpenAPI 契约同步与前端路由权限单测**：
+  - 从本机运行实例 `/v3/api-docs` 实时导出并同步 `docs/04/openapi.json`，接口路径由 **97 条更新至 113 条**（完整收录 16 条新增 `/api/v1/ai/**` 契约，保留全部 97 条既有契约）。
+  - 新增 `frontend/src/router/index.spec.ts` 验证 `/admin/ai`、`/teach/ai`、`/study/report` 路由注册、首页回退及跨角色权限拦截；前端 `eslint`、`vue-tsc`、`vitest`（**9 个文件 27 项全通过**）与 `vite build`（0 告警）全部通过。
