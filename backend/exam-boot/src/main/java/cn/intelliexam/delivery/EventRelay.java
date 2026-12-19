@@ -69,7 +69,7 @@ public class EventRelay {
             String error=failure;
             if(receipt!=null)try{
                 var result=receipt.getFuture().get(Math.max(0,until-System.nanoTime()),TimeUnit.NANOSECONDS);
-                if(result.isAck()&&receipt.getReturned()==null){
+                if(result.ack()&&receipt.getReturned()==null){
                     sent.add(new Object[]{id,lease});
                     continue;
                 }
