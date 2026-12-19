@@ -193,6 +193,7 @@ async function login() {
               <button
                 type="button"
                 class="forgot"
+                tabindex="-1"
                 :aria-expanded="help"
                 @click="help = !help"
               >
@@ -213,6 +214,7 @@ async function login() {
               <button
                 type="button"
                 class="eye-btn"
+                tabindex="-1"
                 :aria-label="visible ? '隐藏密码' : '显示密码'"
                 @click="visible = !visible"
               >
@@ -227,7 +229,7 @@ async function login() {
           </p>
           <p v-if="error" role="alert" class="ui-banner ui-banner-danger err">{{ error }}</p>
 
-          <button class="ui-btn ui-btn-primary enter" :disabled="busy">
+          <button class="ui-btn ui-btn-accent enter" :disabled="busy">
             <span>{{ busy ? '正在验证身份…' : '进入工作台' }}</span>
             <component
               :is="busy ? PhCircleNotch : PhArrowRight"
@@ -252,8 +254,11 @@ async function login() {
   position: relative;
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: 1.18fr 0.92fr;
-  background: #f2f3f5;
+  grid-template-columns: minmax(0, 1.28fr) minmax(420px, 0.88fr);
+  background:
+    radial-gradient(circle at 12% 14%, rgba(214, 238, 226, 0.55) 0%, transparent 45%),
+    radial-gradient(circle at 86% 18%, rgba(218, 232, 244, 0.48) 0%, transparent 46%),
+    #f3f6f4;
   padding: 18px;
   gap: 18px;
   overflow: hidden;
@@ -273,7 +278,7 @@ async function login() {
   height: 520px;
   top: -160px;
   left: -120px;
-  background: radial-gradient(circle, rgba(163, 198, 57, 0.16) 0%, rgba(163, 198, 57, 0) 70%);
+  background: radial-gradient(circle, rgba(184, 235, 120, 0.24) 0%, rgba(184, 235, 120, 0) 70%);
 }
 
 .ambient-b {
@@ -281,7 +286,7 @@ async function login() {
   height: 480px;
   bottom: -160px;
   right: 12%;
-  background: radial-gradient(circle, rgba(180, 162, 138, 0.18) 0%, rgba(180, 162, 138, 0) 70%);
+  background: radial-gradient(circle, rgba(109, 138, 168, 0.18) 0%, rgba(109, 138, 168, 0) 70%);
 }
 
 /* Left Airy Editorial Showcase */
@@ -541,13 +546,20 @@ async function login() {
 }
 
 .organic-sage {
-  background: linear-gradient(145deg, #4f5e39 0%, #6f8449 58%, #98ad5c 100%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background:
+    radial-gradient(circle at 86% 14%, rgba(235, 190, 146, 0.48) 0%, transparent 48%),
+    radial-gradient(circle at 14% 12%, rgba(202, 108, 138, 0.52) 0%, transparent 50%),
+    linear-gradient(150deg, #b86c86 0%, #6d7496 52%, #2f7490 100%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 18px 36px -16px rgba(47, 116, 144, 0.36);
 }
 
 .organic-taupe {
-  background: linear-gradient(145deg, #5d534a 0%, #837364 58%, #a69586 100%);
+  background:
+    radial-gradient(circle at 88% 16%, rgba(184, 235, 120, 0.34) 0%, transparent 50%),
+    linear-gradient(148deg, #274857 0%, #2f6c82 55%, #3d8594 100%);
   border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 18px 36px -16px rgba(39, 72, 87, 0.34);
 }
 
 .oc-top {

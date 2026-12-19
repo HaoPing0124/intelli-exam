@@ -8,6 +8,7 @@ import {
   PhSlidersHorizontal,
   PhClipboardText,
   PhBookOpen,
+  PhBookOpenText,
   PhFileText,
   PhExam,
   PhChartBar,
@@ -28,7 +29,6 @@ import { useAuth, type Profile } from '../stores/auth'
 import { available, homeOf } from '../router'
 import { get, post, type Page } from '../api/client'
 import { formatTime, useAction } from '../api/actions'
-import BrandMark from './BrandMark.vue'
 import PagerNav from './PagerNav.vue'
 const props = defineProps<{ profile: Profile }>()
 const auth = useAuth(),
@@ -105,11 +105,18 @@ const title = computed(
     links.value.find((m) => m.route === active.value)?.name ||
     (route.path === '/profile' ? '个人中心' : '工作台'),
 )
+const switching = ref(false)
+let switchTimer: ReturnType<typeof setTimeout> | undefined
 watch(
   () => route.path,
   () => {
     open.value = false
     document.title = title.value + ' · 智考云'
+    switching.value = true
+    if (switchTimer) clearTimeout(switchTimer)
+    switchTimer = setTimeout(() => {
+      switching.value = false
+    }, 360)
   },
   { immediate: true },
 )
@@ -145,11 +152,12 @@ async function mark(n: Notice) {
 </script>
 <template>
   <div class="workspace">
+    <div class="route-loader" :class="{ active: switching }" aria-hidden="true" />
     <button v-if="open" class="scrim" aria-label="收起导航" @click="open = false"></button>
     <!-- Pure Icon Rail with right-side hover Tooltip & divider grouping -->
     <aside class="side" :class="{ expanded: open }">
       <RouterLink class="wordmark rail-item" :to="homeOf(profile)" aria-label="智考云首页">
-        <BrandMark />
+        <PhBookOpenText :size="20" weight="duotone" />
         <span class="rail-tip" role="tooltip">智考云 · {{ area }}</span>
       </RouterLink>
       <div class="side-caption">{{ area }}</div>

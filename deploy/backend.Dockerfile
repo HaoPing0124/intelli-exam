@@ -1,5 +1,6 @@
 FROM amazoncorretto:21.0.13-al2023 AS build
 WORKDIR /src
+RUN dnf install -y unzip tar && dnf clean all
 COPY backend/ .
 RUN --mount=type=cache,target=/root/.m2 sh mvnw -B -ntp -DskipTests package
 
