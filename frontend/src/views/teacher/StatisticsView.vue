@@ -8,13 +8,14 @@ import { useCourses } from '../../api/courses'
 import { kinds,type Kind,download } from '../../api/questions'
 import { type Report,type Candidate,pct,spent,bands } from '../../api/analysis'
 import PagerNav from '../../components/PagerNav.vue'
+import { learningReportApi, type AiLearningReportResponse } from '../../api/ai'
 const MetricPlot=defineAsyncComponent(()=>import('../../components/MetricPlot.vue'))
 const route=useRoute()
 const {choices,courseId,course,loading,failure,refresh}=useCourses(String(route.query.course||''))
 type Exam={id:string;title:string;endsAt:string}
 const exams=ref<Exam[]>([]),examId=ref(''),query=ref('')
 const report=ref<Report>(),roster=ref<Page<Candidate>>(),loadingReport=ref(false),loadingExams=ref(false)
-const error=ref(''),listError=ref('')
+const error=ref(''),listError=ref(''),aiBusy=ref(false),aiError=ref(''),aiReport=ref<AiLearningReportResponse|null>(null)
 const {run,busy}=useAction()
 const s=computed(()=>report.value?.summary)
 const byPoint=computed(()=>report.value?.knowledge.slice().sort((a,b)=>(a.rate??0)-(b.rate??0))||[])
@@ -43,7 +44,7 @@ async function loadReport(){
  if(!examId.value)return
  const n=++generation
  studentGeneration++;loadingReport.value=true;report.value=undefined;roster.value=undefined
- error.value='';listError.value='';query.value=''
+ error.value='';listError.value='';query.value='';aiReport.value=null;aiError.value=''
  try{
   const result=await get<Report>('/statistics',{examId:examId.value})
   if(n!==generation)return
@@ -63,6 +64,13 @@ async function students(page=1){
 watch(courseId,loadExams)
 watch(examId,loadReport)
 watch(tab,v=>{if(v==='students'&&!roster.value)students()})
+async function loadAiReport(refresh=false){
+ if(!examId.value)return
+ aiBusy.value=true;aiError.value=''
+ try{aiReport.value=await learningReportApi.teacher(examId.value,refresh)}
+ catch(e){aiError.value=describeError(e)}
+ finally{aiBusy.value=false}
+}
 function exportScores(){
  return run(()=>download('/scores/export?examId='+examId.value,'考试成绩_'+examId.value+'.xlsx'))
 }
@@ -122,6 +130,29 @@ function exportScores(){
     <small class="muted">一道题可归入多个知识点，各标签单独计算。</small>
    </section>
   </div>
+  <section class="panel stack ai-report">
+   <div class="bar">
+    <div><h2>AI 学情分析报告</h2><small class="muted">基于上方授权统计指标生成，所有数值由后端注入；AI 不可用时图表仍正常展示。</small></div>
+    <div class="actions">
+     <button class="btn" :disabled="aiBusy||!examId" @click="loadAiReport(false)">{{aiBusy?'生成中…':'生成 AI 报告'}}</button>
+     <button v-if="aiReport" class="btn" :disabled="aiBusy" @click="loadAiReport(true)">刷新</button>
+    </div>
+   </div>
+   <div v-if="aiError" class="alert error" role="alert">{{aiError}}</div>
+   <div v-if="aiReport" class="stack">
+    <div class="bar"><strong>{{aiReport.report.headline}}</strong>
+     <span class="tag" :class="{warn:aiReport.insufficientSample}">{{aiReport.insufficientSample?'样本量不足（仅供参考）':(aiReport.cached?'命中缓存':'实时生成')}} · {{aiReport.model}}</span>
+    </div>
+    <p>{{aiReport.report.overview}}</p>
+    <div v-for="(f,i) in aiReport.report.findings" :key="i" class="ai-finding">
+     <strong>{{f.title}}</strong>
+     <p>{{f.detail}}</p>
+    </div>
+    <ol v-if="aiReport.report.recommendations?.length" class="ai-recs">
+     <li v-for="(rec,i) in aiReport.report.recommendations" :key="i">{{rec}}</li>
+    </ol>
+   </div>
+  </section>
   <section class="sheet">
    <div class="bar"><div class="segment"><button v-for="(label,k) in tabs" :key="k" :class="{chosen:tab===k}" @click="tab=k">{{label}}</button></div>
    <form v-if="tab==='students'" class="actions" @submit.prevent="students()"><input type="search" v-model.trim="query" aria-label="搜索考生" placeholder="姓名、学号或账号"><button class="btn"><PhMagnifyingGlass/>查询</button></form>
@@ -164,4 +195,5 @@ function exportScores(){
 .rate span{overflow-wrap:anywhere}.rate b{text-align:right}meter{width:100%;height:10px;grid-column:1/-1;border:0}meter::-webkit-meter-bar{background:#e6eef2;border:0}meter::-webkit-meter-optimum-value{background:var(--accent);border-radius:4px}meter::-moz-meter-bar{background:var(--accent)}
 .caption{padding:0 22px 16px}.data .stem{min-width:230px;max-width:460px}
 @media(max-width:1120px){.charts{grid-template-columns:1fr}.overview{grid-template-columns:1fr 1fr;gap:20px 0}.overview>div:nth-child(3){border:0}.none{grid-column:span 1}}
+.ai-report p{margin:0;line-height:1.6}.ai-finding{padding:10px 14px;border-left:3px solid var(--accent);background:#f8fafc;border-radius:6px}.ai-recs{margin:0;padding-left:20px;line-height:1.6}
 </style>

@@ -251,3 +251,56 @@ export const questionGenApi = {
     }),
   reject: (id: string) => post<void>(`/ai/questions/drafts/${id}/reject`, {}),
 }
+
+export interface ReportMetric {
+  id: string
+  label: string
+  value: string
+  unit: string
+}
+
+export interface ReportFinding {
+  title: string
+  detail: string
+  metricIds: string[]
+}
+
+export interface RenderedAiReport {
+  headline: string
+  overview: string
+  findings: ReportFinding[]
+  recommendations: string[]
+  strippedMetricIds?: string[]
+}
+
+export interface AiLearningReportResponse {
+  cached: boolean
+  scope: 'TEACHER' | 'STUDENT'
+  insufficientSample: boolean
+  model: string
+  templateVersion: string
+  traceId: string
+  createdAt?: string
+  metrics: Record<string, ReportMetric>
+  report: RenderedAiReport
+}
+
+export const learningReportApi = {
+  status: () => get<AiRouteStatus>('/ai/reports/status'),
+  teacher: async (examId: string, refresh = false) => {
+    const res = await http.post<Envelope<AiLearningReportResponse>>(
+      '/ai/reports/teacher',
+      { examId: Number(examId), refresh },
+      { timeout: 60000 },
+    )
+    return res.data.data
+  },
+  student: async (courseId: string, refresh = false) => {
+    const res = await http.post<Envelope<AiLearningReportResponse>>(
+      '/ai/reports/student',
+      { courseId: Number(courseId), refresh },
+      { timeout: 60000 },
+    )
+    return res.data.data
+  },
+}
