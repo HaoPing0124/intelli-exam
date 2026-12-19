@@ -1,0 +1,32 @@
+# 智考云（IntelliExam）外部 AI 供应商接入示例（以 DeepSeek 官方为例）
+# 使用方式：通过环境变量注入真实密钥，切勿将真实 API Key 写入此文件或提交至 Git 仓库。
+#
+#   export AI_BASE_URL=https://api.deepseek.com
+#   export AI_API_KEY=你的真实Key
+#   export AI_MODEL=deepseek-chat
+#   java -jar backend/exam-boot/target/intelli-exam.jar --spring.config.additional-location=file:deploy/ai-provider.example.yml
+
+ie:
+  ai:
+    daily-budget: 100
+    course-daily-budget: 30
+    user-daily-budget: 10
+    rpm: 60
+    course-rpm: 30
+    user-rpm: 20
+    providers:
+      - id: deepseek-official
+        base-url: ${AI_BASE_URL:https://api.deepseek.com}
+        api-key: ${AI_API_KEY:}
+        model: ${AI_MODEL:deepseek-chat}
+        capabilities: [STRUCTURED, CHAT]
+        # 注：ANONYMOUS_ANSWER 预留给后续 R19，当前仅启用 INSTRUCTION / MATERIAL / STATISTICS
+        allowed: [INSTRUCTION, MATERIAL, STATISTICS]
+        policy: deepseek-official
+        price-version: deepseek-2026-v1
+        input-per-million: 2.0
+        output-per-million: 8.0
+        daily-budget: 50
+        timeout-ms: 30000
+        concurrency: 4
+        max-tokens: 2048
