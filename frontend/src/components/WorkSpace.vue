@@ -109,18 +109,20 @@ async function mark(n: Notice) {
   <div class="workspace">
     <button v-if="open" class="scrim" aria-label="收起导航" @click="open = false"></button>
     <aside class="side" :class="{ expanded: open }">
-      <RouterLink class="wordmark" :to="homeOf(profile)"><BrandMark /></RouterLink>
+      <RouterLink class="wordmark" :to="homeOf(profile)" title="智考云"><BrandMark /></RouterLink>
       <div class="side-caption">{{ area }}</div>
-      <nav aria-label="工作区导航">
+      <nav aria-label="快捷图标导航">
         <RouterLink
           v-for="link in links"
           :key="link.code"
           :to="link.route"
+          :title="link.name"
+          :aria-label="link.name"
           :class="{ active: active === link.route }"
           ><component
             :is="icons[link.code] || PhBookOpen"
             :weight="active === link.route ? 'fill' : 'regular'"
-            :size="21"
+            :size="20"
           />{{ link.name }}</RouterLink
         >
       </nav>
@@ -133,32 +135,51 @@ async function mark(n: Notice) {
           ></RouterLink
         >
         <button class="icon" title="退出登录" aria-label="退出登录" @click="logout">
-          <PhSignOut :size="21" />
+          <PhSignOut :size="19" />
         </button>
       </div>
     </aside>
     <div class="stage">
       <header class="topbar">
         <button class="icon toggle" aria-label="打开导航" @click="open = !open">
-          <component :is="open ? PhX : PhList" :size="22" />
+          <component :is="open ? PhX : PhList" :size="20" />
         </button>
-        <div class="crumb">
-          <span>{{ profile.institution }}</span><span>/</span><strong>{{ title }}</strong>
+        <nav class="top-pills" aria-label="主导航">
+          <RouterLink
+            v-for="link in links"
+            :key="`top-${link.code}`"
+            :to="link.route"
+            class="top-pill"
+            :class="{ active: active === link.route }"
+          >
+            <component
+              :is="icons[link.code] || PhBookOpen"
+              :weight="active === link.route ? 'fill' : 'regular'"
+              :size="16"
+            />
+            <span>{{ link.name }}</span>
+          </RouterLink>
+        </nav>
+        <div class="top-right">
+          <span class="crumb-chip">{{ profile.institution }}</span>
+          <button
+            class="icon bell"
+            aria-label="通知"
+            title="通知"
+            @click="
+              () => {
+                drawer = true
+                load()
+              }
+            "
+          >
+            <PhBell :size="19" /><i v-if="notes?.items.some((x) => !x.readAt)"></i>
+          </button>
+          <RouterLink class="top-user" to="/profile">
+            <span class="top-user-dot">{{ profile.displayName[0] }}</span>
+            <span>{{ profile.displayName }}</span>
+          </RouterLink>
         </div>
-        <button
-          class="icon bell"
-          aria-label="通知"
-          title="通知"
-          @click="
-            () => {
-              drawer = true
-              load()
-            }
-          "
-        >
-          <PhBell :size="22" /><i v-if="notes?.items.some((x) => !x.readAt)"></i>
-        </button>
-        <RouterLink class="top-user" to="/profile">{{ profile.displayName }}</RouterLink>
       </header>
       <main class="page">
         <RouterView v-slot="{ Component }">

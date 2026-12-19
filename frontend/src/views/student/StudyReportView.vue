@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import {
   PhSparkle,
   PhArrowsClockwise,
+  PhArrowUpRight,
   PhChartBar,
   PhCheckCircle,
   PhLightbulb,
@@ -12,7 +13,6 @@ import {
 import { useCourses } from '../../api/courses'
 import { learningReportApi, type AiLearningReportResponse } from '../../api/ai'
 import { describeError } from '../../api/actions'
-import BoardKpiCard from '../../components/BoardKpiCard.vue'
 import BoardChartCard from '../../components/BoardChartCard.vue'
 
 const { choices, courseId } = useCourses()
@@ -45,6 +45,9 @@ const metricEntries = computed(() => {
   return Object.values(data.value.metrics)
 })
 
+const heroMetric = computed(() => metricEntries.value[0] ?? null)
+const sideMetrics = computed(() => metricEntries.value.slice(1))
+
 const numericMetrics = computed(() =>
   metricEntries.value
     .map((m) => ({ ...m, num: Number(m.value) }))
@@ -58,47 +61,47 @@ const metricsChartOption = computed(() => {
       trigger: 'axis',
       axisPointer: {
         type: 'shadow',
-        shadowStyle: { color: 'rgba(20, 21, 23, 0.04)' },
+        shadowStyle: { color: 'rgba(18, 19, 22, 0.035)' },
       },
     },
-    grid: { top: 24, left: 10, right: 14, bottom: 10, containLabel: true },
+    grid: { top: 28, left: 10, right: 14, bottom: 10, containLabel: true },
     xAxis: {
       type: 'category',
       data: numericMetrics.value.map((m) => m.label),
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { color: '#52525b', fontSize: 12, interval: 0 },
+      axisLabel: { color: '#474d59', fontSize: 12, interval: 0 },
     },
     yAxis: {
       type: 'value',
-      splitLine: { lineStyle: { color: '#f4f4f5', type: 'dashed' } },
-      axisLabel: { color: '#71717a', fontSize: 11 },
+      splitLine: { lineStyle: { color: 'rgba(18, 19, 22, 0.06)', type: 'dashed' } },
+      axisLabel: { color: '#7c828f', fontSize: 11 },
     },
     series: [
       {
         type: 'bar',
-        barMaxWidth: 36,
+        barMaxWidth: 38,
         itemStyle: {
-          color: '#1f2937',
-          borderRadius: [9, 9, 0, 0],
+          color: '#18181b',
+          borderRadius: [12, 12, 5, 5],
         },
         emphasis: {
           itemStyle: {
-            color: '#6b8e23',
-            shadowBlur: 14,
-            shadowColor: 'rgba(20, 21, 23, 0.14)',
+            color: '#84a924',
+            shadowBlur: 16,
+            shadowColor: 'rgba(132, 169, 36, 0.28)',
           },
         },
         label: {
           show: true,
           position: 'top',
-          color: '#141517',
+          color: '#121316',
           fontWeight: 620,
           fontSize: 12,
         },
         data: numericMetrics.value.map((m, i) => ({
           value: m.num,
-          itemStyle: i === numericMetrics.value.length - 1 ? { color: '#7c9a32' } : undefined,
+          itemStyle: i === numericMetrics.value.length - 1 ? { color: '#c9ea3b' } : undefined,
         })),
       },
     ],
@@ -110,7 +113,7 @@ const metricsChartOption = computed(() => {
   <section class="ui-page">
     <header class="ui-hero-head">
       <div>
-        <h1>个人 AI 学情诊断报告</h1>
+        <h1>个人 AI 学情诊断</h1>
         <p>所有成绩与掌握度指标均由服务端真实统计注入，杜绝模型编造数字</p>
       </div>
       <div class="head-controls">
@@ -144,15 +147,9 @@ const metricsChartOption = computed(() => {
     </div>
 
     <div v-if="loading && !data" class="skel-stack">
-      <div class="ui-card">
-        <div class="ie-skeleton" style="height: 24px; width: 42%" />
+      <div class="ui-card is-loading">
+        <div class="ie-skeleton" style="height: 28px; width: 42%" />
         <div class="ie-skeleton" style="height: 15px; width: 78%; margin-top: 12px" />
-      </div>
-      <div class="kpi-grid">
-        <div v-for="i in 4" :key="i" class="ui-card">
-          <div class="ie-skeleton" style="height: 14px; width: 45%" />
-          <div class="ie-skeleton" style="height: 28px; width: 65%; margin-top: 12px" />
-        </div>
       </div>
     </div>
 
@@ -163,51 +160,70 @@ const metricsChartOption = computed(() => {
     </div>
 
     <template v-else-if="data">
-      <!-- Top Hero Diagnosis + Sample Status -->
-      <section :key="`hero-${refreshKey}`" class="ui-card diag-hero ie-refresh-enter">
-        <div class="diag-top">
-          <div class="diag-copy">
-            <div class="diag-eyebrow">
-              <span class="ui-pill ui-pill-accent">
-                {{ data.cached ? '缓存命中' : '实时诊断' }}
-              </span>
-              <span class="ui-pill">{{ data.model }} · {{ data.templateVersion }}</span>
-              <span v-if="data.insufficientSample" class="ui-pill ui-pill-warn">
-                样本量不足（仅供参考）
+      <!-- Spatial Asymmetric Hero Diagnosis -->
+      <section :key="`hero-${refreshKey}`" class="report-hero ie-stagger">
+        <div class="hero-left">
+          <div class="diag-eyebrow">
+            <span class="ui-pill ui-pill-lime">
+              {{ data.cached ? '缓存命中' : '实时诊断' }}
+            </span>
+            <span class="ui-pill">{{ data.model }} · {{ data.templateVersion }}</span>
+            <span v-if="data.insufficientSample" class="ui-pill ui-pill-warn">
+              样本量不足（仅供参考）
+            </span>
+          </div>
+
+          <div v-if="heroMetric" class="hero-score-row">
+            <strong class="hero-big tabular-nums">
+              {{ heroMetric.value }}<small>{{ heroMetric.unit || '' }}</small>
+            </strong>
+            <div class="hero-score-meta">
+              <span class="hs-label">{{ heroMetric.label }}</span>
+              <span class="hs-sub">指标 ID: {{ heroMetric.id }}</span>
+            </div>
+          </div>
+
+          <h2 class="diag-title">{{ data.report.headline }}</h2>
+          <p class="diag-desc">{{ data.report.overview }}</p>
+        </div>
+
+        <div class="hero-right">
+          <article
+            v-for="(m, idx) in sideMetrics"
+            :key="m.id"
+            class="metric-tile"
+            :class="
+              idx === 0
+                ? 'organic-glass organic-glass-sage'
+                : idx === 1
+                  ? 'organic-glass organic-glass-taupe'
+                  : 'ui-card ui-card-interactive light-tile'
+            "
+          >
+            <div class="mt-top">
+              <span class="mt-label">{{ m.label }}</span>
+              <span :class="idx < 2 ? 'og-arrow' : 'ui-arrow-btn'">
+                <PhArrowUpRight :size="14" />
               </span>
             </div>
-            <h2>{{ data.report.headline }}</h2>
-            <p>{{ data.report.overview }}</p>
-          </div>
+            <div class="mt-val tabular-nums">
+              {{ m.value }}<small v-if="m.unit">{{ m.unit }}</small>
+            </div>
+            <div class="mt-sub">指标 ID: {{ m.id }}</div>
+          </article>
         </div>
       </section>
 
-      <!-- BoardUI 4-column Stat Cards -->
-      <div v-if="metricEntries.length" :key="`kpi-${refreshKey}`" class="kpi-grid ie-stagger">
-        <BoardKpiCard
-          v-for="m in metricEntries"
-          :key="m.id"
-          :label="m.label"
-          :value="m.value"
-          :decimals="m.value.includes('.') ? 1 : 0"
-          :suffix="m.unit ? ` ${m.unit}` : ''"
-          :sub="`指标 ID: ${m.id}`"
-          :icon="PhChartBar"
-          tone="accent"
-          :loading="loading"
-        />
-      </div>
-
-      <!-- Asymmetric 7.5fr : 4.5fr Chart + Action Plan -->
+      <!-- Asymmetric 7fr : 5fr Chart + Findings vs Action Plan -->
       <div class="report-bento">
         <div class="bento-main">
           <BoardChartCard
             v-if="metricsChartOption"
             title="核心学习指标可视化"
-            subtitle="服务端真实统计数据实时渲染"
+            subtitle="服务端真实统计数据实时渲染 · 悬停查看各项指标详情"
             period="本课程累计"
             :option="metricsChartOption"
-            :height="220"
+            :height="225"
             :loading="loading"
           />
 
@@ -221,7 +237,7 @@ const metricsChartOption = computed(() => {
                 <PhCheckCircle :size="17" weight="duotone" class="head-ico" />
                 <span>核心诊断发现</span>
               </h3>
-              <span class="ui-pill ui-pill-accent">{{ data.report.findings.length }} 项结论</span>
+              <span class="ui-pill ui-pill-lime">{{ data.report.findings.length }} 项结论</span>
             </div>
             <div class="findings-grid ie-stagger">
               <article v-for="(f, idx) in data.report.findings" :key="idx" class="finding-card">
@@ -229,6 +245,7 @@ const metricsChartOption = computed(() => {
                 <p>{{ f.detail }}</p>
                 <div v-if="f.metricIds?.length" class="metric-tags">
                   <span v-for="id in f.metricIds" :key="id" class="ui-pill">
+                    <PhChartBar :size="12" />
                     {{ data.metrics[id]?.label || id }}：{{ data.metrics[id]?.value ?? ''
                     }}{{ data.metrics[id]?.unit || '' }}
                   </span>
@@ -265,19 +282,15 @@ const metricsChartOption = computed(() => {
 <style scoped>
 .head-controls {
   display: flex;
-  gap: 8px;
   align-items: center;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .course-select {
-  width: 220px;
-}
-
-.skel-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  width: auto;
+  min-width: 210px;
+  border-radius: 999px;
 }
 
 .empty-hero {
@@ -285,18 +298,19 @@ const metricsChartOption = computed(() => {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 48px 24px;
-  gap: 10px;
+  padding: 52px 24px;
+  gap: 8px;
 }
 
 .empty-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+  width: 54px;
+  height: 54px;
+  border-radius: 999px;
   display: grid;
   place-items: center;
   background: var(--accent-soft);
   color: var(--accent);
+  margin-bottom: 4px;
 }
 
 .empty-hero h3 {
@@ -306,56 +320,169 @@ const metricsChartOption = computed(() => {
 }
 
 .empty-hero p {
-  max-width: 460px;
-  font-size: 13.5px;
+  max-width: 440px;
+  font-size: 13px;
   color: var(--muted);
 }
 
-.diag-hero {
-  border-left: 3px solid var(--accent);
+/* Spatial Hero */
+.report-hero {
+  display: grid;
+  grid-template-columns: 5.4fr 6.6fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.hero-left {
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
 }
 
 .diag-eyebrow {
   display: flex;
-  align-items: center;
-  gap: 7px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  gap: 8px;
 }
 
-.diag-copy h2 {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.024em;
+.hero-score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.hero-big {
+  font-size: clamp(44px, 4.2vw, 56px);
+  font-weight: 560;
+  letter-spacing: -0.042em;
+  line-height: 1;
   color: var(--ink);
-  margin: 0;
 }
 
-.diag-copy p {
-  margin-top: 6px;
+.hero-big small {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 2px;
+}
+
+.hero-score-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hs-label {
   font-size: 13.5px;
+  font-weight: 620;
+  color: var(--ink);
+}
+
+.hs-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.diag-title {
+  font-size: 19px;
+  font-weight: 640;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-top: 4px;
+}
+
+.diag-desc {
+  font-size: 13.2px;
   line-height: 1.65;
   color: var(--ink-secondary);
 }
 
-.kpi-grid {
+.hero-right {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
 }
 
-/* Asymmetric 7.5fr : 4.5fr Layout */
+.metric-tile {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mt-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.mt-label {
+  font-size: 12.5px;
+  font-weight: 550;
+  opacity: 0.88;
+}
+
+.og-arrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(18, 19, 22, 0.48);
+  display: grid;
+  place-items: center;
+  transition: transform 0.24s var(--ease-spring), background 0.18s;
+}
+
+.organic-glass:hover .og-arrow {
+  background: var(--obsidian);
+  transform: translate(2px, -2px) scale(1.06);
+}
+
+.mt-val {
+  font-size: 30px;
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.mt-val small {
+  font-size: 15px;
+  font-weight: 520;
+  opacity: 0.78;
+  margin-left: 3px;
+}
+
+.mt-sub {
+  font-size: 11.2px;
+  opacity: 0.72;
+}
+
+.light-tile .mt-label,
+.light-tile .mt-sub {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.light-tile .mt-val {
+  color: var(--ink);
+}
+
+/* Bottom Bento */
 .report-bento {
   display: grid;
-  grid-template-columns: minmax(0, 7.5fr) minmax(0, 4.5fr);
-  gap: 14px;
+  grid-template-columns: 7.2fr 4.8fr;
+  gap: 16px;
   align-items: start;
 }
 
 .bento-main {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .head-ico {
@@ -364,30 +491,38 @@ const metricsChartOption = computed(() => {
 
 .findings-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 12px;
 }
 
 .finding-card {
-  background: #fafafa;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
   border: 1px solid var(--border-hairline);
-  border-radius: 12px;
-  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  transition:
+    transform 0.24s var(--ease-spring),
+    background 0.18s var(--ease-smooth),
+    box-shadow 0.2s var(--ease-smooth);
+}
+
+.finding-card:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
 }
 
 .finding-card h4 {
-  margin: 0;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 620;
   color: var(--ink);
 }
 
 .finding-card p {
-  margin: 0;
-  font-size: 13px;
+  font-size: 12.8px;
   line-height: 1.6;
   color: var(--ink-secondary);
 }
@@ -411,42 +546,41 @@ const metricsChartOption = computed(() => {
 .rec-list li {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 11px 13px;
-  border-radius: 11px;
-  background: #fafafa;
+  gap: 11px;
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
   border: 1px solid var(--border-hairline);
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.55;
   color: var(--ink);
+  transition:
+    transform 0.24s var(--ease-spring),
+    background 0.18s var(--ease-smooth);
+}
+
+.rec-list li:hover {
+  transform: translateX(3px);
+  background: #ffffff;
 }
 
 .rec-num {
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
   background: var(--obsidian);
   color: #ffffff;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 650;
   display: grid;
   place-items: center;
   flex-shrink: 0;
   margin-top: 1px;
 }
 
-@media (max-width: 1100px) {
-  .kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+@media (max-width: 1080px) {
+  .report-hero,
   .report-bento {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-  .kpi-grid,
-  .findings-grid {
     grid-template-columns: 1fr;
   }
 }
