@@ -160,7 +160,13 @@ async function mark(n: Notice) {
         </button>
         <RouterLink class="top-user" to="/profile">{{ profile.displayName }}</RouterLink>
       </header>
-      <main class="page"><RouterView :key="route.path" /></main>
+      <main class="page">
+        <RouterView v-slot="{ Component }">
+          <Transition name="page-glide" mode="out-in">
+            <component :is="Component" :key="route.path" />
+          </Transition>
+        </RouterView>
+      </main>
     </div>
     <ElDrawer v-model="drawer" title="通知" size="min(100%,420px)">
       <div v-if="!notes?.total" class="empty">{{ busy ? '正在读取…' : '暂无通知' }}</div>

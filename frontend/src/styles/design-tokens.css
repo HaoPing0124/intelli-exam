@@ -1,0 +1,449 @@
+/* ==========================================================================
+   IntelliExam Unified Design System
+   Inspired by Awesome Design (DESIGN.md) · HeroUI Pro · BoardUI · Bencho
+   ========================================================================== */
+
+:root {
+  /* HeroUI Pro Semantic Surfaces */
+  --bg-canvas: #f5f7fb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --bg-muted: #e8eef5;
+
+  /* Ink & Borders */
+  --ink: #0f172a;
+  --ink-secondary: #334155;
+  --muted: #64748b;
+  --border-hairline: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
+  --line: #e2e8f0;
+
+  /* Brand & Semantic Accents */
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #e6f7f4;
+  --accent-ring: rgba(15, 118, 110, 0.18);
+  --tint: #e6f7f4;
+
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --warn: #d97706;
+  --warn-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --info: #2563eb;
+  --info-soft: #eff6ff;
+
+  /* HeroUI Pro Radius Scale */
+  --radius-card: 20px;
+  --radius-panel: 16px;
+  --radius-control: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 9999px;
+
+  /* Layered Elevation Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -6px rgba(15, 23, 42, 0.06);
+  --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 16px 36px -8px rgba(15, 23, 42, 0.1);
+  --shadow-float: 0 12px 32px -4px rgba(15, 23, 42, 0.14);
+
+  /* Bencho Spring Motion Curves */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-base: 260ms;
+  --dur-slow: 420ms;
+
+  /* Element Plus Harmonization */
+  --el-color-primary: var(--accent);
+  --el-border-radius-base: 12px;
+}
+
+body {
+  background: var(--bg-canvas);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- HeroUI Pro Page Layout & Cards ---------- */
+.ui-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1380px;
+  margin: 0 auto;
+  animation: ieFadeUp var(--dur-slow) var(--ease-smooth) both;
+}
+
+.ui-hero-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ui-hero-head h1 {
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.ui-hero-head p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.ui-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-card);
+  transition:
+    box-shadow var(--dur-base) var(--ease-smooth),
+    border-color var(--dur-base) var(--ease-smooth),
+    transform var(--dur-base) var(--ease-smooth);
+}
+
+.ui-card-interactive:hover {
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.ui-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.ui-card-head h2,
+.ui-card-head h3 {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Bencho Tactile Buttons ---------- */
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-xs);
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    background var(--dur-fast) var(--ease-smooth),
+    box-shadow var(--dur-fast) var(--ease-smooth),
+    border-color var(--dur-fast) var(--ease-smooth);
+  user-select: none;
+}
+
+.ui-btn:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  border-color: rgba(15, 23, 42, 0.22);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.ui-btn:active:not(:disabled) {
+  transform: scale(0.965) translateY(0);
+  box-shadow: var(--shadow-xs);
+}
+
+.ui-btn-primary {
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 14px -2px rgba(15, 118, 110, 0.36);
+}
+
+.ui-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #115e59 0%, #0f766e 100%);
+  border-color: transparent;
+  box-shadow: 0 8px 20px -4px rgba(15, 118, 110, 0.45);
+}
+
+.ui-btn-danger {
+  background: var(--danger-soft);
+  border-color: rgba(220, 38, 38, 0.22);
+  color: var(--danger);
+  box-shadow: none;
+}
+
+.ui-btn-danger:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: rgba(220, 38, 38, 0.35);
+}
+
+.ui-btn-sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  border-radius: 10px;
+}
+
+.ui-btn-pill {
+  border-radius: var(--radius-pill);
+}
+
+/* ---------- HeroUI Pro Inputs & Selects ---------- */
+.ui-input,
+.ui-select,
+.ui-textarea {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface);
+  color: var(--ink);
+  font-size: 14px;
+  padding: 9px 13px;
+  transition:
+    border-color var(--dur-fast) var(--ease-smooth),
+    box-shadow var(--dur-fast) var(--ease-smooth),
+    background var(--dur-fast) var(--ease-smooth);
+}
+
+.ui-input:hover,
+.ui-select:hover,
+.ui-textarea:hover {
+  border-color: rgba(15, 23, 42, 0.26);
+}
+
+.ui-input:focus,
+.ui-select:focus,
+.ui-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3.5px var(--accent-ring);
+}
+
+/* ---------- Pills & Badges ---------- */
+.ui-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border-hairline);
+  white-space: nowrap;
+}
+
+.ui-pill-accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgba(15, 118, 110, 0.2);
+}
+
+.ui-pill-success {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: rgba(5, 150, 105, 0.2);
+}
+
+.ui-pill-warn {
+  background: var(--warn-soft);
+  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.24);
+}
+
+.ui-pill-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: rgba(220, 38, 38, 0.22);
+}
+
+/* ---------- BoardUI Data Tables ---------- */
+.ui-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--border-hairline);
+}
+
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-table thead th {
+  text-align: left;
+  padding: 11px 14px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-hairline);
+  white-space: nowrap;
+}
+
+.ui-table tbody td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--border-hairline);
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+.ui-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ui-table tbody tr {
+  transition: background var(--dur-fast) var(--ease-smooth);
+}
+
+.ui-table tbody tr:hover {
+  background: rgba(15, 118, 110, 0.035);
+}
+
+/* ---------- Banners & Alerts ---------- */
+.ui-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-panel);
+  font-size: 13.5px;
+  font-weight: 500;
+  animation: iePopIn var(--dur-base) var(--ease-spring) both;
+}
+
+.ui-banner-info {
+  background: var(--accent-soft);
+  color: #115e59;
+  border: 1px solid rgba(15, 118, 110, 0.2);
+}
+
+.ui-banner-warn {
+  background: var(--warn-soft);
+  color: #92400e;
+  border: 1px solid rgba(217, 119, 6, 0.25);
+}
+
+.ui-banner-danger {
+  background: var(--danger-soft);
+  color: #991b1b;
+  border: 1px solid rgba(220, 38, 38, 0.22);
+}
+
+/* ---------- Data Refresh Animations & Shimmer Skeletons ---------- */
+@keyframes ieFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes iePopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes ieSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ieShimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+@keyframes ieDataPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.22);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(15, 118, 110, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(15, 118, 110, 0);
+  }
+}
+
+.ie-spin {
+  animation: ieSpin 0.85s linear infinite;
+}
+
+.ie-skeleton {
+  border-radius: 10px;
+  background: linear-gradient(90deg, #edf2f7 25%, #f8fafc 50%, #edf2f7 75%);
+  background-size: 800px 100%;
+  animation: ieShimmer 1.3s ease-in-out infinite;
+}
+
+.ie-refresh-enter {
+  animation: ieFadeUp 0.36s var(--ease-smooth) both;
+}
+
+.ie-stagger > * {
+  animation: ieFadeUp 0.38s var(--ease-smooth) both;
+}
+.ie-stagger > *:nth-child(1) { animation-delay: 20ms; }
+.ie-stagger > *:nth-child(2) { animation-delay: 60ms; }
+.ie-stagger > *:nth-child(3) { animation-delay: 100ms; }
+.ie-stagger > *:nth-child(4) { animation-delay: 140ms; }
+.ie-stagger > *:nth-child(5) { animation-delay: 180ms; }
+.ie-stagger > *:nth-child(6) { animation-delay: 220ms; }
+
+/* Vue Route Transition (Bencho smooth glide) */
+.page-glide-enter-active,
+.page-glide-leave-active {
+  transition:
+    opacity 0.22s var(--ease-smooth),
+    transform 0.24s var(--ease-smooth);
+}
+.page-glide-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.page-glide-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}

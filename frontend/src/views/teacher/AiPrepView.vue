@@ -1,85 +1,190 @@
 <template>
-  <section class="page">
-    <header class="page-head">
+  <section class="ui-page">
+    <header class="ui-hero-head">
       <div>
-        <h1 class="page-title">AI 备课与课件溯源出题</h1>
-        <p class="page-sub">
-          上传课程课件并切分索引，基于授权片段检索与严格引文校验生成待审核题目草稿，人工审核通过后入库。
-        </p>
+        <h1>AI 备课与课件溯源出题</h1>
+        <p>上传课程课件并切分索引，基于授权片段检索与严格引文校验生成待审核题目草稿，人工审核通过后入库。</p>
       </div>
       <div class="head-controls">
-        <select v-model="courseId" class="input">
+        <select v-model="courseId" class="ui-select course-select" aria-label="选择课程">
           <option v-for="c in choices" :key="c.id" :value="c.id">{{ c.name }}</option>
         </select>
-        <button class="btn" type="button" :disabled="busy" @click="reloadAll">刷新</button>
+        <button class="ui-btn" type="button" :disabled="busy" @click="reloadAll">
+          <PhArrowsClockwise :size="16" :class="{ 'ie-spin': busy }" />
+          <span>刷新</span>
+        </button>
       </div>
     </header>
 
-    <p v-if="notice" class="banner ok">{{ notice }}</p>
-    <p v-if="error" class="banner warn">{{ error }}</p>
+    <div v-if="notice" class="ui-banner ui-banner-info">
+      <PhCheckCircle :size="18" weight="duotone" />
+      <span>{{ notice }}</span>
+    </div>
+    <div v-if="error" class="ui-banner ui-banner-danger">
+      <PhWarningCircle :size="18" weight="duotone" />
+      <span>{{ error }}</span>
+    </div>
 
-    <div class="grid-two">
-      <section class="panel">
-        <header class="panel-head">
-          <h2>课件库（R18 私有存储与版本检索）</h2>
-          <span class="meta">仅对本课程有效；删除/撤回后立即不可检索</span>
+    <div class="prep-kpis ie-stagger">
+      <BoardKpiCard
+        label="有效课件"
+        :value="materials.length"
+        suffix=" 份"
+        :sub="`共索引 ${totalChunks} 个知识片段`"
+        :loading="busy && !materials.length"
+        :icon="PhBookOpenText"
+        tone="accent"
+      />
+      <BoardKpiCard
+        label="待审核草稿"
+        :value="pendingCount"
+        suffix=" 题"
+        sub="附带原句引文，待人工核验"
+        :loading="busy && !drafts.length"
+        :icon="PhSparkle"
+        tone="warn"
+      />
+      <BoardKpiCard
+        label="已审核入库"
+        :value="approvedCount"
+        suffix=" 题"
+        :sub="`当前筛选列表共 ${drafts.length} 条草稿`"
+        :loading="busy && !drafts.length"
+        :icon="PhCheckCircle"
+        tone="success"
+      />
+    </div>
+
+    <div class="bento-two">
+      <!-- Left: Courseware Library & Retrieval -->
+      <section class="ui-card prep-panel">
+        <header class="ui-card-head">
+          <div>
+            <h2>
+              <PhFolderOpen :size="18" weight="duotone" class="head-ico" />
+              <span>课件库（R18 私有存储与版本检索）</span>
+            </h2>
+            <p class="panel-sub">仅对本课程有效；撤回或删除后关联片段立即停止检索</p>
+          </div>
+          <span class="ui-pill ui-pill-accent tabular-nums">{{ materials.length }} 份</span>
         </header>
 
-        <form class="upload-row" @submit.prevent="uploadMaterial">
-          <input v-model="uploadTitle" class="input" placeholder="课件标题（可选，默认文件名）" />
-          <input ref="fileInput" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" @change="onFile" />
-          <button class="btn primary" type="submit" :disabled="uploading || !pickedFile || !courseId">
-            {{ uploading ? '索引中…' : '上传并索引' }}
-          </button>
+        <form class="upload-box" @submit.prevent="uploadMaterial">
+          <div class="upload-top">
+            <input
+              v-model="uploadTitle"
+              class="ui-input"
+              placeholder="课件标题（可选，默认使用文件名）"
+            />
+            <label class="file-picker ui-btn" :class="{ picked: !!pickedFile }">
+              <PhUploadSimple :size="16" />
+              <span class="file-label">{{ pickedFile ? pickedFile.name : '选择课件文件' }}</span>
+              <input
+                ref="fileInput"
+                class="sr-file"
+                type="file"
+                accept=".pdf,.doc,.docx,.ppt,.pptx"
+                @change="onFile"
+              />
+            </label>
+          </div>
+          <div class="upload-foot">
+            <span class="meta">支持 PDF / Word / PPT，自动切分并建立索引</span>
+            <button
+              class="ui-btn ui-btn-primary ui-btn-sm"
+              type="submit"
+              :disabled="uploading || !pickedFile || !courseId"
+            >
+              <PhCircleNotch v-if="uploading" :size="15" class="ie-spin" />
+              <PhUploadSimple v-else :size="15" />
+              <span>{{ uploading ? '索引中…' : '上传并索引' }}</span>
+            </button>
+          </div>
         </form>
 
-        <div v-if="!materials.length" class="empty">当前课程暂无有效课件</div>
-        <table v-else class="table">
-          <thead>
-            <tr>
-              <th>标题 / 文件</th>
-              <th>版本</th>
-              <th>分片数</th>
-              <th>索引模式</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="m in materials" :key="m.id">
-              <td>
-                <strong>{{ m.title }}</strong>
-                <div class="sub">{{ m.fileName }}</div>
-              </td>
-              <td>v{{ m.versionNo ?? 1 }}</td>
-              <td>{{ m.chunkCount ?? 0 }}</td>
-              <td>{{ m.embeddingModel ? 'VECTOR' : 'LEXICAL' }}</td>
-              <td>
-                <button class="btn danger sm" type="button" @click="revokeMaterial(m)">撤回删除</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-if="busy && !materials.length" class="skel-list">
+          <div class="ie-skeleton skel-row" />
+          <div class="ie-skeleton skel-row" />
+        </div>
+        <div v-else-if="!materials.length" class="empty-box">
+          <PhFileText :size="28" weight="duotone" />
+          <span>当前课程暂无有效课件</span>
+        </div>
+        <div v-else :key="`mat-${refreshTick}`" class="ui-table-wrap ie-refresh-enter">
+          <table class="ui-table">
+            <thead>
+              <tr>
+                <th>标题 / 文件</th>
+                <th>版本</th>
+                <th>分片</th>
+                <th>模式</th>
+                <th class="col-act">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="m in materials" :key="m.id">
+                <td>
+                  <div class="mat-title">{{ m.title }}</div>
+                  <div class="mat-file">{{ m.fileName }}</div>
+                </td>
+                <td><span class="ui-pill tabular-nums">v{{ m.versionNo ?? 1 }}</span></td>
+                <td class="tabular-nums">{{ m.chunkCount ?? 0 }}</td>
+                <td>
+                  <span class="ui-pill" :class="m.embeddingModel ? 'ui-pill-accent' : ''">
+                    {{ m.embeddingModel ? 'VECTOR' : 'LEXICAL' }}
+                  </span>
+                </td>
+                <td class="col-act">
+                  <button
+                    class="ui-btn ui-btn-danger ui-btn-sm"
+                    type="button"
+                    @click="revokeMaterial(m)"
+                  >
+                    撤回删除
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-        <div class="search-box">
-          <h3>片段检索验证</h3>
-          <div class="row">
+        <div class="search-section">
+          <div class="sub-head">
+            <h3>
+              <PhMagnifyingGlass :size="16" weight="duotone" class="head-ico" />
+              <span>片段检索验证</span>
+            </h3>
+            <span v-if="searchMode" class="ui-pill ui-pill-accent">
+              {{ searchMode }} · 命中 {{ hits.length }} 条
+            </span>
+          </div>
+          <div class="search-row">
             <input
               v-model="searchQuery"
-              class="input"
+              class="ui-input"
               placeholder="输入知识点或关键词检索已索引课件片段"
               @keyup.enter="runSearch"
             />
-            <button class="btn" type="button" :disabled="searching || !searchQuery.trim()" @click="runSearch">
-              {{ searching ? '检索中…' : '检索' }}
+            <button
+              class="ui-btn"
+              type="button"
+              :disabled="searching || !searchQuery.trim()"
+              @click="runSearch"
+            >
+              <PhCircleNotch v-if="searching" :size="15" class="ie-spin" />
+              <PhMagnifyingGlass v-else :size="15" />
+              <span>{{ searching ? '检索中…' : '检索' }}</span>
             </button>
           </div>
-          <p v-if="searchMode" class="meta">检索模式：{{ searchMode }}（命中 {{ hits.length }} 条）</p>
-          <ul v-if="hits.length" class="hit-list">
-            <li v-for="h in hits" :key="h.chunkId" class="hit-item">
+          <div v-if="searching" class="skel-list">
+            <div class="ie-skeleton skel-hit" />
+          </div>
+          <ul v-else-if="hits.length" :key="`hits-${searchTick}`" class="hit-list ie-stagger">
+            <li v-for="h in hits" :key="h.chunkId" class="hit-card">
               <div class="hit-head">
                 <strong>{{ h.title || '课件片段' }}</strong>
-                <span class="badge">{{ h.location }}</span>
-                <span class="meta">相关度 {{ h.score.toFixed(3) }}</span>
+                <span class="ui-pill ui-pill-accent">{{ h.location }}</span>
+                <span class="meta tabular-nums">相关度 {{ h.score.toFixed(3) }}</span>
               </div>
               <p class="hit-text">{{ h.content }}</p>
             </li>
@@ -87,24 +192,30 @@
         </div>
       </section>
 
-      <section class="panel">
-        <header class="panel-head">
-          <h2>AI 溯源出题（R10 草稿审核入库）</h2>
-          <span class="meta">每题附带课件原句引文，审核通过后进入正式题库</span>
+      <!-- Right: Grounded Question Generation & Draft Review -->
+      <section class="ui-card prep-panel">
+        <header class="ui-card-head">
+          <div>
+            <h2>
+              <PhSparkle :size="18" weight="duotone" class="head-ico" />
+              <span>AI 溯源出题（R10 草稿审核入库）</span>
+            </h2>
+            <p class="panel-sub">每题附带课件原句引文，审核通过后进入正式题库</p>
+          </div>
         </header>
 
         <form class="gen-form" @submit.prevent="generateDrafts">
-          <label class="field">
-            <span>目标题库</span>
-            <select v-model="bankId" class="input" required>
-              <option value="" disabled>请选择题库</option>
-              <option v-for="b in banks" :key="b.id" :value="b.id">{{ b.name }}</option>
-            </select>
-          </label>
-          <div class="row">
+          <div class="form-grid-4">
+            <label class="field span-2">
+              <span>目标题库</span>
+              <select v-model="bankId" class="ui-select" required>
+                <option value="" disabled>请选择题库</option>
+                <option v-for="b in banks" :key="b.id" :value="b.id">{{ b.name }}</option>
+              </select>
+            </label>
             <label class="field">
               <span>题型</span>
-              <select v-model="genKind" class="input">
+              <select v-model="genKind" class="ui-select">
                 <option value="SINGLE">单选题</option>
                 <option value="MULTIPLE">多选题</option>
                 <option value="TRUE_FALSE">判断题</option>
@@ -113,101 +224,151 @@
             </label>
             <label class="field">
               <span>难度</span>
-              <select v-model="genDifficulty" class="input">
+              <select v-model="genDifficulty" class="ui-select">
                 <option value="EASY">简单</option>
                 <option value="MEDIUM">中等</option>
                 <option value="HARD">困难</option>
               </select>
             </label>
+          </div>
+
+          <div class="form-grid-topic">
             <label class="field">
+              <span>出题主题 / 考察要点</span>
+              <textarea
+                v-model="genQuery"
+                class="ui-textarea"
+                rows="2"
+                placeholder="例如：操作系统死锁产生的四个必要条件与银行家算法"
+              />
+            </label>
+            <label class="field topk-field">
               <span>检索片段数</span>
-              <input v-model.number="genTopK" class="input" type="number" min="1" max="10" />
+              <input v-model.number="genTopK" class="ui-input tabular-nums" type="number" min="1" max="10" />
             </label>
           </div>
-          <label class="field">
-            <span>出题主题 / 考察要点</span>
-            <textarea
-              v-model="genQuery"
-              class="input"
-              rows="2"
-              placeholder="例如：操作系统死锁产生的四个必要条件与银行家算法"
-            />
-          </label>
-          <div class="row">
+
+          <div class="gen-actions">
+            <span class="meta">强制启用原句溯源校验</span>
             <button
-              class="btn primary"
+              class="ui-btn ui-btn-primary"
               type="submit"
               :disabled="generating || !courseId || !bankId || !genQuery.trim()"
             >
-              {{ generating ? '生成草稿中…' : '基于课件生成草稿' }}
+              <PhCircleNotch v-if="generating" :size="16" class="ie-spin" />
+              <PhSparkle v-else :size="16" weight="duotone" />
+              <span>{{ generating ? '生成草稿中…' : '基于课件生成草稿' }}</span>
             </button>
           </div>
         </form>
 
-        <div class="drafts-head">
-          <h3>题目草稿箱（{{ drafts.length }}）</h3>
-          <select v-model="statusFilter" class="input sm-select" @change="loadDrafts">
-            <option value="">全部状态</option>
-            <option value="DRAFT">待审核</option>
-            <option value="APPROVED">已入库</option>
-            <option value="REJECTED">已驳回</option>
-          </select>
-        </div>
+        <div class="drafts-section">
+          <div class="drafts-head">
+            <h3>题目草稿箱（{{ drafts.length }}）</h3>
+            <BenchoSegmented
+              :model-value="statusFilter"
+              :options="statusOptions"
+              @update:model-value="changeStatusFilter"
+            />
+          </div>
 
-        <div v-if="!drafts.length" class="empty">暂无 AI 生成草稿</div>
-        <div v-else class="draft-list">
-          <article v-for="d in drafts" :key="d.id" class="draft-card">
-            <header class="draft-top">
-              <div>
-                <span class="badge">{{ kindLabel[d.kind] || d.kind }}</span>
-                <span class="badge">{{ d.difficulty }}</span>
-                <span class="badge">{{ d.payload?.points ?? 2 }} 分</span>
-                <span class="badge" :class="d.status.toLowerCase()">{{ statusLabel[d.status] }}</span>
+          <div v-if="draftLoading" class="skel-list">
+            <div class="ie-skeleton skel-draft" />
+            <div class="ie-skeleton skel-draft" />
+          </div>
+          <div v-else-if="!drafts.length" class="empty-box">
+            <PhClipboardText :size="28" weight="duotone" />
+            <span>暂无 AI 生成草稿</span>
+          </div>
+          <div v-else :key="`drafts-${draftTick}`" class="draft-list ie-stagger">
+            <article v-for="d in drafts" :key="d.id" class="draft-card">
+              <header class="draft-top">
+                <div class="pill-row">
+                  <span class="ui-pill ui-pill-accent">{{ kindLabel[d.kind] || d.kind }}</span>
+                  <span class="ui-pill">{{ difficultyLabel[d.difficulty] || d.difficulty }}</span>
+                  <span class="ui-pill tabular-nums">{{ d.payload?.points ?? 2 }} 分</span>
+                  <span class="ui-pill" :class="statusPillClass[d.status] || ''">
+                    {{ statusLabel[d.status] || d.status }}
+                  </span>
+                </div>
+                <span v-if="d.duplicateWarning" class="ui-pill ui-pill-warn">
+                  <PhWarningCircle :size="13" />
+                  <span>检测到相似题干，入库前请核对</span>
+                </span>
+              </header>
+
+              <div v-if="editingId === d.id" class="edit-box">
+                <label class="field">
+                  <span>题干</span>
+                  <textarea v-model="editForm.stem" class="ui-textarea" rows="3" />
+                </label>
+                <label class="field">
+                  <span>参考答案 / 解析</span>
+                  <textarea v-model="editForm.explanation" class="ui-textarea" rows="2" />
+                </label>
+                <div class="draft-actions">
+                  <button class="ui-btn ui-btn-sm" type="button" @click="editingId = ''">取消</button>
+                  <button class="ui-btn ui-btn-primary ui-btn-sm" type="button" @click="saveEdit(d)">
+                    保存修改
+                  </button>
+                </div>
               </div>
-              <span v-if="d.duplicateWarning" class="warn-tag">检测到相似题干，入库前请核对</span>
-            </header>
-
-            <div v-if="editingId === d.id" class="edit-box">
-              <label class="field">
-                <span>题干</span>
-                <textarea v-model="editForm.stem" class="input" rows="3" />
-              </label>
-              <label class="field">
-                <span>参考答案 / 解析</span>
-                <textarea v-model="editForm.explanation" class="input" rows="2" />
-              </label>
-              <div class="row">
-                <button class="btn primary sm" type="button" @click="saveEdit(d)">保存修改</button>
-                <button class="btn sm" type="button" @click="editingId = ''">取消</button>
+              <div v-else class="draft-body">
+                <p class="stem">{{ d.payload?.stem || '（草稿题干待补充）' }}</p>
+                <ul v-if="d.payload?.options?.length" class="opts">
+                  <li
+                    v-for="opt in d.payload.options"
+                    :key="opt.id"
+                    :class="{ 'opt-correct': d.payload?.correct?.includes(opt.id) }"
+                  >
+                    <span class="opt-key">{{ opt.id }}</span>
+                    <span class="opt-text">{{ opt.content }}</span>
+                    <span v-if="d.payload?.correct?.includes(opt.id)" class="ui-pill ui-pill-success">
+                      正确答案
+                    </span>
+                  </li>
+                </ul>
+                <p v-if="d.payload?.referenceText" class="meta-line">
+                  <strong>参考答案：</strong>{{ d.payload.referenceText }}
+                </p>
+                <p v-if="d.payload?.explanation" class="meta-line">
+                  <strong>解析：</strong>{{ d.payload.explanation }}
+                </p>
               </div>
-            </div>
-            <div v-else>
-              <p class="stem">{{ d.payload?.stem || '（草稿题干待补充）' }}</p>
-              <ul v-if="d.payload?.options?.length" class="opts">
-                <li v-for="opt in d.payload.options" :key="opt.id">
-                  <strong>{{ opt.id }}.</strong> {{ opt.content }}
-                  <span v-if="d.payload?.correct?.includes(opt.id)" class="correct-tag">（正确答案）</span>
-                </li>
-              </ul>
-              <p v-if="d.payload?.referenceText" class="meta"><strong>参考答案：</strong>{{ d.payload.referenceText }}</p>
-              <p v-if="d.payload?.explanation" class="meta"><strong>解析：</strong>{{ d.payload.explanation }}</p>
-            </div>
 
-            <div v-if="d.citations?.length" class="citations">
-              <div class="meta"><strong>课件溯源引文（{{ d.citations.length }} 条）：</strong></div>
-              <div v-for="(c, idx) in d.citations" :key="idx" class="cite-row">
-                <span class="badge">{{ c.title || '课件' }} · {{ c.location || c.chunkId }}</span>
-                <span v-if="c.accessible === false" class="warn-tag">（原课件已撤权，出处不可访问）</span>
-                <span v-else>“{{ c.quoteText || c.quote }}”</span>
+              <div v-if="d.citations?.length" class="citations">
+                <div class="cite-title">
+                  <PhQuotes :size="14" weight="duotone" />
+                  <span>课件溯源引文（{{ d.citations.length }} 条）</span>
+                </div>
+                <div v-for="(c, idx) in d.citations" :key="idx" class="cite-row">
+                  <span class="ui-pill">{{ c.title || '课件' }} · {{ c.location || c.chunkId }}</span>
+                  <span v-if="c.accessible === false" class="ui-pill ui-pill-warn">
+                    原课件已撤权，出处不可访问
+                  </span>
+                  <span v-else class="cite-quote">“{{ c.quoteText || c.quote }}”</span>
+                </div>
               </div>
-            </div>
 
-            <footer v-if="d.status === 'DRAFT'" class="draft-actions">
-              <button class="btn sm" type="button" @click="startEdit(d)">编辑</button>
-              <button class="btn primary sm" type="button" @click="approveDraft(d)">审核通过并入库</button>
-              <button class="btn danger sm" type="button" @click="rejectDraft(d)">驳回</button>
-            </footer>
-          </article>
+              <footer v-if="d.status === 'DRAFT'" class="draft-actions">
+                <button class="ui-btn ui-btn-sm" type="button" @click="startEdit(d)">编辑</button>
+                <button
+                  class="ui-btn ui-btn-danger ui-btn-sm"
+                  type="button"
+                  @click="rejectDraft(d)"
+                >
+                  驳回
+                </button>
+                <button
+                  class="ui-btn ui-btn-primary ui-btn-sm"
+                  type="button"
+                  @click="approveDraft(d)"
+                >
+                  审核通过并入库
+                </button>
+              </footer>
+            </article>
+          </div>
         </div>
       </section>
     </div>
@@ -215,7 +376,23 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
+import {
+  PhArrowsClockwise,
+  PhBookOpenText,
+  PhCheckCircle,
+  PhCircleNotch,
+  PhClipboardText,
+  PhFileText,
+  PhFolderOpen,
+  PhMagnifyingGlass,
+  PhQuotes,
+  PhSparkle,
+  PhUploadSimple,
+  PhWarningCircle,
+} from '@phosphor-icons/vue'
+import BoardKpiCard from '../../components/BoardKpiCard.vue'
+import BenchoSegmented from '../../components/BenchoSegmented.vue'
 import { get } from '../../api/client'
 import { describeError } from '../../api/actions'
 import { useCourses, type Bank } from '../../api/courses'
@@ -236,11 +413,16 @@ const hits = ref<MaterialChunkHit[]>([])
 const searchMode = ref('')
 
 const busy = ref(false)
+const draftLoading = ref(false)
 const uploading = ref(false)
 const searching = ref(false)
 const generating = ref(false)
 const notice = ref('')
 const error = ref('')
+
+const refreshTick = ref(0)
+const draftTick = ref(0)
+const searchTick = ref(0)
 
 const uploadTitle = ref('')
 const pickedFile = ref<File | null>(null)
@@ -259,17 +441,40 @@ const editForm = reactive({
   explanation: '',
 })
 
+const statusOptions = [
+  { label: '全部', value: '' },
+  { label: '待审核', value: 'DRAFT' },
+  { label: '已入库', value: 'APPROVED' },
+  { label: '已退回', value: 'REJECTED' },
+]
+
 const kindLabel: Record<string, string> = {
   SINGLE: '单选',
   MULTIPLE: '多选',
   TRUE_FALSE: '判断',
   SHORT: '简答',
 }
+const difficultyLabel: Record<string, string> = {
+  EASY: '简单',
+  MEDIUM: '中等',
+  HARD: '困难',
+}
 const statusLabel: Record<string, string> = {
   DRAFT: '待审核',
   APPROVED: '已入库',
   REJECTED: '已驳回',
 }
+const statusPillClass: Record<string, string> = {
+  DRAFT: 'ui-pill-warn',
+  APPROVED: 'ui-pill-success',
+  REJECTED: 'ui-pill-danger',
+}
+
+const totalChunks = computed(() =>
+  materials.value.reduce((acc, m) => acc + (m.chunkCount ?? 0), 0),
+)
+const pendingCount = computed(() => drafts.value.filter((d) => d.status === 'DRAFT').length)
+const approvedCount = computed(() => drafts.value.filter((d) => d.status === 'APPROVED').length)
 
 function onFile(ev: Event) {
   const input = ev.target as HTMLInputElement
@@ -291,7 +496,18 @@ async function loadMaterials() {
 
 async function loadDrafts() {
   if (!courseId.value) return
-  drafts.value = await questionGenApi.listDrafts(courseId.value, statusFilter.value || undefined)
+  draftLoading.value = true
+  try {
+    drafts.value = await questionGenApi.listDrafts(courseId.value, statusFilter.value || undefined)
+    draftTick.value += 1
+  } finally {
+    draftLoading.value = false
+  }
+}
+
+function changeStatusFilter(val: string | number) {
+  statusFilter.value = String(val)
+  loadDrafts()
 }
 
 async function reloadAll() {
@@ -300,6 +516,7 @@ async function reloadAll() {
   error.value = ''
   try {
     await Promise.all([loadBanks(), loadMaterials(), loadDrafts()])
+    refreshTick.value += 1
   } catch (e) {
     error.value = describeError(e)
   } finally {
@@ -327,6 +544,7 @@ async function uploadMaterial() {
     if (fileInput.value) fileInput.value.value = ''
     notice.value = '课件上传并切分索引完成'
     await loadMaterials()
+    refreshTick.value += 1
   } catch (e) {
     error.value = describeError(e)
   } finally {
@@ -341,6 +559,7 @@ async function revokeMaterial(m: MaterialItem) {
     await materialApi.revoke(m.id)
     notice.value = `已撤回课件「${m.title}」，关联片段已停止检索`
     await loadMaterials()
+    refreshTick.value += 1
   } catch (e) {
     error.value = describeError(e)
   }
@@ -354,6 +573,7 @@ async function runSearch() {
     const res = await materialApi.search(courseId.value, searchQuery.value.trim(), 5)
     searchMode.value = res.mode
     hits.value = res.chunks || []
+    searchTick.value += 1
   } catch (e) {
     error.value = describeError(e)
   } finally {
@@ -378,6 +598,7 @@ async function generateDrafts() {
     })
     notice.value = `已生成待审核草稿 #${res.draftId}（模型：${res.model}）`
     await loadDrafts()
+    refreshTick.value += 1
   } catch (e) {
     error.value = describeError(e)
   } finally {
@@ -421,6 +642,7 @@ async function approveDraft(d: GeneratedDraftRow) {
     await questionGenApi.approve(d.id, [])
     notice.value = '审核通过，题目及溯源引文已写入题库'
     await loadDrafts()
+    refreshTick.value += 1
   } catch (e) {
     error.value = describeError(e)
   }
@@ -433,6 +655,7 @@ async function rejectDraft(d: GeneratedDraftRow) {
     await questionGenApi.reject(d.id)
     notice.value = '已驳回该草稿'
     await loadDrafts()
+    refreshTick.value += 1
   } catch (e) {
     error.value = describeError(e)
   }
@@ -440,52 +663,366 @@ async function rejectDraft(d: GeneratedDraftRow) {
 </script>
 
 <style scoped>
-.page { display: flex; flex-direction: column; gap: 1rem; }
-.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
-.page-title { margin: 0; font-size: 1.35rem; }
-.page-sub { margin: 0.25rem 0 0; color: var(--muted, #5c667a); font-size: 0.9rem; }
-.head-controls { display: flex; gap: 0.5rem; align-items: center; }
-.grid-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1rem; align-items: start; }
-.panel { background: var(--surface, #fff); border: 1px solid var(--border, #e2e6ef); border-radius: 10px; padding: 1rem; display: flex; flex-direction: column; gap: 0.85rem; }
-.panel-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; }
-.panel-head h2 { margin: 0; font-size: 1.05rem; }
-.meta { color: var(--muted, #5c667a); font-size: 0.85rem; }
-.upload-row, .row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-.gen-form { display: flex; flex-direction: column; gap: 0.65rem; }
-.field { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; min-width: 110px; font-size: 0.85rem; }
-.input { padding: 0.45rem 0.6rem; border: 1px solid var(--border, #d0d7e2); border-radius: 6px; font: inherit; }
-.table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-.table th, .table td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 1px solid var(--border, #edf0f5); }
-.sub { color: var(--muted, #667085); font-size: 0.8rem; }
-.search-box { border-top: 1px solid var(--border, #edf0f5); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
-.search-box h3, .drafts-head h3 { margin: 0; font-size: 0.95rem; }
-.hit-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-.hit-item { background: #f8fafc; border: 1px solid #e6ebf2; border-radius: 8px; padding: 0.6rem; }
-.hit-head { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.25rem; }
-.hit-text { margin: 0; font-size: 0.86rem; white-space: pre-wrap; }
-.drafts-head { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border, #edf0f5); padding-top: 0.75rem; }
-.sm-select { width: auto; }
-.draft-list { display: flex; flex-direction: column; gap: 0.75rem; }
-.draft-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
-.draft-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
-.badge { display: inline-block; padding: 0.12rem 0.45rem; border-radius: 999px; font-size: 0.75rem; background: #eef2ff; color: #3730a3; margin-right: 0.25rem; }
-.badge.approved { background: #dcfce7; color: #166534; }
-.badge.rejected { background: #fee2e2; color: #991b1b; }
-.warn-tag { font-size: 0.78rem; color: #b45309; background: #fef3c7; padding: 0.12rem 0.45rem; border-radius: 6px; }
-.stem { margin: 0; font-weight: 500; }
-.opts { margin: 0; padding-left: 1.2rem; font-size: 0.88rem; }
-.correct-tag { color: #15803d; font-weight: 600; }
-.citations { background: #f8fafc; border-left: 3px solid #6366f1; padding: 0.5rem 0.65rem; border-radius: 4px; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.84rem; }
-.cite-row { display: flex; flex-direction: column; gap: 0.2rem; }
-.draft-actions { display: flex; gap: 0.4rem; justify-content: flex-end; }
-.edit-box { display: flex; flex-direction: column; gap: 0.5rem; }
-.banner { padding: 0.6rem 0.85rem; border-radius: 8px; margin: 0; font-size: 0.9rem; }
-.banner.ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-.banner.warn { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
-.empty { color: var(--muted, #667085); font-size: 0.9rem; padding: 0.75rem 0; }
-.btn { padding: 0.45rem 0.8rem; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; font: inherit; }
-.btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
-.btn.danger { background: #fff; border-color: #fca5a5; color: #b91c1c; }
-.btn.sm { padding: 0.28rem 0.55rem; font-size: 0.82rem; }
-.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.head-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.course-select {
+  width: 220px;
+}
+.prep-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.bento-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 18px;
+  align-items: start;
+}
+.prep-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.panel-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.head-ico {
+  color: var(--accent);
+}
+.upload-box {
+  background: var(--bg-subtle);
+  border: 1px dashed rgba(15, 118, 110, 0.32);
+  border-radius: var(--radius-panel);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color var(--dur-fast) var(--ease-smooth), background var(--dur-fast) var(--ease-smooth);
+}
+.upload-box:hover {
+  border-color: var(--accent);
+  background: rgba(15, 118, 110, 0.03);
+}
+.upload-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.file-picker {
+  cursor: pointer;
+  max-width: 200px;
+}
+.file-picker.picked {
+  border-color: rgba(15, 118, 110, 0.4);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.file-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sr-file {
+  display: none;
+}
+.upload-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mat-title {
+  font-weight: 600;
+  color: var(--ink);
+}
+.mat-file {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.col-act {
+  text-align: right;
+  white-space: nowrap;
+}
+.search-section,
+.drafts-section {
+  border-top: 1px solid var(--border-hairline);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sub-head,
+.drafts-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sub-head h3,
+.drafts-head h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.hit-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hit-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.hit-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.hit-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+  white-space: pre-wrap;
+}
+.gen-form {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-panel);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.form-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.span-2 {
+  grid-column: span 2;
+}
+.form-grid-topic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px;
+  gap: 10px;
+  align-items: start;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+.gen-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.draft-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.draft-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-panel);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--dur-fast) var(--ease-smooth),
+    box-shadow var(--dur-fast) var(--ease-smooth);
+}
+.draft-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card);
+}
+.draft-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pill-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.draft-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stem {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.opts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.opts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  font-size: 13.5px;
+}
+.opts li.opt-correct {
+  background: var(--success-soft);
+  border: 1px solid rgba(5, 150, 105, 0.22);
+}
+.opt-key {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex: none;
+}
+.opt-text {
+  flex: 1;
+}
+.meta-line {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+.citations {
+  background: rgba(15, 118, 110, 0.045);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cite-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--accent);
+}
+.cite-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+.cite-quote {
+  line-height: 1.5;
+}
+.draft-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+.edit-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 16px;
+  color: var(--muted);
+  font-size: 13.5px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-panel);
+}
+.meta {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.skel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.skel-row {
+  height: 44px;
+}
+.skel-hit {
+  height: 76px;
+}
+.skel-draft {
+  height: 140px;
+}
+
+@media (max-width: 1080px) {
+  .bento-two {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 720px) {
+  .prep-kpis {
+    grid-template-columns: 1fr;
+  }
+  .form-grid-4 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .form-grid-topic,
+  .upload-top {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
