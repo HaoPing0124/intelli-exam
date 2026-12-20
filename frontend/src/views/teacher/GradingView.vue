@@ -10,11 +10,14 @@ import {when,examStates,candidateStates} from '../../api/exams'
 import {type GradeQuestion,type GradeAttempt,type GradingExam,type ReviewItem,reviewPath,selectionLabel,closed} from '../../api/grading'
 import {confirmAction,useAction} from '../../api/actions'
 import {kinds} from '../../api/questions'
+import {priorities,rubricStatus,type RubricAccess} from '../../api/rubric'
+import ScopeSlot from '../../components/ScopeSlot.vue'
 import GradeEditor from '../../components/GradeEditor.vue'
 import PagerNav from '../../components/PagerNav.vue'
 const route=useRoute()
 const auth=useAuth()
-const {courseId,choices,loading,failure,refresh}=useCourses(String(route.query.course||''))
+const editor=ref<InstanceType<typeof GradeEditor>>()
+const {courseId,choices,loading,failure,refresh}=useCourses(String(route.query.course||''),()=>!!editor.value?.hasDraft)
 const exams=ref<Page<GradingExam>>(),examId=ref(''),mode=ref<'people'|'questions'>('people')
 const current=computed(()=>exams.value?.items.find(v=>v.id===examId.value))
 const {run,busy,error}=useAction()
@@ -24,6 +27,41 @@ const availableQuestions=computed(()=>questions.value.filter(q=>!pending.value||
 const item=computed(()=>work.value?.items[index.value])
 const position=computed(()=>!work.value?0:(work.value.page-1)*work.value.size+index.value+1)
 const routeBase=computed(()=>reviewPath(examId.value))
+const canAdvise=computed(()=>auth.has('ai.teach')&&auth.has('grading.manage')&&
+  !!current.value&&['ENDED','GRADING'].includes(current.value.status))
+const access=ref<RubricAccess>('checking')
+const pendingIds=computed(()=>work.value?.items.filter(i=>i.kind==='SHORT'&&i.status==='PENDING').map(i=>i.itemId)??[])
+const sorting=ref(false)
+const recheck=ref(0)
+watch([examId,canAdvise,recheck],async ([exam,allowed],_,onCleanup)=>{
+ let active=true
+ onCleanup(()=>{active=false})
+ access.value='checking'
+ if(!exam||!allowed)return
+ try{
+  const status=await rubricStatus(exam)
+  if(active)access.value=status.available?'available':'offline'
+ }catch{
+  if(active)access.value='error'
+ }
+})
+async function prioritize(){
+ const page=work.value
+ if(!page||sorting.value||!item.value)return
+ sorting.value=true
+ try{
+  const ranked=await priorities(examId.value,pendingIds.value)
+  if(work.value!==page||!item.value)return
+  if(!ranked.length){ElMessage.info('本页暂无已请求建议的待评题');return}
+  const active=item.value.itemId
+  const order=new Map(ranked.map((id,i)=>[id,i]))
+  page.items.sort((a,b)=>(order.get(a.itemId)??ranked.length)-(order.get(b.itemId)??ranked.length))
+  index.value=page.items.findIndex(i=>i.itemId===active)
+  ElMessage.success('已将需复核的题目排在本页前面，保留当前作答')
+ }catch{
+  if(work.value===page)ElMessage.warning('未能获取复核优先级，已保留原顺序')
+ }finally{sorting.value=false}
+}
 async function list(page=1){
  if(!courseId.value)return
  exams.value=await get('/grading',{courseId:courseId.value,page})
@@ -94,6 +132,7 @@ function move(delta:number){
  index.value=next
 }
 async function refreshDesk(){
+ recheck.value++
  await list(exams.value?.page)
  if(current.value)await queue(mode.value==='people'?people.value?.page:1,true)
 }
@@ -119,12 +158,12 @@ async function archive(){
   <template v-if="!current">
    <div class="heading">
     <div><h1>阅卷工作台</h1><p>收卷后核对自动评分，逐份签认简答题。</p></div>
-    <div class="actions">
+    <ScopeSlot><div class="ie-scope-bar">
      <select v-model="courseId" :disabled="busy" aria-label="选择课程">
       <option v-for="c in choices" :key="c.id" :value="c.id">{{c.name}} · {{c.term||c.code}}</option>
      </select>
      <button class="btn" :disabled="busy" @click="run(()=>list(exams?.page))"><PhArrowClockwise/>刷新进度</button>
-    </div>
+    </div></ScopeSlot>
    </div>
    <section class="sheet">
     <div v-if="!exams?.total" class="empty">{{busy||loading?'正在加载场次…':courseId?'这门课程暂无已发布考试':'请先创建课程'}}</div>
@@ -144,7 +183,7 @@ async function archive(){
    </section>
   </template>
   <template v-else>
-   <div class="bar">
+   <ScopeSlot><div class="ie-scope-bar">
     <button class="link" :disabled="busy" @click="examId=''"><PhArrowLeft/> 返回阅卷工作台</button>
     <div class="actions">
      <button class="btn" @click="run(refreshDesk)" :disabled="busy"><PhArrowClockwise/>刷新进度</button>
@@ -152,7 +191,7 @@ async function archive(){
      <button v-if="current.status==='PUBLISHED'" class="btn" @click="archive" :disabled="busy">归档考试</button>
      <button v-if="!['PUBLISHED','ARCHIVED'].includes(current.status)" class="btn primary" :disabled="busy||current.graded!==current.attempts" @click="release"><PhCheck/>公布成绩</button>
     </div>
-   </div>
+   </div></ScopeSlot>
    <section class="panel cover">
     <div><div class="row"><h1>{{current.title}}</h1><span class="tag">{{examStates[current.status]}}</span></div>
     <p>满分 {{current.fullScore}} 分 · 及格线 {{current.passScore}} 分 · 取{{selectionLabel(current.selection)}} · 缺考 {{current.absent}} 人</p></div>
@@ -190,7 +229,10 @@ async function archive(){
        <span>{{mode==='people'?'当前考生':'当前卷题'}} · {{position}} / {{work?.total}}</span>
        <button class="btn" :disabled="busy||position>=(work?.total||0)" @click="move(1)">{{mode==='people'?'下一题':'下一份'}}<PhCaretRight/></button>
       </div>
-      <GradeEditor :key="item.itemId+':'+item.version" :exam="current" :item="item" @saved="saved"/>
+      <div v-if="canAdvise&&access==='available'&&pendingIds.length>1" class="actions">
+       <button class="link" :disabled="busy||sorting" @click="prioritize">本页按复核优先级排序</button>
+      </div>
+      <GradeEditor ref="editor" :rubric-access="canAdvise?access:undefined" :key="item.itemId+':'+item.version" :exam="current" :item="item" @saved="saved"/>
      </template>
     </main>
    </div>

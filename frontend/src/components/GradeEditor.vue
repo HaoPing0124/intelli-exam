@@ -1,20 +1,27 @@
 <script setup lang="ts">
-import {ref} from 'vue'
+import {computed, ref} from 'vue'
 import {PhClockCounterClockwise,PhPencilLine,PhCheck} from '@phosphor-icons/vue'
 import {ElDialog} from 'element-plus'
 import {get,post} from '../api/client'
 import {useAction,confirmAction} from '../api/actions'
 import {when} from '../api/exams'
 import {type ReviewItem,type GradingExam,type GradeChange,type ManualImpact,type KeyImpact,reviewPath,optionLabel} from '../api/grading'
+import RubricAdvice from './RubricAdvice.vue'
+import type {RubricAccess,Evidence} from '../api/rubric'
 import GradedAnswer from './GradedAnswer.vue'
-const props=defineProps<{exam:GradingExam;item:ReviewItem}>()
+const props=defineProps<{exam:GradingExam;item:ReviewItem;rubricAccess?:RubricAccess}>()
 const emit=defineEmits<{saved:[]}>()
 const {run,busy,error}=useAction()
+const evidence=ref<Evidence>()
 const score=ref<number|''>(props.item.score??'')
 const note=ref(props.item.commentText||''),reason=ref('')
 const changed=ref(false),editing=ref(props.item.status==='PENDING'),showHistory=ref(false),history=ref<GradeChange[]>([])
 const correction=ref(false)
 const picks=ref([...props.item.correct]),partial=ref(props.item.partialCredit),explanation=ref('')
+const hasDraft=computed(()=>busy.value||correction.value||editing.value&&(
+ score.value!==(props.item.score??'')||note.value!==(props.item.commentText||'')||!!reason.value
+))
+defineExpose({hasDraft})
 const grading='/grading/'+props.item.itemId
 const base=reviewPath(props.exam.id)
 const keyUrl=base+'/corrections/'+props.item.paperQuestionId
@@ -61,8 +68,10 @@ function openHistory(){
     <div><strong>{{item.displayName}}</strong><small class="muted"> · {{item.studentNo||item.account}} · 第 {{item.attemptNo}} 次</small></div>
     <button type="button" class="link" @click="openHistory" :disabled="busy"><PhClockCounterClockwise/> 评分历史</button>
    </div>
-   <GradedAnswer :item="item" teacher/>
+   <GradedAnswer :item="item" :evidence="rubricAccess==='available'?evidence:undefined" teacher/>
  </div>
+ <RubricAdvice v-if="rubricAccess&&item.kind==='SHORT'&&item.status==='PENDING'"
+    :access="rubricAccess" :exam-id="exam.id" :item="item" @locate="evidence=$event"/>
  <div v-if="error" role="alert" class="alert error">{{error}}</div>
  <section v-if="exam.status!=='ARCHIVED'&&item.kind==='SHORT'" class="panel">
   <div v-if="!editing" class="bar">

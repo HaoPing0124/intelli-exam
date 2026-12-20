@@ -39,7 +39,12 @@ export async function get<T>(url: string, params?: object) {
 export async function post<T>(url: string, data?: unknown, headers?: Record<string, string>) {
   const response = await http.post<Envelope<T>>(url, data, {
     headers,
-    timeout: url === '/users/import' || url.startsWith('/imports/') ? 90000 : 12000,
+    timeout:
+      url === '/users/import' || url.startsWith('/imports/')
+        ? 90000
+        : url.endsWith('/rubric-advice')
+          ? 65000
+          : 12000,
   })
   return response.data.data
 }

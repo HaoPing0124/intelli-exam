@@ -112,6 +112,26 @@
         },
         "type": "object"
       },
+      "ApiListString": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ApiMapStringObject": {
         "properties": {
           "code": {
@@ -228,6 +248,40 @@
               }
             },
             "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ApiRubricAdvice": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RubricAdvice"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ApiRubricStatus": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RubricStatus"
           },
           "message": {
             "type": "string"
@@ -1658,6 +1712,86 @@
         "properties": {
           "empty": {
             "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "RubricAdvice": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RubricEvidence"
+            },
+            "type": "array"
+          },
+          "questionVersionId": {
+            "type": "string"
+          },
+          "rubricVersion": {
+            "type": "string"
+          },
+          "signal": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "RubricEvidence": {
+        "properties": {
+          "deduction": {
+            "type": "number"
+          },
+          "end": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "hit": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "review": {
+            "type": "boolean"
+          },
+          "score": {
+            "type": "number"
+          },
+          "start": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "suggestion": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "RubricStatus": {
+        "properties": {
+          "available": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "RubricVersion": {
+        "properties": {
+          "version": {
+            "format": "int32",
+            "type": "integer"
           }
         },
         "type": "object"
@@ -4706,6 +4840,130 @@
         },
         "tags": [
           "grade-controller"
+        ]
+      }
+    },
+    "/api/v1/grading/exams/{examId}/items/{itemId}/rubric-advice": {
+      "post": {
+        "operationId": "advise",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "examId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RubricVersion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiRubricAdvice"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "rubric-controller"
+        ]
+      }
+    },
+    "/api/v1/grading/exams/{examId}/rubric-priorities": {
+      "get": {
+        "operationId": "priorities",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "examId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "itemIds",
+            "required": true,
+            "schema": {
+              "items": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListString"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "rubric-controller"
+        ]
+      }
+    },
+    "/api/v1/grading/exams/{examId}/rubric-status": {
+      "get": {
+        "operationId": "rubricStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "examId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiRubricStatus"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "rubric-controller"
         ]
       }
     },

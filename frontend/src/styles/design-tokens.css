@@ -770,8 +770,11 @@ body {
   margin: 0;
 }
 
-.sheet.scroll {
+.sheet.scroll,
+.sheet > .scroll {
+  max-width: 100%;
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
 }
 
 /* Segmented Pill Switcher (.segment) */

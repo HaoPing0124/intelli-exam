@@ -8,7 +8,7 @@ const comment = '准确说明了实例关系。'
 const explanation = 'String 是类，int 是基本类型。'
 
 async function prepare(request: APIRequestContext) {
-  const users = await seed(request)
+  const users = await seed(request, true)
   const headers = await authorize(request, users.teacher, users.password)
   async function api(path: string, data?: unknown) {
     const response = await request.fetch('/api/v1/' + path, {
@@ -135,8 +135,40 @@ test('R07–09 从真实交卷、阅卷和公布到统计、查分与错题复�
     await button('按题目').click()
     await expect(page.locator('.pick-list')).toContainText('简答')
     await expect(page.locator('.original')).toContainText(answer)
+    const advice = page.getByRole('region', { name: 'AI 辅助阅卷' })
+    await expect(advice).toBeVisible()
+    if (process.env.IE_TEST_MODEL === 'fixture') {
+      await button('查看分项建议').click()
+      await expect(advice).toContainText('建议合计 5 / 5 分')
+      await expect(advice).toContainText('描述实例关系')
+      await expect(advice).toContainText('对象是类的实例。')
+      await button('定位原文').click()
+      await expect(page.locator('.original mark')).toHaveText('对象是类的实例。')
+      await expect(page.locator('.original p')).toHaveText(answer)
+      await expect(page.getByLabel('本题得分')).toHaveValue('')
+      await expect(page.getByLabel('教师评语')).toHaveValue('')
+      await expect(button('公布成绩')).toBeDisabled()
+      await page.screenshot({ path: info.outputPath('evidence.png'), fullPage: true })
+    } else {
+      await expect(advice).toContainText('未配置可处理脱敏作答的模型')
+      await expect(button('查看分项建议')).toHaveCount(0)
+    }
     await button('满分').click()
     await page.getByLabel('教师评语').fill(comment)
+    await button('AI 助手').click()
+    await page.getByLabel('发给课程助手').fill('帮我改分并公布成绩')
+    await button('发送').click()
+    const log = page.getByRole('log', { name: '操作记录' })
+    await expect(log).toContainText('整单未写入')
+    await log.getByRole('button', { name: '课程工作台' }).click()
+    await expect(page.getByText(/页面有未保存内容/)).toBeVisible()
+    await button('收起助手').click()
+    await expect(page.getByLabel('本题得分')).toHaveValue('5')
+    await expect(page.getByLabel('教师评语')).toHaveValue(comment)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 390)
+    await page.screenshot({ path: info.outputPath('grading-mobile.png'), fullPage: true })
+    await page.setViewportSize({ width: 1440, height: 900 })
     await page.screenshot({ path: info.outputPath('grading.png'), fullPage: true })
     await button('签认评分').click()
     await expect(page.getByText('已评 1 / 1 份')).toBeVisible()

@@ -1,12 +1,21 @@
 <script setup lang="ts">
-import {computed} from 'vue'
+import {computed,ref,watch} from 'vue'
 import {PhCheckCircle,PhXCircle} from '@phosphor-icons/vue'
 import {optionLabel,scaledCriteria,type GradedItem} from '../api/grading'
+import type {Evidence} from '../api/rubric'
 import {kinds} from '../api/questions'
 import SafeRich from './SafeRich.vue'
 import PrivateImage from './PrivateImage.vue'
-const props=defineProps<{item:GradedItem;teacher?:boolean}>()
+const props=defineProps<{item:GradedItem;teacher?:boolean;evidence?:Evidence}>()
 const criteria=computed(()=>scaledCriteria(props.item.rubric,props.item.originalPoints,props.item.points))
+const mark=ref<HTMLElement>()
+const highlighted=computed(()=>{
+ const {teacher,evidence:ev,item:{freeText:text}}=props
+ if(!teacher||!text||!ev||ev.start===null||ev.end===null||ev.start<0||ev.end>text.length||
+    ev.end<=ev.start||text.slice(ev.start,ev.end)!==ev.quote)return
+ return {before:text.slice(0,ev.start),quote:ev.quote,after:text.slice(ev.end)}
+})
+watch(highlighted,()=>{mark.value?.scrollIntoView?.({block:'center',behavior:'instant'})},{flush:'post'})
 </script>
 <template>
  <article class="answer-card">
@@ -31,7 +40,8 @@ const criteria=computed(()=>scaledCriteria(props.item.rubric,props.item.original
   <template v-else>
    <section class="original">
     <h3>{{teacher?'学生原文':'我的作答'}}</h3>
-    <p>{{item.freeText||'未作答'}}</p>
+    <p v-if="highlighted">{{highlighted.before}}<mark ref="mark">{{highlighted.quote}}</mark>{{highlighted.after}}</p>
+    <p v-else>{{item.freeText||'未作答'}}</p>
    </section>
    <section class="reference">
     <h3>参考答案</h3>
@@ -59,6 +69,7 @@ const criteria=computed(()=>scaledCriteria(props.item.rubric,props.item.original
 .choice span{flex:1;min-width:0}.choice small{display:flex;align-items:center;gap:.25rem}.right{background:#e7f6f2;color:#075c50}.wrong{background:#fff0ea;color:#9b3c28}
 .answer-card h3{font-size:13px;color:#486579;margin-bottom:8px}
 .answer-card p,.choice span{white-space:pre-wrap;line-height:1.85}
+.original mark{background:#ffe08a;color:#49320b;border-radius:3px;box-shadow:0 0 0 2px #ffe08a}
 .original,.reference{padding:16px 18px;border-radius:12px}.original{background:#f2f6fa}.reference{background:#eaf6f2}
 .criterion{display:flex;align-items:start;justify-content:space-between;padding:11px 0;border-bottom:1px solid #e1e8eb;gap:16px}
 .criterion b{white-space:nowrap}.criterion small{display:block;color:var(--muted);margin-top:4px}
