@@ -9,7 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 os.chdir(ROOT)
 LOOPBACK = ('localhost', '127.0.0.1', '::1')
-AI_KEYS = ('IE_SMOKE_DEEPSEEK_KEY', 'DEEPSEEK_API_KEY', 'AI_API_KEY', 'AI_KEY', 'OPENAI_API_KEY')
+AI_KEYS = ('IE_SMOKE_DEEPSEEK_KEY', 'IE_LIVE_AI_KEY', 'DEEPSEEK_API_KEY', 'AI_API_KEY', 'AI_KEY', 'OPENAI_API_KEY')
 
 
 def config():
