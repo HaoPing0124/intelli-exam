@@ -1,5 +1,6 @@
 import { ref, computed, onMounted } from 'vue'
 import { get, type Page } from './client'
+import { useAssistantPage } from './assistant'
 import { describeError } from './actions'
 export interface Course {
   id: string
@@ -75,7 +76,7 @@ export function outline(items: Point[]) {
   return result
 }
 
-export function useCourses(initial = '') {
+export function useCourses(initial = '', hasDraft: () => boolean = () => false) {
   const choices = ref<Course[]>([]),
     courseId = ref(''),
     failure = ref(''),
@@ -100,6 +101,22 @@ export function useCourses(initial = '') {
       loading.value = false
     }
   }
+  // 助手仅刷新课程选项。不得因回执切换用户正在编辑的试卷、题目或阅卷对象。
+  useAssistantPage({
+    current: () =>
+      course.value && {
+        type: 'course',
+        id: course.value.id,
+        name: course.value.name,
+        term: course.value.term,
+      },
+    editing: () => loading.value || hasDraft(),
+    refresh: async () => {
+      const selected = courseId.value
+      await refresh()
+      return !failure.value && (!selected || selected === courseId.value)
+    },
+  })
   onMounted(refresh)
   return { choices, course, courseId, loading, failure, refresh }
 }

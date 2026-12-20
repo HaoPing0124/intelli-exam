@@ -1,6 +1,6 @@
 import {test,expect,type APIRequestContext,type Page} from '@playwright/test'
 import {seed,authorize} from './seed'
-import {login} from './helpers'
+import {login,logout} from './helpers'
 import {localInput} from '../src/api/exams'
 
 async function prepare(request:APIRequestContext,scheduled=false,seconds=300) {
@@ -68,7 +68,7 @@ test('教师创建场次后核对名单、取消并通知学生',async({page,req
  await click(page,'确定')
  await expect(page.getByRole('dialog').getByText('已取消')).toBeVisible()
  await page.keyboard.press('Escape')
- await click(page,'退出登录')
+ await logout(page)
  await login(page,student,password)
  await click(page,'查看详情')
  await expect(page.getByRole('dialog')).toContainText('教室调整')
@@ -173,7 +173,7 @@ test('监考实时连接、发布公告、重载补拉与运维权限隔离',asy
  await page.setViewportSize({width:1440,height:900})
  await page.goto('/admin/operations')
  await expect(page.getByRole('heading',{name:'考试运维'})).toHaveCount(0)
- await click(page,'退出登录')
+ await logout(page)
  await login(page)
  await page.goto('/admin/operations')
  await expect(page.getByText('投递死信')).toBeVisible()

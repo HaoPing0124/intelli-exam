@@ -265,7 +265,7 @@
   gap: 12px;
 }
 
-/* Transparent Top Navigation Bar (No background, no divider, text directly on canvas) */
+/* 保留透明顶栏。滚动后为悬浮的导航补上底色，避免遮叠阅卷文字。 */
 .topbar {
   position: sticky;
   top: 10px;
@@ -278,6 +278,19 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.topbar.scrolled::before {
+  content: '';
+  position: absolute;
+  inset: -5px -6px;
+  background: rgba(247, 251, 249, 0.97);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 20px #19352b0b;
+  border-radius: 22px;
+  pointer-events: none;
+  z-index: -1;
 }
 
 .toggle {
@@ -438,9 +451,17 @@
 
 .stage-scope-slot {
   display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.stage-scope-slot .ie-scope-bar,
+.stage-scope-slot select {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Hide redundant inner h1 when WorkSpace renders the synced Giant Page Title */
@@ -487,6 +508,15 @@
   flex: 1;
   padding: 2px 4px 28px;
   min-width: 0;
+}
+
+/* 固定的助手入口下方预留滚动空间，保证课程、签认页的末行均可完整露出。 */
+.workspace:has(.assistant-trigger) .page {
+  padding-bottom: calc(78px + env(safe-area-inset-bottom));
+}
+
+.workspace:has(.assistant-trigger) .page :is(button, input, textarea, [tabindex]) {
+  scroll-margin-block: 76px 88px;
 }
 
 .note {

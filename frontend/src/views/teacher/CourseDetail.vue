@@ -25,6 +25,7 @@ import {
   outline,
   visibility,
 } from '../../api/courses'
+import { useAssistantPage } from '../../api/assistant'
 import CourseForm from '../../components/CourseForm.vue'
 import PagerNav from '../../components/PagerNav.vue'
 const auth = useAuth(),
@@ -65,10 +66,11 @@ const load = async () => {
   }
 }
 const reload = () => run(load)
-onMounted(reload)
+let ready: Promise<boolean>
+onMounted(() => { ready = reload() })
 watch(() => route.query.refresh, reload)
-const addRoom = async () => {
-  const name = await promptText('创建班级', '请输入教学班名称')
+const addRoom = async (initial = '') => {
+  const name = await promptText('创建班级', '请输入教学班名称', initial)
   if (name)
     await run(async () => {
       await post('/classes', { courseId: id, name })
@@ -191,8 +193,8 @@ function savePoint() {
     await load()
   }, '知识点已保存')
 }
-async function addBank() {
-  const name = await promptText('创建题库', '输入题库名称')
+async function addBank(initial = '') {
+  const name = await promptText('创建题库', '输入题库名称', initial)
   if (name)
     await run(async () => {
       await post('/question-banks', { courseId: id, name })
@@ -202,6 +204,28 @@ async function addBank() {
 function copy(text: string) {
   return run(() => navigator.clipboard.writeText(text), '邀请码已复制')
 }
+const hasDraft = () => !!form.value?.visible || binding.value || publishing.value || roster.value || editor.value
+useAssistantPage({
+  current: () => course.value && {type:'course',id,name:course.value.name,term:course.value.term},
+  editing: () => busy.value || hasDraft(),
+  refresh: reload,
+  async prefill(hint) {
+    await ready
+    if (!teacher || !course.value || id!==hint.courseId || busy.value || hasDraft()) return
+    if(hint.action==='class.createEmpty') await addRoom(hint.name)
+    if(hint.action==='bank.createEmpty' && auth.has('question.manage')) await addBank(hint.name)
+    if(hint.action==='chapter.add') {
+      edit()
+      node.value.name=hint.name || ''
+    }
+    if(hint.action==='course.bindClass' && owner.value) await bindOpen()
+    if(hint.action==='course.publish' && owner.value && rooms.value.some(r=>!r.published)) {
+      // 手工接续时不把“一个班”扩大成默认全选。
+      publishIds.value=[]
+      publishing.value=true
+    }
+  },
+})
 defineExpose({ form, reload })
 </script>
 <template>
@@ -255,7 +279,7 @@ defineExpose({ form, reload })
               <h2 class="row"><PhUsersThree />教学班</h2>
               <div class="actions">
                 <button class="link" v-if="owner" @click="bindOpen">关联已有班级</button
-                ><button class="btn" @click="addRoom"><PhPlus />创建班级</button>
+                ><button class="btn" @click="addRoom()"><PhPlus />创建班级</button>
               </div>
             </div>
             <p class="empty" v-if="!rooms.length">先创建班级，向学生开放后即可使用邀请码。</p>
@@ -299,7 +323,7 @@ defineExpose({ form, reload })
           <section class="panel" v-if="auth.has('question.manage')">
             <div class="bar">
               <h2 class="row"><PhBooks />题库</h2>
-              <button class="btn" @click="addBank"><PhPlus />创建题库</button>
+              <button class="btn" @click="addBank()"><PhPlus />创建题库</button>
             </div>
             <p v-if="!banks.length" class="muted">暂无题库</p>
             <div class="row">

@@ -4,10 +4,10 @@ export async function login(page:Page,account='admin',password=process.env.BOOTS
  await page.goto('/')
  await page.getByLabel('账号',{exact:true}).fill(account)
  await page.getByLabel('密码',{exact:true}).fill(password)
- await page.getByRole('button',{name:'登录',exact:true}).click()
+ await page.getByRole('button',{name:'进入工作台',exact:true}).click()
  await expect(page.getByRole('button',{name:'退出登录'})).toBeVisible()
 }
 export async function logout(page:Page){
  await page.getByRole('button',{name:'退出登录'}).click()
- await expect(page.getByRole('heading',{name:'登录智考云'})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'登录工作空间'})).toBeVisible()
 }

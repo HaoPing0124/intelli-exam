@@ -9,7 +9,7 @@ const model = ref({ name: '', description: '', timezone: 'Asia/Shanghai', term: 
 const editing = ref<Course>(),
   visible = ref(false)
 const { run, busy } = useAction()
-function show(current?: Course, prefill = '') {
+function show(current?: Course, prefill = '', description = '') {
   return run(async () => {
     editing.value = current
     if (current)
@@ -23,7 +23,7 @@ function show(current?: Course, prefill = '') {
       model.value = {
         ...(await get<{ term: string; timezone: string }>('/courses/defaults')),
         name: prefill,
-        description: '',
+        description,
       }
     visible.value = true
   })

@@ -17,6 +17,7 @@ import { useAuth } from '../../stores/auth'
 import { get, post, type Page } from '../../api/client'
 import { useAction, promptText } from '../../api/actions'
 import { type Course, type Room, visibility } from '../../api/courses'
+import { useAssistantPage } from '../../api/assistant'
 import CourseForm from '../../components/CourseForm.vue'
 import PagerNav from '../../components/PagerNav.vue'
 
@@ -69,6 +70,11 @@ async function open(c: Course) {
   } else await router.push((student ? '/study/courses/' : '/teach/course/') + c.id)
 }
 
+useAssistantPage({
+  current: () => undefined,
+  editing: () => busy.value || !!form.value?.visible,
+  refresh: reload,
+})
 defineExpose({ reload, form })
 </script>
 

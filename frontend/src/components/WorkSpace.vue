@@ -1,5 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, watch, type Component } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  provide,
+  shallowRef,
+  ref,
+  onMounted,
+  onBeforeUnmount,
+  watch,
+  type Component,
+} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   PhSquaresFour,
@@ -31,6 +41,9 @@ import { formatTime, useAction } from '../api/actions'
 import BrandMark from './BrandMark.vue'
 import UserAvatar from './UserAvatar.vue'
 import PagerNav from './PagerNav.vue'
+import { coursePage, type CoursePage } from '../api/assistant'
+const AssistantDrawer = defineAsyncComponent(() => import('./AssistantDrawer.vue'))
+provide(coursePage, shallowRef<CoursePage>())
 const props = defineProps<{ profile: Profile }>()
 const auth = useAuth(),
   route = useRoute(),
@@ -142,7 +155,19 @@ const load = (page = 1) =>
   run(async () => {
     notes.value = await get('/notifications', { page })
   })
-onMounted(() => load())
+const scrolled = ref(false)
+function updateBar() {
+  scrolled.value = window.scrollY > 10
+}
+onMounted(() => {
+  void load()
+  updateBar()
+  window.addEventListener('scroll', updateBar, { passive: true })
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', updateBar)
+  if (switchTimer) clearTimeout(switchTimer)
+})
 async function mark(n: Notice) {
   if (!n.readAt)
     await run(async () => {
@@ -201,8 +226,7 @@ async function mark(n: Notice) {
     </aside>
 
     <div class="stage">
-      <!-- Transparent Nav: no background, no divider, text on canvas, translucent white active pill -->
-      <header class="topbar">
+      <header class="topbar" :class="{ scrolled }">
         <button class="icon toggle" aria-label="打开导航" @click="open = !open">
           <component :is="open ? PhX : PhList" :size="20" />
         </button>
@@ -288,6 +312,16 @@ async function mark(n: Notice) {
       </main>
     </div>
 
+    <AssistantDrawer
+      v-if="
+        profile.kind === 'TEACHER' &&
+        auth.has('ai.teach') &&
+        auth.has('assistant.write') &&
+        auth.has('course.manage')
+      "
+      :key="profile.id"
+      :uid="profile.id"
+    />
     <ElDrawer v-model="drawer" title="通知" size="min(100%,420px)">
       <div v-if="!notes?.total" class="empty">{{ busy ? '正在读取…' : '暂无通知' }}</div>
       <button class="note" v-for="n in notes?.items" :key="n.id" @click="mark(n)">
