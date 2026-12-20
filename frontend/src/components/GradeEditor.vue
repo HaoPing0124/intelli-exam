@@ -80,7 +80,7 @@ function openHistory(){
   <form v-else class="form" @submit.prevent="sign">
    <div class="bar"><h2>教师评分</h2><small>评分范围 0 至 {{item.points}} 分</small></div>
    <div class="row">
-    <input type="number" aria-label="本题得分" :max="item.points" min="0" step="0.01" placeholder="本题得分" required v-model.number="score">
+    <input type="number" aria-label="本题得分" :max="item.points" min="0" step="0.01" placeholder="得分" required v-model.number="score">
     <button type="button" class="btn" @click="score=0">零分</button>
     <button type="button" class="btn" @click="score=item.points">满分</button>
    </div>
@@ -127,5 +127,5 @@ function openHistory(){
 </template>
 <style scoped>
 .identity-row{margin:0;padding-bottom:12px;border-bottom:1px solid var(--line)}.identity-row strong{font-size:17px}
-.form .bar{margin:0}.form .row input{max-width:162px}
+.form .bar{margin:0}.form .row input{width:clamp(108px,30vw,132px);max-width:100%}
 </style>
