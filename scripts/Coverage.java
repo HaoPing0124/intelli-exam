@@ -29,6 +29,13 @@ class Coverage {
         var bundle = counter.getBundle("IntelliExam");
         var line = bundle.getLineCounter();
         System.out.printf(Locale.ROOT, "全后端行覆盖 %d/%d (%.2f%%)%n", line.getCoveredCount(),line.getTotalCount(),100*line.getCoveredRatio());
+        for (var name : List.of("assistant", "rubric", "gateway")) {
+            var pkg = bundle.getPackages().stream().filter(p -> p.getName().equals("cn/intelliexam/ai/" + name))
+                    .findFirst().orElseThrow();
+            var lines = pkg.getLineCounter();
+            System.out.printf(Locale.ROOT, "ai/%s 行覆盖 %d/%d (%.2f%%)%n", name,
+                    lines.getCoveredCount(), lines.getTotalCount(), 100 * lines.getCoveredRatio());
+        }
         for (var group : List.of(Set.of("Blueprint","Assembly","Examiner","Optimizer","Quality"),Set.of("ExamClock"),Set.of("Marking"))) {
             int hit=0, all=0;
             var found = new TreeSet<String>();

@@ -76,6 +76,10 @@ management:
       probes:
         enabled: true
   metrics:
+    web:
+      server:
+        # 125 条业务路径另有健康检查等框架路径，保留有界标签数量。
+        max-uri-tags: 160
     tags:
       service: intelli-exam
     distribution:
