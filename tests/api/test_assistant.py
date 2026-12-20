@@ -167,6 +167,57 @@ class AssistantTest(unittest.TestCase):
         self.assertEqual("微积分", self.teacher.get("/courses/"+other)["name"])
 
     @unittest.skipUnless(FIXTURE, "需要本机模型夹具")
+    def test_course_then_class_choice_keeps_two_identical_names_separate(self):
+        self.open_session("astrooms")
+        target, one, two = [self.teacher.post("/courses", {"name": label})["id"]
+                            for label in ("编程基础", "初阶课程", "进阶课程")]
+        rooms = [self.teacher.post("/classes", {"courseId": cid, "name": "实验一班"})["id"]
+                 for cid in (one, two)]
+        self.teacher.post("/classes/" + rooms[0] + "/members", {"accounts": [PREFIX+"ass"]})
+        pick = self.send("bind", "关联已有教学班实验一班")
+        self.assertEqual("CLARIFY", pick["status"])
+        self.assertEqual({"course:" + key for key in (target, one, two)},
+                         {c["value"] for c in pick["choices"]})
+        choose = ACTIONS + pick["actionId"] + "/choose"
+        options = self.teacher.post(choose, {"choice": "course:" + target})
+        self.assertEqual("CLARIFY", options["status"])
+        self.assertEqual({"room:" + key for key in rooms}, {c["value"] for c in options["choices"]})
+        self.teacher.post(choose, {"choice": "room:0"}, expect=400)
+        plan = self.teacher.post(choose, {"choice": "room:" + rooms[1]})
+        self.assertEqual(0, plan["plan"]["memberCount"])
+        self.assertEqual(1, len(plan["plan"]["classes"]))
+        self.assertIn("进阶课程", plan["plan"]["classes"][0])
+        self.assertEqual([], self.teacher.get("/classes?courseId=" + target))
+        saved = self.confirm(plan)
+        self.assertEqual("SUCCEEDED", saved["status"])
+        self.assertEqual([rooms[1]], [r["id"] for r in saved["resources"] if r["type"] == "class"])
+        self.student.get("/courses/" + target, expect=404)
+
+    @unittest.skipUnless(FIXTURE, "需要本机模型夹具")
+    def test_open_existing_update_description_and_copy_chapter(self):
+        self.open_session("astopen")
+        created = self.send("c", "创建课程计算机网络")
+        target = created["resources"][0]["id"]
+        existing = self.send("again", "创建课程计算机网络")
+        open_existing = ACTIONS + existing["actionId"] + "/choose"
+        opened = self.teacher.post(open_existing, {"choice": "open:" + target})
+        self.assertEqual("INFO", opened["status"])
+        self.assertEqual(target, opened["resources"][0]["id"])
+        self.assertEqual(1, self.teacher.get("/courses")["total"])
+        description = self.send("intro", "将该课程简介改为适合初学者")
+        self.assertEqual("SUCCEEDED", description["status"])
+        self.assertEqual("适合初学者", self.teacher.get("/courses/" + target)["description"])
+        original = self.send("a", "添加章节网络协议")["resources"][1]["id"]
+        duplicate = self.send("b", "添加章节网络协议")
+        copy = ACTIONS + duplicate["actionId"] + "/choose"
+        saved = self.teacher.post(copy, {"choice": "copy:" + original})
+        self.assertEqual("SUCCEEDED", saved["status"])
+        self.assertEqual(saved, self.teacher.post(copy, {"choice": "copy:" + original}))
+        self.assertEqual("FAILED", self.send("range", "把第十章改为计算机")["status"])
+        self.assertEqual(["网络协议", "网络协议(2)"],
+                         [r["name"] for r in self.teacher.get("/knowledge-points?courseId=" + target)])
+
+    @unittest.skipUnless(FIXTURE, "需要本机模型夹具")
     def test_member_preview(self):
         cid = self.send("make", "创建课程物理")["resources"][0]["id"]
         setup = self.confirm(self.send("classes", "给它建一个基础题库和两个空班，叫一班、二班"))

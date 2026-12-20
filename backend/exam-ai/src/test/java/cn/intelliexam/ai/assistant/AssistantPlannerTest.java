@@ -140,6 +140,7 @@ class AssistantPlannerTest {
         });
         AssistantReceipt result=planner.confirm(session,action);
         assertEquals("SUCCEEDED",result.status());
+        assertEquals("已将《物理》改名为《大学物理》。",result.message());
         assertEquals("大学物理",result.resources().getFirst().name());
         assertNull(action.get("proposal"));
         verify(courses).update(10L,new CourseService.Info("大学物理","春季","","Asia/Shanghai",1));

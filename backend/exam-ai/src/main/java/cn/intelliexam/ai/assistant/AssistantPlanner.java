@@ -355,7 +355,7 @@ record AssistantPlanner(Db db, Json json, CourseService courses, CourseAccess ac
             }else{
                 List<String> steps=new ArrayList<>();
                 if(!creating)steps.add(label(course));
-                for(Tool tool:intent.actions())steps.add(step(tool,course,chapters));
+                for(Tool tool:intent.actions())steps.add(step(tool,course,chapters,false));
                 String visibility=creating?"新增私有草稿，学期 "+draft.term():
                     course.str("visibility")+(intent.has(PUBLISH)?" → 对选定班级开放":"，可见范围不变")+
                     "，任课教师 "+impact.teachers().size()+" 人";
@@ -370,18 +370,21 @@ record AssistantPlanner(Db db, Json json, CourseService courses, CourseAccess ac
         return execute(s,action,draft,course,chapters,selected,knownOrder||intent.has(EDIT));
     }
 
-    private static String step(Tool tool, Row course, List<Row> chapters) {
+    private static String step(Tool tool, Row course, List<Row> chapters, boolean receipt) {
+        if(!receipt && UPDATE.equals(tool.action()) && tool.name()!=null)
+            return "课程改名："+course.str("name")+" → "+tool.name();
         return switch(tool.action()){
             case CREATE -> "新建私有课程《"+tool.name()+"》";
-            case UPDATE -> tool.name()!=null?"课程改名："+course.str("name")+" → "+tool.name():
-                course.isEmpty()?"设置简介："+tool.arg("description"):
-                "修改简介："+course.str("description")+" → "+tool.arg("description");
+            case UPDATE -> tool.name()!=null?"将《"+course.str("name")+"》改名为《"+tool.name()+"》":
+                course.isEmpty() || course.str("description")==null || course.str("description").isBlank()?
+                    "将课程简介设为「"+tool.arg("description")+"」":
+                    "将课程简介从「"+course.str("description")+"」改为「"+tool.arg("description")+"」";
             case ADD -> "按顺序添加 "+tool.names().size()+" 个一级章节："+String.join("、",tool.names());
             case CLASS -> "创建空班："+String.join("、",tool.names());
             case BANK -> "创建空题库："+tool.name();
             case BIND -> "关联所选教学班，暂不开放";
             case PUBLISH -> "向所选教学班开放课程";
-            case EDIT -> "第 "+tool.number("index")+" 章「"+chapters.get(tool.number("index")-1).str("name")+"」"+
+            case EDIT -> "将第 "+tool.number("index")+" 章「"+chapters.get(tool.number("index")-1).str("name")+"」"+
                 (tool.name()!=null?"改为「"+tool.name()+"」":"移至第 "+tool.number("position")+" 章");
             default -> throw Problem.denied();
         };
@@ -397,7 +400,7 @@ record AssistantPlanner(Db db, Json json, CourseService courses, CourseAccess ac
         List<AssistantResource> resources=new ArrayList<>();
         List<String> steps=new ArrayList<>();
         for(Tool tool:draft.intent().actions()){
-            steps.add(step(tool,course,chapters));
+            steps.add(step(tool,course,chapters,true));
             switch(tool.action()){
                 case CREATE -> course=courses.create(new CourseService.Info(tool.name(),draft.term(),null,null,null),draft.separate());
                 case UPDATE -> course=courses.update(course.id(),new CourseService.Info(
