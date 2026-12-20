@@ -12,14 +12,16 @@
 |T06|test_attempts.py、test_proctor.py|重复提交与强制收卷竞争，核对唯一回执|
 |T07|test_grading.py、test_analysis.py|80、50、缺考，及格线 60，均值 65，发布前后对照及改分审计|
 |T08|verify_delivery.py、PaperCacheTest|旧重投脚本受原机配置限制，真实停机、重启与对账待测|
-|T09|exam-ai|尚未验证无密钥、非法输出、资料注入和超时降级|
-|T10|frontend/e2e/*.spec.ts|各角色真实业务链，须分别记录浏览器品牌和结果|
-|T11|助手与常规课程接口|待做，建课、改名与三章节，重登核对|
-|T12|助手消歧|待做，疑问、否定、同名与跨页歧义不误写|
-|T13|助手授权|待做，越权、伪造确认、过期卡片均不写入|
-|T14|助手可靠性|待做，同键去重、断流、复合事务回滚和离线表单|
+|T09|exam-ai、test_ai.py、test_rubric.py|无密钥降级、模型非法输出、作答注入、引文与签认隔离通过。外部模型验证限已测场景|
+|T10|frontend/e2e/*.spec.ts|本轮使用系统 Chromium，覆盖真实交卷、签认、公布、查分及错题复习。未复测 Edge|
+|T11|test_assistant.py、tests/live/ai_workflows.py|建课、改名与三章节通过，重新登录经普通课程和知识点接口回读|
+|T12|test_assistant.py、assistant.spec.ts|疑问、否定、同名、跨页歧义不误写。先选课程再选同名教学班通过|
+|T13|test_assistant.py、AssistantPlannerTest|越权、伪造确认、撤权与名单变更被阻断。另实测待确认计划跨重启超时后无法执行|
+|T14|test_assistant.py、assistant.spec.ts|同键去重、断流恢复、复合动作事务回滚、停止和离线表单通过|
 
 ## 复现说明
+
+本轮从 `2a2e2fa` 接续。助手和辅助阅卷需要分别在无模型、模拟模型环境中运行，步骤见 [AI 工作流](r14-r19.md)。付费联调独立于普通回归及 CI。
 
 运行 [本地指南](../07/local.md) 中的安装与测试命令。接口脚本在 tests/api 下，测试类的 setUpClass 准备隔离数据，测试方法给出请求顺序及期望值。采集结果时以实际运行次数、失败和跳过分别计数，不将参数断言数、不同浏览器和实验样本数累加成独立用例数。
 
