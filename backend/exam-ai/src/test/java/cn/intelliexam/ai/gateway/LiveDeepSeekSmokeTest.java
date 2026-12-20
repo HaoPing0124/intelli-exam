@@ -50,7 +50,7 @@ class LiveDeepSeekSmokeTest {
     private SpringModelGateway realGateway() {
         String key = System.getenv("IE_LIVE_AI_KEY");
         String baseUrl = System.getenv().getOrDefault("IE_LIVE_AI_BASE_URL", "https://api.deepseek.com");
-        String model = System.getenv().getOrDefault("IE_LIVE_AI_MODEL", "deepseek-chat");
+        String model = System.getenv().getOrDefault("IE_LIVE_AI_MODEL", "deepseek-flash");
         Provider p = new Provider(
                 "deepseek-live", baseUrl, key, model,
                 Set.of(Capability.STRUCTURED, Capability.CHAT),

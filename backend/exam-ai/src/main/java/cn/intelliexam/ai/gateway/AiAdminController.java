@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashMap;
 
 /** 管理员模型状态、用量与费用监控接口（R20）。不返回密钥、提示词原文或答卷正文。 */
 @RestController
@@ -31,6 +33,7 @@ public class AiAdminController {
         var now = db.now();
         var since = now.minusSeconds((long) window * 86400L);
         var today = LocalDate.ofInstant(now, ZoneOffset.UTC);
+        var providers = gateway.providerStatuses();
 
         var summary = db.one("""
                 select count(*) total_calls,
@@ -57,10 +60,29 @@ public class AiAdminController {
                 group by provider, model order by total_calls desc
                 """, since);
 
+        // 与配额账本使用同一 UTC 日期。没有调用的日期保留为零，不推断供应商健康度。
+        var firstDay = today.minusDays(6);
+        var byDate = new HashMap<String, Row>();
+        for (var row : db.list("""
+                select cast(date(created_at) as char) usage_date, count(*) total_calls,
+                       count(failure) failed_calls,
+                       sum(case when finished_at is not null and failure is null then 1 else 0 end) success_calls
+                from ai_call_log where created_at >= ? and created_at <= ?
+                group by usage_date
+                """, firstDay.atStartOfDay(ZoneOffset.UTC).toInstant(), now))
+            byDate.put(row.str("usageDate"), row);
+        var week = new ArrayList<Row>(7);
+        for (int i = 0; i < 7; i++) {
+            var date = firstDay.plusDays(i).toString();
+            week.add(byDate.getOrDefault(date, new Row().with("usageDate", date)
+                    .with("totalCalls", 0).with("failedCalls", 0).with("successCalls", 0)));
+        }
+
         var todayQuotas = db.list("""
-                select scope_key, allocated, requests from ai_quota
-                where charge_day = ? order by allocated desc limit 50
-                """, today);
+                select scope_key, allocated, case when minute_slot=? then requests else 0 end requests
+                from ai_quota where charge_day = ?
+                order by (scope_key='system') desc, allocated desc, scope_key limit 50
+                """, now.getEpochSecond() / 60, today);
 
         var budgets = new Row()
                 .with("dailyBudget", config.dailyBudget())
@@ -72,11 +94,12 @@ public class AiAdminController {
 
         return Api.ok(new Row()
                 .with("days", window)
-                .with("configured", !gateway.providerStatuses().isEmpty())
-                .with("providers", gateway.providerStatuses())
+                .with("configured", !providers.isEmpty())
+                .with("providers", providers)
                 .with("budgets", budgets)
                 .with("summary", summary)
                 .with("byProvider", byProvider)
+                .with("lastSevenDays", week)
                 .with("todayQuotas", todayQuotas));
     }
 
@@ -85,6 +108,7 @@ public class AiAdminController {
                                 @RequestParam(defaultValue = "20") int size,
                                 @RequestParam(required = false) String provider,
                                 @RequestParam(required = false) String task,
+                                @RequestParam(required = false) Integer days,
                                 @RequestParam(required = false) Boolean pendingCostOnly) {
         Actor.require("ai.manage");
         var sql = new StringBuilder("""
@@ -93,7 +117,11 @@ public class AiAdminController {
                        elapsed_ms, failure, created_at, finished_at
                 from ai_call_log where 1=1
                 """);
-        var args = new java.util.ArrayList<Object>();
+        var args = new ArrayList<Object>();
+        if (days != null) {
+            sql.append(" and created_at >= ?");
+            args.add(db.now().minusSeconds(Math.clamp(days, 1, 90) * 86400L));
+        }
         if (provider != null && !provider.isBlank()) {
             sql.append(" and provider = ?");
             args.add(provider.trim());
@@ -103,7 +131,7 @@ public class AiAdminController {
             args.add(task.trim());
         }
         if (Boolean.TRUE.equals(pendingCostOnly)) {
-            sql.append(" and cost is null");
+            sql.append(" and cost is null and finished_at is not null");
         }
         sql.append(" order by created_at desc, id desc");
         return Api.ok(db.page(sql.toString(), page, size, args.toArray()));

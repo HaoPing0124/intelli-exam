@@ -72,9 +72,15 @@ class ModelGatewayTest {
             exchange.close();
         });
         server.start();
+        // Spring AI 客户端首次加载也计入预算。非超时用例避免在低配 CI 中先触发超时。
+        configure(10000);
+    }
+
+    private void configure(int timeoutMs) {
+        if (gateway != null) gateway.shutdown();
         Provider provider = new Provider("test", "http://127.0.0.1:" + server.getAddress().getPort() + "/v1",
                 null, "demo", EnumSet.allOf(Capability.class), Set.of(Data.INSTRUCTION), "cn-standard",
-                "v1", BigDecimal.ONE, BigDecimal.TEN, BigDecimal.TEN, 1500, 1, 256);
+                "v1", BigDecimal.ONE, BigDecimal.TEN, BigDecimal.TEN, timeoutMs, 1, 256);
         gateway = new SpringModelGateway(new GatewayProperties(BigDecimal.TEN, BigDecimal.TEN,
                 BigDecimal.ONE, 60, 20, 10, List.of(provider)), ledger, new SimpleMeterRegistry());
     }
@@ -116,6 +122,14 @@ class ModelGatewayTest {
         }
     }
 
+    @Test void onlyOfficialDeepSeekStructuredRequestsUseProviderSpecificOptions() {
+        String endpoint = "https://api.deepseek.com/v1";
+        assertThat(SpringAiClient.deepSeekJson(endpoint, "deepseek-flash", Capability.STRUCTURED)).isTrue();
+        assertThat(SpringAiClient.deepSeekJson(endpoint, "deepseek-v4-pro", Capability.CHAT)).isFalse();
+        assertThat(SpringAiClient.deepSeekJson(endpoint, "custom", Capability.STRUCTURED)).isFalse();
+        assertThat(SpringAiClient.deepSeekJson("https://example.org/", "deepseek-flash", Capability.STRUCTURED)).isFalse();
+    }
+
     @Test void noRetryOrProviderTextOnAuthFailure() {
         status = 401;
         response = "{\"error\":{\"message\":\"sensitive-key-info\"}}";
@@ -137,6 +151,7 @@ class ModelGatewayTest {
     }
 
     @Test void timeoutOpensCircuitAfterThreeFailures() {
+        configure(1500);
         delayMs = 2000;
         for (int i = 0; i < 3; i++) {
             assertThatThrownBy(() -> gateway.structured(REQUEST))
@@ -170,10 +185,10 @@ class ModelGatewayTest {
 
         Provider p1 = new Provider("p1", "http://127.0.0.1:" + server.getAddress().getPort() + "/v1",
                 null, "primary", EnumSet.of(Capability.STRUCTURED), Set.of(Data.INSTRUCTION), "cn-standard",
-                "v1", BigDecimal.ONE, BigDecimal.TEN, BigDecimal.TEN, 1500, 1, 256);
+                "v1", BigDecimal.ONE, BigDecimal.TEN, BigDecimal.TEN, 10000, 1, 256);
         Provider p2 = new Provider("p2", "http://127.0.0.1:" + backupServer.getAddress().getPort() + "/v1",
                 null, "backup", EnumSet.of(Capability.STRUCTURED), Set.of(Data.INSTRUCTION), "cn-standard",
-                "v1", BigDecimal.ONE, BigDecimal.TEN, BigDecimal.TEN, 1500, 1, 256);
+                "v1", BigDecimal.ONE, BigDecimal.TEN, BigDecimal.TEN, 10000, 1, 256);
         var multi = new SpringModelGateway(new GatewayProperties(BigDecimal.TEN, BigDecimal.TEN,
                 BigDecimal.ONE, 60, 20, 10, List.of(p1, p2)), ledger, new SimpleMeterRegistry());
         try {

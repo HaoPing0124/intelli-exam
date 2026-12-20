@@ -2,7 +2,7 @@
 import io
 import unittest
 from docx import Document
-from school import school, upload
+from school import check_model_profile, fixture_admin, school, upload
 
 
 def docx_bytes(paragraphs):
@@ -17,6 +17,7 @@ def docx_bytes(paragraphs):
 class AiModuleTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        check_model_profile(fixture_admin())
         cls.admin, cls.teacher, cls.course, cls.bank, _, students = school("aimod")
         cls.student = students[0][1]
 
@@ -29,6 +30,14 @@ class AiModuleTest(unittest.TestCase):
         self.assertIn("budgets", overview)
         self.assertIn("summary", overview)
         self.assertIn("todayQuotas", overview)
+        week = overview["lastSevenDays"]
+        self.assertEqual(7, len(week))
+        self.assertEqual(sorted({day["usageDate"] for day in week}), [day["usageDate"] for day in week])
+        for day in week:
+            self.assertLessEqual(day["successCalls"] + day["failedCalls"], day["totalCalls"])
+        pending = self.admin.get("/ai/admin/calls?days=7&pendingCostOnly=true")
+        self.assertEqual(overview["summary"]["pendingCostCalls"], pending["total"])
+        self.assertTrue(all(row["finishedAt"] and row["cost"] is None for row in pending["items"]))
         calls = self.admin.get("/ai/admin/calls?page=1&size=10")
         self.assertIn("items", calls)
         self.assertIn("total", calls)

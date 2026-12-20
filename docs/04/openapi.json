@@ -1753,6 +1753,15 @@
           },
           {
             "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
             "name": "pendingCostOnly",
             "required": false,
             "schema": {

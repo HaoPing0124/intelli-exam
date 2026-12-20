@@ -1,0 +1,26 @@
+{
+  "ie": {
+    "ai": {
+      "rpm": 180,
+      "course-rpm": 120,
+      "user-rpm": 90,
+      "providers": [
+        {
+          "id": "local-fixture",
+          "model": "exam-fixture-v1",
+          "base-url": "http://127.0.0.1:18914/v1",
+          "capabilities": ["STRUCTURED"],
+          "allowed": ["INSTRUCTION", "ANONYMOUS_ANSWER"],
+          "policy": "isolated-regression",
+          "price-version": "synthetic-v1",
+          "input-per-million": 1,
+          "output-per-million": 2,
+          "daily-budget": 20,
+          "timeout-ms": 15000,
+          "concurrency": 4,
+          "max-tokens": 2048
+        }
+      ]
+    }
+  }
+}

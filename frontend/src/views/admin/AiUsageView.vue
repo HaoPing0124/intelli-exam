@@ -33,21 +33,24 @@ const dayOptions = [
   { label: '近 30 天', value: 30 },
 ]
 
+let requestId = 0
 async function load(page = 1) {
+  const current = ++requestId
   loading.value = true
   error.value = ''
   try {
     const [ov, list] = await Promise.all([
       aiAdminApi.overview(days.value),
-      aiAdminApi.calls({ page, size: 20, pendingCostOnly: onlyPending.value }),
+      aiAdminApi.calls({ page, size: 20, days: days.value, pendingCostOnly: onlyPending.value }),
     ])
+    if (current !== requestId) return
     overview.value = ov
     calls.value = list
     refreshKey.value += 1
   } catch (e) {
-    error.value = describeError(e)
+    if (current === requestId) error.value = describeError(e)
   } finally {
-    loading.value = false
+    if (current === requestId) loading.value = false
   }
 }
 
@@ -68,24 +71,22 @@ const totalTokens = computed(() => {
 
 const successRate = computed(() => {
   const s = overview.value?.summary
-  if (!s || !s.totalCalls) return 100
-  return Number(((s.successCalls / s.totalCalls) * 100).toFixed(1))
+  if (!s || !s.successCalls && !s.failedCalls) return null
+  return Number(((s.successCalls / (s.successCalls + s.failedCalls)) * 100).toFixed(1))
 })
+
+const todayAllocated = computed(() =>
+  Number(overview.value?.todayQuotas.find((row) => row.scopeKey === 'system')?.allocated ?? 0),
+)
 
 const budgetPct = computed(() => {
-  const s = overview.value?.summary
-  const b = overview.value?.budgets
-  if (!s || !b) return 0
-  return Number(((Number(s.confirmedCost) / Math.max(1, Number(b.dailyBudget))) * 100).toFixed(1))
+  const limit = Number(overview.value?.budgets.dailyBudget ?? 0)
+  return limit > 0 ? Number(((todayAllocated.value / limit) * 100).toFixed(2)) : 0
 })
 
-const attentionCount = computed(() => {
-  const s = overview.value?.summary
-  if (!s) return 0
-  return (s.pendingCostCalls ?? 0) + (s.failedCalls ?? 0)
-})
-
-const pinLeftPct = computed(() => Math.max(8, Math.min(94, successRate.value)))
+const openCircuits = computed(() =>
+  overview.value?.providers.filter(p => p.circuitState !== 'CLOSED').length ?? 0,
+)
 
 const tokenChartOption = computed(() => {
   const rows = overview.value?.byProvider ?? []
@@ -143,26 +144,26 @@ const quotaBars = computed(() => {
   const qs = overview.value?.todayQuotas ?? []
   const b = overview.value?.budgets
   if (!b) return []
-  const limitOf = (key: string) => {
-    const k = key.toUpperCase()
-    if (k.startsWith('COURSE')) return Number(b.courseDailyBudget || 1)
-    if (k.startsWith('USER')) return Number(b.userDailyBudget || 1)
-    return Number(b.dailyBudget || 1)
-  }
-  const labelOf = (key: string) => {
-    const k = key.toUpperCase()
-    if (k.startsWith('COURSE')) return '单课程配额'
-    if (k.startsWith('USER')) return '单用户配额'
-    return '全局日预算'
-  }
   return qs.map((q) => {
-    const lim = Math.max(0.01, limitOf(q.scopeKey))
-    const pct = Math.min(100, Number(((Number(q.allocated || 0) / lim) * 100).toFixed(1)))
+    const id = q.scopeKey.slice(q.scopeKey.indexOf('/') + 1)
+    let label = '全局日预算'
+    let limit: number | string | undefined = b.dailyBudget
+    if (q.scopeKey.startsWith('course/')) {
+      label = '课程 ' + id
+      limit = b.courseDailyBudget
+    } else if (q.scopeKey.startsWith('user/')) {
+      label = '用户 ' + id
+      limit = b.userDailyBudget
+    } else if (q.scopeKey.startsWith('provider/')) {
+      label = '供应商 ' + id
+      limit = overview.value?.providers.find(p => p.id === id)?.dailyBudget
+    }
+    const pct = Number(limit) > 0 ? Number(((Number(q.allocated) / Number(limit)) * 100).toFixed(2)) : null
     return {
       key: q.scopeKey,
-      label: labelOf(q.scopeKey),
-      allocated: Number(q.allocated || 0).toFixed(2),
-      limit: lim,
+      label,
+      allocated: money(q.allocated),
+      limit,
       pct,
       requests: q.requests,
     }
@@ -179,11 +180,15 @@ const quotaTiles = computed<ChartStatTile[]>(() => {
   ]
 })
 
-const weekDays = ['一', '二', '三', '四', '五', '六', '日']
+const weekDays = computed(() => (overview.value?.lastSevenDays ?? []).map(d => ({
+  ...d,
+  brief: d.usageDate.slice(5).replace('-', '/'),
+  title: `${d.usageDate} UTC · ${d.totalCalls} 次调用，成功 ${d.successCalls} 次，失败 ${d.failedCalls} 次`,
+})))
 
 function money(v?: number | string | null) {
   if (v === undefined || v === null) return '—'
-  return `¥${Number(v).toFixed(4)}`
+  return '¥' + Number(v).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 6 })
 }
 
 onMounted(() => {
@@ -234,11 +239,11 @@ onMounted(() => {
         <div class="status-ticker">
           <div class="ticker-left">
             <span class="ticker-dot" />
-            <strong class="ticker-hi">{{ attentionCount }} 条待关注记录</strong>
-            <span class="ticker-desc">实时监测全院 AI 供应商状态，确保配额消耗处于健康区间</span>
+            <strong class="ticker-hi">失败 {{ overview.summary.failedCalls }} 次</strong>
+            <span class="ticker-desc">费用待核对 {{ overview.summary.pendingCostCalls }} 次，含进行中预留 {{ money(overview.summary.pendingReserved) }}</span>
           </div>
           <div class="ticker-right">
-            <span>{{ overview.providers.length }} 个活跃接入点 · {{ overview.budgets.rpm }} RPM</span>
+            <span>{{ overview.providers.length }} 个已配置接入点 · {{ overview.budgets.rpm }} RPM</span>
             <button type="button" class="ticker-link" @click="togglePending">
               {{ onlyPending ? '查看全部' : '核对明细' }} →
             </button>
@@ -250,18 +255,19 @@ onMounted(() => {
           <!-- Left Oversized Number Visual Anchor -->
           <section class="anchor-zone">
             <div class="anchor-head">
-              <span class="anchor-kicker">服务健康度 · 近 {{ days }} 天</span>
-              <span class="anchor-chip tabular-nums">{{ overview.summary.successCalls }} / {{ overview.summary.totalCalls }} 成功</span>
+              <span class="anchor-kicker">调用成功率 · 近 {{ overview.days }} 天</span>
+              <span class="anchor-chip tabular-nums">{{ overview.summary.successCalls }} / {{ overview.summary.successCalls + overview.summary.failedCalls }} 已结束请求成功</span>
             </div>
             <div class="anchor-figure-row">
-              <strong class="anchor-giant tabular-nums">{{ successRate }}<small>%</small></strong>
+              <strong class="anchor-giant tabular-nums">{{ successRate ?? '—' }}<small v-if="successRate !== null">%</small></strong>
             </div>
-            <p class="anchor-caption">核心生成与学情链路运行稳健，熔断状态正常。</p>
+            <p v-if="successRate === null" class="anchor-caption">所选时段内暂无已结束的调用。</p>
+            <p v-else class="anchor-caption">按网关请求统计，业务端另行校验操作权限和评分证据。</p>
 
             <!-- Smooth Pastel-Spectrum Progress Bar -->
             <div class="spectrum-wrap" aria-hidden="true">
               <div class="spectrum-bar">
-                <span class="spectrum-pin" :style="{ left: `${pinLeftPct}%` }" />
+                <span v-if="successRate !== null" class="spectrum-pin" :style="{ left: `${successRate}%` }" />
               </div>
               <div class="spectrum-scale tabular-nums">
                 <span>0%</span>
@@ -273,7 +279,7 @@ onMounted(() => {
             </div>
 
             <div class="anchor-foot">
-              <span class="tabular-nums">{{ overview.summary.totalCalls }} 次调用 · 今日</span>
+              <span class="tabular-nums">{{ overview.summary.totalCalls }} 次调用 · 近 {{ overview.days }} 天</span>
               <button type="button" class="anchor-detail-btn" @click="load(1)">
                 刷新快照 <PhArrowUpRight :size="13" />
               </button>
@@ -299,18 +305,18 @@ onMounted(() => {
                 <span class="quad-ico"><PhSparkle :size="15" weight="duotone" /></span>
               </div>
               <strong class="quad-val tabular-nums">
-                {{ (overview.summary.avgElapsedMs ?? 0).toLocaleString('en-US') }}<small>ms</small>
+                {{ successRate === null ? '—' : Math.round(overview.summary.avgElapsedMs).toLocaleString('en-US') }}<small>ms</small>
               </strong>
-              <span class="quad-sub">稳定低于超时阈值</span>
+              <span class="quad-sub">网关已结束调用</span>
             </article>
 
             <article class="ui-card ui-card-interactive quad-tile" :class="{ 'is-loading': loading }">
               <div class="quad-top">
-                <span class="quad-label">已确认费用</span>
+                <span class="quad-label">已核销估算</span>
                 <span class="quad-ico"><PhCoins :size="15" weight="duotone" /></span>
               </div>
-              <strong class="quad-val tabular-nums">¥{{ Number(overview.summary.confirmedCost).toFixed(2) }}</strong>
-              <span class="quad-sub tabular-nums">日限额占比 {{ budgetPct }}%</span>
+              <strong class="quad-val quad-money tabular-nums">{{ money(overview.summary.confirmedCost) }}</strong>
+              <span class="quad-sub tabular-nums">按价格版本和实际用量估算</span>
             </article>
 
             <article
@@ -319,10 +325,10 @@ onMounted(() => {
               @click="togglePending"
             >
               <div class="quad-top">
-                <span class="quad-label">待核对 / 失败</span>
+                <span class="quad-label">费用待核对</span>
                 <span class="quad-ico quad-ico-warn"><PhWarningCircle :size="15" weight="duotone" /></span>
               </div>
-              <strong class="quad-val quad-val-amber tabular-nums">{{ attentionCount }}</strong>
+              <strong class="quad-val quad-val-amber tabular-nums">{{ overview.summary.pendingCostCalls }}</strong>
               <span class="quad-sub">点击筛选费用待核对调用</span>
             </article>
           </div>
@@ -391,11 +397,13 @@ onMounted(() => {
                         <strong>{{ c.task }}</strong>
                       </td>
                       <td class="muted-cell">{{ c.model }}</td>
-                      <td class="tabular-nums">{{ c.inputTokens }}/{{ c.outputTokens }}</td>
-                      <td class="tabular-nums">{{ money(c.cost) }}</td>
+                      <td class="tabular-nums">{{ c.inputTokens ?? '—' }}/{{ c.outputTokens ?? '—' }}</td>
+                      <td class="tabular-nums" :title="`价格版本 ${c.priceVersion} · 预留 ${money(c.reserved)}`">
+                        {{ c.cost != null ? money(c.cost) : c.finishedAt ? '待核对' : '预留中' }}
+                      </td>
                       <td>
-                        <span class="ui-pill" :class="!c.failure ? 'ui-pill-success' : 'ui-pill-danger'">
-                          {{ c.failure ? c.failure : 'OK' }}
+                        <span class="ui-pill" :class="c.failure ? 'ui-pill-danger' : c.finishedAt ? 'ui-pill-success' : 'ui-pill-warn'">
+                          {{ c.failure || (c.finishedAt ? 'OK' : '未结束') }}
                         </span>
                       </td>
                     </tr>
@@ -430,17 +438,17 @@ onMounted(() => {
 
         <div class="vp-hero">
           <span class="vp-eyebrow">智考云 · 统一 AI 网关</span>
-          <h2 class="vp-headline">今日配额，稳步可控。</h2>
+          <h2 class="vp-headline">今日预算占用</h2>
           <div class="vp-hero-row">
-            <strong class="tabular-nums">¥{{ Number(overview.summary.confirmedCost).toFixed(2) }}</strong>
-            <span class="vp-hero-unit">已确认</span>
+            <strong class="tabular-nums">{{ money(todayAllocated) }}</strong>
+            <span class="vp-hero-unit">含预留</span>
           </div>
           <div class="vp-meter-meta tabular-nums">
-            <span>预算使用率</span>
+            <span>每日 UTC 零点重置</span>
             <span>{{ budgetPct }}% / ¥{{ overview.budgets.dailyBudget }}</span>
           </div>
           <div class="vp-meter">
-            <div class="vp-meter-fill" :style="{ width: `${Math.min(100, Math.max(8, budgetPct))}%` }" />
+            <div class="vp-meter-fill" :style="{ width: `${Math.min(100, budgetPct)}%` }" />
           </div>
         </div>
 
@@ -464,18 +472,20 @@ onMounted(() => {
           </button>
         </div>
 
-        <!-- 7-Day Health Matrix Strip (Pistachio-Lime Check Badges) -->
         <div class="vp-week-strip">
           <div class="vp-week-head">
-            <span>近 7 日服务巡检</span>
-            <span class="tabular-nums">7/7 正常</span>
+            <span>近 7 日调用 · UTC</span>
+            <span class="tabular-nums">{{ weekDays.filter(d => d.failedCalls > 0).length }} 天有失败</span>
           </div>
           <div class="vp-week-grid">
-            <div v-for="(d, idx) in weekDays" :key="d" class="vp-day-cell" :class="{ active: idx >= 2, today: idx === 6 }">
-              <span class="vp-day-name">{{ d }}</span>
+            <div v-for="d in weekDays" :key="d.usageDate" class="vp-day-cell"
+              :title="d.title" :aria-label="d.title" role="img"
+              :class="{ active: d.totalCalls > 0 && d.totalCalls === d.successCalls, failed: d.failedCalls > 0 }">
+              <span class="vp-day-name">{{ d.brief }}</span>
               <span class="vp-day-badge">
-                <PhCheck v-if="idx >= 2" :size="11" weight="bold" />
-                <span v-else>·</span>
+                <PhWarningCircle v-if="d.failedCalls" :size="13" weight="bold" />
+                <PhCheck v-else-if="d.totalCalls && d.totalCalls === d.successCalls" :size="11" weight="bold" />
+                <span v-else>{{ d.totalCalls ? '…' : '—' }}</span>
               </span>
             </div>
           </div>
@@ -485,14 +495,14 @@ onMounted(() => {
           <div v-for="q in quotaBars" :key="q.key" class="vp-quota-item">
             <div class="vp-q-top">
               <strong>{{ q.label }}</strong>
-              <span class="tabular-nums">¥{{ q.allocated }} / ¥{{ q.limit }}</span>
+              <span class="tabular-nums">{{ q.allocated }} / {{ money(q.limit) }}</span>
             </div>
-            <div class="vp-q-track">
-              <div class="vp-q-fill" :style="{ width: `${q.pct}%` }" />
+            <div v-if="q.pct !== null" class="vp-q-track">
+              <div class="vp-q-fill" :style="{ width: `${Math.min(100, q.pct)}%` }" />
             </div>
             <div class="vp-q-foot tabular-nums">
-              <span>{{ q.requests }} 次请求</span>
-              <strong>{{ q.pct }}%</strong>
+              <span>本分钟 {{ q.requests }} 次请求</span>
+              <strong>{{ q.pct === null ? '暂无可用限额' : q.pct + '%' }}</strong>
             </div>
           </div>
 
@@ -505,6 +515,8 @@ onMounted(() => {
         </div>
 
         <div v-else class="vp-list ie-refresh-enter">
+          <p v-if="!overview.providers.length">暂无已配置的接入点</p>
+          <p v-else>熔断或恢复探测中 {{ openCircuits }} 个</p>
           <div v-for="p in overview.providers" :key="p.id" class="vp-prov-item">
             <div class="vp-p-top">
               <strong>{{ p.id }}</strong>
@@ -1095,9 +1107,9 @@ onMounted(() => {
   font-weight: 620;
 }
 
-.vp-day-cell.today {
-  background: #ffffff;
-  border-color: #ffffff;
+.vp-day-cell.failed {
+  background: #ffe3ad;
+  border-color: #ffdb94;
   color: #1b2420;
   box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.25);
 }
@@ -1114,6 +1126,19 @@ onMounted(() => {
   flex-direction: column;
   gap: 9px;
   flex: 1;
+  max-height: 460px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.quad-money {
+  font-size: clamp(17px, 1.6vw, 28px);
+  overflow-wrap: anywhere;
+}
+
+.vp-q-top strong, .vp-hero-row strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .vp-quota-item,

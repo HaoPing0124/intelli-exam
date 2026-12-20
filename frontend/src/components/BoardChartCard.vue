@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import * as echarts from 'echarts'
+import { init, use, type ECharts, type EChartsCoreOption } from 'echarts/core'
+import { BarChart } from 'echarts/charts'
+import { GridComponent, TooltipComponent, AriaComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
+
+use([BarChart, GridComponent, TooltipComponent, AriaComponent, CanvasRenderer])
 
 export interface ChartStatTile {
   label: string
@@ -16,7 +21,7 @@ const props = withDefaults(
     delta?: string
     deltaTone?: 'success' | 'danger' | 'accent' | 'warn'
     period?: string
-    option: echarts.EChartsCoreOption | null
+    option: EChartsCoreOption | null
     height?: number
     loading?: boolean
     tiles?: ChartStatTile[]
@@ -34,14 +39,18 @@ const props = withDefaults(
 )
 
 const el = ref<HTMLDivElement | null>(null)
-let chart: echarts.ECharts | null = null
+let chart: ECharts | null = null
 let ro: ResizeObserver | null = null
 
 function renderChart() {
-  if (!el.value || !props.option || props.loading) return
+  if (!props.option) {
+    chart?.clear()
+    return
+  }
+  if (!el.value || props.loading) return
   if (el.value.clientWidth === 0 && el.value.clientHeight === 0) return
   if (!chart) {
-    chart = echarts.init(el.value)
+    chart = init(el.value, undefined, { renderer: 'canvas' })
   }
   const baseTooltip = {
     backgroundColor: 'rgba(255, 255, 255, 0.96)',
@@ -61,7 +70,8 @@ function renderChart() {
       : undefined
   chart.setOption(
     {
-      animation: true,
+      aria: { enabled: true },
+      animation: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       animationDuration: 720,
       animationEasing: 'cubicOut',
       animationDurationUpdate: 480,

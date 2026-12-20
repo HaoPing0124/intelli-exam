@@ -118,6 +118,7 @@ describe('AI 前端页面组件交互测试', () => {
         avgElapsedMs: 0,
       },
       byProvider: [],
+      lastSevenDays: [],
       todayQuotas: [],
     })
     vi.mocked(aiAdminApi.calls).mockResolvedValue({ items: [], total: 0, page: 1, size: 20 })
@@ -125,10 +126,31 @@ describe('AI 前端页面组件交互测试', () => {
     await mountView(AiUsageView, ['ai.manage'])
     expect(root.textContent).toContain('无密钥安全降级模式')
     expect(aiAdminApi.overview).toHaveBeenCalledWith(7)
+    expect(root.textContent).toContain('暂无已结束的调用')
+    expect(root.textContent).not.toContain('7/7 正常')
+    const previous = await vi.mocked(aiAdminApi.overview).mock.results[0]!.value
+    vi.mocked(aiAdminApi.overview).mockResolvedValueOnce({
+      ...previous,
+      days: 30,
+      summary: {
+        ...previous.summary, totalCalls: 3, successCalls: 1, failedCalls: 1,
+        pendingCostCalls: 1, confirmedCost: '0.000510', pendingReserved: '0.014620',
+      },
+      lastSevenDays: [
+        { usageDate: '2026-12-20', totalCalls: 2, successCalls: 1, failedCalls: 1 },
+      ],
+      todayQuotas: [{ scopeKey: 'system', allocated: '0.015130', requests: 0 }],
+    })
 
     clickButton('近 30 天')
     await settle()
     expect(aiAdminApi.overview).toHaveBeenCalledWith(30)
+    expect(aiAdminApi.calls).toHaveBeenLastCalledWith(expect.objectContaining({ days: 30 }))
+    expect(root.querySelector('.anchor-giant')?.textContent).toBe('50%')
+    expect(root.querySelector('.quad-val-amber')?.textContent).toBe('1')
+    expect(root.querySelector('.vp-hero-row strong')?.textContent).toBe('¥0.01513')
+    expect(root.querySelector('.quad-money')?.textContent).toBe('¥0.00051')
+    expect(root.querySelector('.vp-day-cell.failed')?.getAttribute('aria-label')).toContain('失败 1 次')
   })
 
   it('StudyReportView 支持生成个人学情报告、展示样本不足标注与错误降级提示', async () => {

@@ -1,3 +1,4 @@
+import os
 import secrets
 from functools import lru_cache
 from client import Client, PREFIX
@@ -35,6 +36,15 @@ def upload(client, path, name, data, expect=200):
 @lru_cache(maxsize=1)
 def fixture_admin():
     return Client.login()
+
+
+def check_model_profile(admin):
+    providers = admin.get("/ai/admin/overview")["providers"]
+    profile = [(p["id"], p["model"], p["policy"]) for p in providers]
+    expected = [("local-fixture", "exam-fixture-v1", "isolated-regression")] \
+        if os.getenv("IE_TEST_MODEL") == "fixture" else []
+    if profile != expected:
+        raise RuntimeError("普通回归只允许无模型或专用本机夹具，真实联调请单独使用 deepseek-smoke")
 
 
 def school(tag, count=1):

@@ -17,6 +17,8 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
+import java.net.URI;
+import java.util.Map;
 import java.time.Duration;
 import java.util.List;
 import java.util.function.Consumer;
@@ -47,6 +49,13 @@ final class SpringAiClient {
     private final OpenAiEmbeddingModel embedding;
     private final Duration timeout;
 
+    // DeepSeek 的新版模型默认会使用推理预算。结构化提案只需要最终 JSON，且受输出限额约束。
+    static boolean deepSeekJson(String baseUrl, String model, Capability capability) {
+        return capability == Capability.STRUCTURED
+                && "api.deepseek.com".equalsIgnoreCase(URI.create(baseUrl).getHost())
+                && ("deepseek-flash".equals(model) || "deepseek-v4-flash".equals(model) || "deepseek-v4-pro".equals(model));
+    }
+
     SpringAiClient(Provider p, Capability capability) {
         timeout = Duration.ofMillis(p.timeoutMs());
         String key = p.apiKey() == null || p.apiKey().isBlank() ? "local" : p.apiKey();
@@ -60,6 +69,8 @@ final class SpringAiClient {
             embedding = null;
             var options = OpenAiChatOptions.builder().baseUrl(p.baseUrl()).apiKey(key)
                     .model(p.model()).timeout(timeout).maxRetries(0).maxTokens(p.maxTokens());
+            if (deepSeekJson(p.baseUrl(), p.model(), capability))
+                options.extraBody(Map.of("thinking", Map.of("type", "disabled")));
             if (capability == Capability.CHAT) options.streamUsage(true);
             else options.responseFormat(OpenAiChatModel.ResponseFormat.builder()
                     .type(OpenAiChatModel.ResponseFormat.Type.JSON_OBJECT).build());

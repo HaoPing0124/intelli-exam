@@ -61,6 +61,9 @@ export interface AiAdminOverview {
   budgets: AiBudgets
   summary: AiUsageSummary
   byProvider: AiProviderUsage[]
+  lastSevenDays: (Pick<AiUsageSummary, 'totalCalls' | 'successCalls' | 'failedCalls'> & {
+    usageDate: string
+  })[]
   todayQuotas: AiQuotaRow[]
 }
 
@@ -206,6 +209,7 @@ export const aiAdminApi = {
     size?: number
     provider?: string
     task?: string
+    days?: number
     pendingCostOnly?: boolean
   }) => get<Page<AiCallLog>>('/ai/admin/calls', params),
 }

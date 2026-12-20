@@ -9,9 +9,8 @@ import java.util.function.Consumer;
  * 统一模型网关（R20）。
  * 调用方在请求前和结果落地前校验业务权限，结构化输出仍须做字段和语义校验，禁止模型直接写库。
  *
- * 预留扩展点：
- * - Data.INSTRUCTION 同时供 R11（自然语言组卷）与后续预留的 R14（页面内操作助手）复用；
- * - Data.ANONYMOUS_ANSWER 预留给后续 R19（Rubric 辅助阅卷）使用，当前不接通评分写库路径。
+ * INSTRUCTION 用于 R11 组卷和 R14 操作提案，业务授权和写入由后端独立判定。
+ * ANONYMOUS_ANSWER 仅供已获数据授权的 R19 阅卷建议，模型无签认和成绩写入权限。
  */
 public interface ModelGateway {
     enum Data { INSTRUCTION, MATERIAL, STATISTICS, ANONYMOUS_ANSWER }
