@@ -1,0 +1,31 @@
+groups:
+  - name: intelliexam
+    rules:
+      - alert: ExamDependencyDown
+        expr: up{job=~"intelli-exam|redis|rabbit"} == 0 or redis_up == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: '采集或服务异常 {{ $labels.job }}'
+      - alert: ExamSaveFailures
+        expr: sum(increase(http_server_requests_seconds_count{uri=~"/api/v1/attempts/.*/answers/.*", status=~"5.."}[5m])) > 0
+        labels: {severity: critical}
+        annotations:
+          summary: '最近五分钟存在保存答案的服务端错误'
+      - alert: ExamDatabasePressure
+        expr: hikaricp_connections_pending > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: '数据库连接池持续有等待请求'
+      - alert: PaperCacheUnavailable
+        expr: sum(increase(ie_paper_cache_total{tier="redis",result="error"}[2m])) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: '卷面缓存访问失败，请检查 Redis 和身份校验链路'
+      - alert: ExamQueueBacklog
+        expr: sum(rabbitmq_queue_messages_ready) > 100
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: '消息积压持续超过五分钟，请核对消费者、重试与死信'

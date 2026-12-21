@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>cn.intelliexam</groupId>
+    <artifactId>intelli-exam</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+  <artifactId>exam-paper</artifactId>
+  <dependencies>
+    <dependency>
+      <groupId>cn.intelliexam</groupId>
+      <artifactId>exam-question</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <!-- Choco 负责有界约束传播和回溯，独立验卷不依赖求解器。 -->
+    <dependency>
+      <groupId>org.choco-solver</groupId>
+      <artifactId>choco-solver</artifactId>
+      <version>6.0.4</version>
+    </dependency>
+  </dependencies>
+</project>

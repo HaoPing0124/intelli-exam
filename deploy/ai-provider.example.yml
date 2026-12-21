@@ -1,0 +1,32 @@
+# 智考云（IntelliExam）外部 AI 供应商接入示例（以 DeepSeek 官方为例）
+# 使用方式：通过环境变量注入真实密钥，切勿将真实 API Key 写入此文件或提交至 Git 仓库。
+#
+#   在进程环境中设置 AI_API_KEY。通过 Compose 叠加 compose.deepseek.yaml 时请设置 DEEPSEEK_API_KEY。
+#   java -jar backend/exam-boot/target/intelli-exam.jar --spring.config.additional-location=file:deploy/ai-provider.example.yml
+
+ie:
+  ai:
+    daily-budget: 100
+    course-daily-budget: 30
+    user-daily-budget: 10
+    rpm: 60
+    course-rpm: 30
+    user-rpm: 20
+    providers:
+      - id: deepseek-official
+        base-url: ${AI_BASE_URL:https://api.deepseek.com}
+        api-key: ${AI_API_KEY:}
+        model: ${AI_MODEL:deepseek-flash}
+        capabilities: [STRUCTURED, CHAT]
+        # 默认只开放指令、教学资料和统计数据。
+        # R19 需经数据授权后才可在合规供应商的 allowed 中加入 ANONYMOUS_ANSWER。
+        allowed: ${AI_ALLOWED_DATA:INSTRUCTION,MATERIAL,STATISTICS}
+        policy: deepseek-official
+        # 按 2026-12-20 官方高峰未命中缓存单价保守估算。切换模型前请同步修改价格和版本。
+        price-version: flash-peak-20261220
+        input-per-million: 2.0
+        output-per-million: 8.0
+        daily-budget: 50
+        timeout-ms: 30000
+        concurrency: 4
+        max-tokens: 2048

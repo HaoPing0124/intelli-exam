@@ -1,0 +1,72 @@
+import {test,expect} from '@playwright/test'
+import {seed,authorize} from './seed'
+import {login} from './helpers'
+test('手工组卷改分、冻结、修订回读和规则组卷',async({page,request},info)=>{
+ const {teacher,password}=await seed(request)
+ const headers=await authorize(request,teacher,password)
+ async function create(path:string,data:unknown){
+  const response=await request.post('/api/v1/'+path,{headers,data})
+  expect(response.ok()).toBeTruthy()
+  return (await response.json()).data
+ }
+ const courseId=(await create('courses',{name:'Java 程序设计'})).id
+ const bankId=(await create('question-banks',{name:'期末复习',courseId})).id
+ for(const stem of ['变量声明使用哪种语法？','创建对象使用哪个关键字？','定义类使用哪个关键字？']){
+  const q=await create('questions',{bankId,stem,difficulty:'EASY',kind:'SINGLE',points:2,
+   options:[{id:'A',content:'class'},{id:'B',content:'new'},{id:'C',content:'int a;'}],
+   correct:[stem.startsWith('创建')?'B':stem.startsWith('定义')?'A':'C'],pointIds:[],fileIds:[],rubric:[],partialCredit:false,explanation:'复习基本语法'})
+  await create('questions/'+q.id+'/review',{versionId:q.versionId,approve:true})
+ }
+ await login(page,teacher,password)
+ await page.goto('/teach/papers')
+ const click=(name:string)=>page.getByRole('button',{name,exact:true}).click({timeout:7000})
+ await page.getByRole('button',{name:/手工组卷/}).click()
+ await page.getByLabel('试卷名称',{exact:true}).fill('语法随堂测验')
+ const pick=page.getByRole('button',{name:'加入',exact:true})
+ await pick.first().click()
+ await pick.first().click()
+ const first=page.locator('#compose .item').first()
+ await expect(first).toContainText('定义类')
+ await page.locator('#compose .grip').last().dragTo(first,{targetPosition:{x:38,y:5},timeout:5000})
+ await expect(first).toContainText('创建对象')
+ await page.getByRole('button',{name:'上移题目'}).last().press('Enter')
+ await expect(first).toContainText('定义类')
+ await page.getByRole('button',{name:'下移题目'}).first().press('Enter')
+ await expect(first).toContainText('创建对象')
+ await page.getByLabel('第1题分值').fill('5')
+ await click('保存并预览')
+ await expect(page.locator('.problem').first()).toContainText('创建对象')
+ await expect(page.locator('.paper header')).toContainText('满分 7 分')
+ await click('冻结试卷')
+ await click('确认冻结')
+ await expect(page.getByText('已冻结',{exact:true})).toBeVisible()
+ await click('修订')
+ await page.getByLabel('第1题分值').fill('8')
+ await click('保存并预览')
+ await expect(page.locator('.paper header')).toContainText('满分 10 分')
+ await page.getByLabel('版本',{exact:false}).selectOption('1',{timeout:6000})
+ await expect(page.locator('.paper header')).toContainText('满分 7 分')
+ await page.reload()
+ await expect(page.locator('.problem').first()).toContainText('创建对象')
+ await click('复制')
+ await click('分区')
+ await page.getByLabel('分区标题').fill('附加题')
+ await page.getByRole('button',{name:'加入',exact:true}).first().click()
+ await click('保存并预览')
+ await expect(page.locator('.paper header')).toContainText('满分 9 分')
+ await expect(page.locator('.paper')).toContainText('附加题')
+ await click('试卷库')
+ await page.getByRole('button',{name:/规则组卷/}).click()
+ await page.getByLabel('试卷名称',{exact:true}).fill('试卷结构验收')
+ await expect(page.getByText(/从易到难分配为/)).toContainText('13 / 21 / 8')
+ await page.screenshot({path:info.outputPath('rules.png')})
+ await click('确认规则并生成')
+ await expect(page.getByRole('alert').first()).toContainText('缺 17 道')
+ await page.getByLabel('目标总分').fill('4')
+ for(const name of ['多选题','判断题','简答题'])await page.getByLabel(name+'题数').fill('0')
+ await page.getByLabel('单选题题数').fill('2')
+ await page.getByLabel('启用硬约束').uncheck()
+ await click('确认规则并生成')
+ await expect(page.getByText(/已通过独立验卷/)).toBeVisible()
+ await expect(page.locator('.problem')).toHaveCount(2)
+})

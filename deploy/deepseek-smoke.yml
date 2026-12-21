@@ -1,0 +1,26 @@
+# 仅用于本机隔离联调，严禁指向生产数据库。凭据由 scripts/dev.py 注入。
+# 2026-12-20 按 Flash 高峰未命中缓存的单价（元/百万 Token）进行保守预留。
+# https://api-docs.deepseek.com/zh-cn/quick_start/pricing
+ie:
+  ai:
+    daily-budget: 1
+    course-daily-budget: 1
+    user-daily-budget: 1
+    rpm: 12
+    user-rpm: 10
+    course-rpm: 10
+    providers:
+      - id: deepseek-smoke
+        base-url: https://api.deepseek.com
+        api-key: ${IE_SMOKE_DEEPSEEK_KEY:}
+        model: deepseek-flash
+        capabilities: [STRUCTURED]
+        allowed: [INSTRUCTION, ANONYMOUS_ANSWER]
+        policy: synthetic-only
+        price-version: flash-peak-20261220
+        input-per-million: 2
+        output-per-million: 8
+        daily-budget: 1
+        timeout-ms: 45000
+        concurrency: 1
+        max-tokens: 1600

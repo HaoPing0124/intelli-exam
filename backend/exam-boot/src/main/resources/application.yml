@@ -1,0 +1,106 @@
+spring:
+  application:
+    name: intelli-exam
+  threads:
+    virtual:
+      enabled: ${VIRTUAL_THREADS:false}
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:intelliexam}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8&connectTimeout=2500&socketTimeout=10000&rewriteBatchedStatements=true&useServerPrepStmts=true&cachePrepStmts=true&allowPublicKeyRetrieval=${DB_ALLOW_KEY_RETRIEVAL:false}
+    username: ${DB_USER:intelliexam}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:24}
+      minimum-idle: 3
+      connection-timeout: 2000
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+  jdbc:
+    template:
+      query-timeout: 8s
+  flyway:
+    clean-disabled: true
+    validate-on-migrate: true
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 800ms
+      connect-timeout: 1s
+      repositories:
+        enabled: false
+  rabbitmq:
+    host: ${MQ_HOST:127.0.0.1}
+    port: ${MQ_PORT:5672}
+    username: ${MQ_USER:guest}
+    password: ${MQ_PASSWORD:guest}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    connection-timeout: 2s
+    template:
+      mandatory: true
+    listener:
+      simple:
+        acknowledge-mode: manual
+        default-requeue-rejected: false
+        prefetch: 12
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 26MB
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  task:
+    scheduling:
+      pool:
+        size: 4
+server:
+  port: ${SERVER_PORT:8080}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  shutdown: graceful
+  tomcat:
+    connection-timeout: 10s
+    threads:
+      max: 160
+management:
+  server:
+    port: ${MANAGEMENT_PORT:9091}
+    address: ${MANAGEMENT_ADDRESS:127.0.0.1}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+  metrics:
+    web:
+      server:
+        # 125 条业务路径另有健康检查等框架路径，保留有界标签数量。
+        max-uri-tags: 160
+    tags:
+      service: intelli-exam
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+springdoc:
+  api-docs:
+    enabled: ${OPENAPI_ENABLED:true}
+  swagger-ui:
+    enabled: ${OPENAPI_ENABLED:true}
+  paths-to-match: /api/v1/**
+mybatis-plus:
+  global-config:
+    banner: false
+ie:
+  paper-cache:
+    mode: ${PAPER_CACHE_MODE:OFF}
+    warmup: ${PAPER_CACHE_WARMUP:true}
+  jwt-secret: ${JWT_SECRET}
+  bootstrap-password: ${BOOTSTRAP_PASSWORD:}
+  allowed-origins: ${ALLOWED_ORIGINS:http://127.0.0.1:5173,http://localhost:5173}
+logging:
+  pattern:
+    level: "%5p [%X{ieTrace:-}]"

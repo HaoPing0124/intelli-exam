@@ -1,0 +1,59 @@
+# 生产和开发共用定义。端口仅由开发覆盖文件绑定到回环地址。
+services:
+  db:
+    image: ${MYSQL_IMAGE:-mysql:8.4.11}
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_0900_ai_ci, --default-time-zone=+00:00, --innodb-buffer-pool-size=192M, --slow-query-log=ON, --long-query-time=0.5]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+      MYSQL_DATABASE: ${DB_NAME:?}
+      MYSQL_USER: ${DB_USER:?}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?}
+    volumes: [mysql-data:/var/lib/mysql]
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=tcp -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  redis:
+    image: redis:8.2.2-alpine
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?}
+    command: [sh, -ec, 'exec redis-server --appendonly yes --requirepass "$$REDISCLI_AUTH"']
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: [CMD-SHELL, 'redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  broker:
+    image: ${MQ_IMAGE:-rabbitmq:4.4.2}
+    hostname: broker
+    environment:
+      RABBITMQ_DEFAULT_USER: ${MQ_USER:?}
+      RABBITMQ_DEFAULT_PASS: ${MQ_PASSWORD:?}
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: '+S 2:2'
+      ERL_FLAGS: '+S 2:2'
+    volumes: [broker-data:/var/lib/rabbitmq]
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, check_running]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+  storage:
+    image: chrislusf/seaweedfs:4.58
+    command: [mini, -dir=/data, -ip.bind=0.0.0.0, -webdav=false, -vector=false, -master.telemetry=false, -admin.ui=false, -s3.port.iceberg=0, -s3.port.lance=0]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?}
+      S3_BUCKET: ${S3_BUCKET:?}
+    volumes: [storage-data:/data]
+    healthcheck:
+      test: [CMD-SHELL, 'wget -q -O /dev/null http://127.0.0.1:9333/cluster/status']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  mysql-data: {}
+  redis-data: {}
+  broker-data: {}
+  storage-data: {}
