@@ -1,0 +1,201 @@
+/* Project palette. These color overrides leave sizes, motion, and the other lighting presets intact. */
+html{background:#f3f6f4}
+body:not([data-wall="project"]) .brand-project,body[data-wall="project"] .brand-warm{display:none}
+.swatches{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.swatch.project{background:linear-gradient(144deg,#d5eee5,#dceaf4 54%,#f1f6ec)}
+.swatch.project i{background:linear-gradient(162deg,#c06d8b,#997994 33%,#5e6d92 59%,#287893)}
+.swatch.project:after{background:linear-gradient(#fff 0 68%,#b8eb78 69% 100%)}
+@media(max-width:440px){.swatches{gap:9px}.swatch{height:67px}.swatches button b{font-size:12px}}
+body[data-wall="project"]{
+  --canvas:#f3f6f4;
+  --ink:#1b2420;
+  --sub:#53605b;
+  --muted:#6a7c74;
+  --obsidian:#1b2420;
+  --accent:#336b43;
+  --rust:#285736;
+  --lime:#b8eb78;
+  --lime-soft:#eaf7dc;
+  --teal:#04776d;
+  --sky:#357691;
+  --cream:#fff;
+  --line:rgba(20,32,26,.08);
+  --panel-shadow:0 18px 42px -25px #1e415234,0 5px 12px -7px #24382813;
+  --paper:rgba(255,255,255,.92);
+  --glass:linear-gradient(125deg,#fffffff5,#ffffffc7 68%,#f8fffcbb);
+  --cast:0 2px 3px #0f172a05,0 12px 30px -14px #0f172a16;
+  --card-edge:inset 0 0 0 1px #ffffffc9,inset 0 2px 2px #ffffffb5;
+  --series-current:#04776d;
+  --series-previous:#7e90b0;
+  --grade-top:#357691;
+  --grade-high:#68c29d;
+  --grade-pass:#b8eb78;
+  --grade-low:#c17d90;
+  --project-panel:
+    radial-gradient(circle at 86% 12%,rgba(235,190,146,.52) 0%,transparent 44%),
+    radial-gradient(circle at 12% 10%,rgba(202,108,138,.56) 0%,transparent 46%),
+    radial-gradient(circle at 20% 92%,rgba(34,128,152,.65) 0%,transparent 54%),
+    linear-gradient(166deg,#b86c86 0%,#997994 28%,#5e6d92 56%,#357691 82%,#296b85 100%);
+  --project-canvas:
+    radial-gradient(circle at 10% 10%,rgba(214,238,226,.62) 0%,transparent 42%),
+    radial-gradient(circle at 88% 14%,rgba(218,232,244,.6) 0%,transparent 44%),
+    radial-gradient(circle at 50% 94%,rgba(226,242,222,.42) 0%,transparent 46%);
+}
+body[data-wall=project] ::selection{background:#d3f2b3;color:#1b2420}
+body[data-wall=project] .scene{background:#d0e4dd}
+body[data-wall=project] .room{filter:grayscale(.96) brightness(1.23) contrast(.89);mix-blend-mode:luminosity;opacity:.73}
+body[data-wall=project] .daylight{background:linear-gradient(116deg,#bcdfd448,#e0f1f165 48%,#d9e8f750 82%,#eff8f34d)}
+body[data-wall=project] #workspace{
+ background:var(--project-canvas),linear-gradient(123deg,#f3f6f4dc,#f6fbfaf0 51%,#eef6f4bc);
+ box-shadow:inset 0 0 0 1px #fffc,inset 0 1px 2px white,0 18px 60px -18px #16363442,0 3px 12px -5px #24403621
+}
+body[data-wall=project] .rail{
+ color:var(--sub);
+ background:linear-gradient(145deg,#ffffffd6,#fcfffce0 35%,#f3f8f8bb);
+ box-shadow:inset 0 0 0 1px #fffd,inset 0 1px 2px white,0 16px 36px -12px #152d3530
+}
+body[data-wall=project] :is(.selection,.dock-select){background:var(--obsidian);box-shadow:0 8px 18px -6px rgba(18,19,22,.36),inset 0 1px 0 #fff2}
+body[data-wall=project] :is(.nav-row,.dock button)[aria-current]{color:white}
+body[data-wall=project] .nav-row>.ico{filter:none}
+body[data-wall=project] .separator:after{background:#14251d1f}
+body[data-wall=project] .separator .wide{color:var(--muted)}
+body[data-wall=project] .rail .brand{filter:drop-shadow(0 4px 8px #0f252820)}
+body[data-wall=project] .rail b{color:var(--ink)}
+body[data-wall=project] #expand{background:white;box-shadow:0 2px 9px #213d3336,inset 0 0 0 1px #243c3011}
+body[data-wall=project] .profile{border-top-color:var(--line)}
+body[data-wall=project] .profile-pic i{background:#62bc74}
+body[data-wall=project] .unread{background:#d79229;border-color:#fff;box-shadow:0 2px 4px #86632926}
+body[data-wall=project] .badge{background:var(--lime);border-color:#81b84f55;box-shadow:0 2px 4px #40864722}
+body[data-wall=project] .expanded .badge{color:#213322}
+body[data-wall=project] .expanded .ask{background-color:#1b24200d;box-shadow:inset 0 1px 3px #182c230a,inset 0 0 0 1px #17231e09}
+body[data-wall=project] .ask kbd{background:#fff9}
+body[data-wall=project] .orb{color:#183726;background:#b8eb78;box-shadow:0 3px 12px #4377462b,inset 0 0 0 1px #fff9}
+body[data-wall=project] .orb i{background:radial-gradient(circle at 40% 25%,#f7ffe0 8%,transparent 44%),conic-gradient(#94da9b,#65c5ac,#a6df81,#b8eb78,#dcf8b9,#94da9b)}
+body[data-wall=project] .orb:after{box-shadow:inset -1px -3px 4px #0d643533,inset 0 2px 2px #fff9}
+body[data-wall=project] .orb svg{filter:drop-shadow(0 2px 2px #276b481e)}
+body[data-wall=project] .welcome p{color:var(--sub)}
+body[data-wall=project] :is(.btn.soft,.icon-button,.ico-bubble){color:var(--ink);background:rgba(255,255,255,.87);box-shadow:inset 0 0 0 1px #10241b0d,0 4px 12px -5px #0f172a18}
+body[data-wall=project] .ink{background:var(--obsidian);color:#fff;box-shadow:0 6px 18px -6px #12131659,inset 0 1px 0 #fff2}
+body[data-wall=project] .top .ink{background:var(--lime);color:var(--obsidian);box-shadow:inset 0 0 0 1px #3d5a1224,inset 0 1px 0 #fff5,0 7px 18px -6px #77bc4863}
+body[data-wall=project] .coral{
+ background:var(--project-panel);
+ box-shadow:0 24px 48px -21px #26415850,inset 0 1px 0 #ffffff57,inset 0 0 0 1px #ffffff3d
+}
+body[data-wall=project] .coral:before{
+ background:radial-gradient(ellipse 46% 48% at 23% 46%,#30355746,transparent 74%),radial-gradient(ellipse 48% 62% at 69% 73%,#308fa645,transparent 71%)
+}
+body[data-wall=project] .focus-copy{ text-shadow:0 1px 4px #182c4542 }
+body[data-wall=project] .focus-card .live{background-color:#44284640;box-shadow:inset 0 0 0 1px #ffffff3d,inset 0 1px 1px #ffffff16}
+body[data-wall=project] .subject p,body[data-wall=project] .mini-metrics>div>span:last-child{color:#fff}
+body[data-wall=project] .focus-card .live i{background:#cbfa8c}
+body[data-wall=project] .white{color:var(--ink);background:white;box-shadow:0 5px 15px -6px #1d384863,inset 0 1px 0 #fff}
+body[data-wall=project] .outline{background:#15364e22;box-shadow:inset 0 0 0 1px #ffffff87}
+body[data-wall=project] .gauge{filter:drop-shadow(2px 5px 9px #1b274f33)}
+body[data-wall=project] .gauge .tip{fill:#253943}
+body[data-wall=project] .arc{filter:drop-shadow(0 1px 1px #1a2d372c)}
+body[data-wall=project] #arcInk stop:first-child{stop-color:#f5ffe0}
+body[data-wall=project] #arcInk stop:last-child{stop-color:#c7f284}
+body[data-wall=project] .orbit{background:radial-gradient(circle,#142b4647 7%,#1b354f35 30%,transparent 63%)}
+body[data-wall=project] .meter{text-shadow:0 2px 6px #213a5259}
+body[data-wall=project] .meter>span:last-child{opacity:1}
+body[data-wall=project] .portrait-image{background:white;box-shadow:0 5px 16px #19284348,0 1px 2px #1d323829}
+/* Agenda and summary */
+body[data-wall=project] .calendar{background:linear-gradient(122deg,#ffffffd1,#f1f6fbad 45%,#e8f3efbf)}
+body[data-wall=project] .cal-title strong{color:var(--ink)}
+body[data-wall=project] :is(.week,.event){box-shadow:inset 0 0 0 1px #fff9,0 3px 9px #2046380a}
+body[data-wall=project] .day-bg,body[data-wall=project] .month-cell[aria-pressed=true]{background:linear-gradient(144deg,#cbf498,var(--lime));box-shadow:inset 0 0 0 1px #3563131c,0 4px 10px -4px #78be5066}
+body[data-wall=project] :is(.day,.month-cell)[aria-pressed=true]{color:var(--ink)}
+body[data-wall=project] :is(.day,.month-cell) i{background:#74b18b}
+body[data-wall=project] :is(.day,.month-cell)[aria-pressed=true] i{background:var(--accent)}
+body[data-wall=project] .event-label:before{background:#63b583}
+body[data-wall=project] .event:nth-child(even) .event-label:before{background:var(--sky)}
+body[data-wall=project] .event em,body[data-wall=project] .tag{color:#336b43;background:var(--lime-soft)}
+body[data-wall=project] .event>svg{color:var(--muted)}
+body[data-wall=project] :is(.metric:not(.coral),.shortcut) .ico-bubble{
+ background:rgba(20,32,26,.045);
+ box-shadow:inset 0 0 0 1px #14201a08
+}
+body[data-wall=project] .delta{background:#e5f5e9;color:#2a6b38}
+body[data-wall=project] .spark{color:#55ad85}
+body[data-wall=project] .metric:nth-child(2) .spark{color:#508ca1}
+body[data-wall=project] .metric:nth-child(4) .spark{color:#6683a3}
+body[data-wall=project] .metric.coral{
+ background:linear-gradient(140deg,#effcdc 0%,#d8f5b5 51%,#b8eb78 113%);
+ color:var(--ink);box-shadow:var(--card-edge),0 14px 32px -20px #537c2a54
+}
+body[data-wall=project] .metric.coral:before{background:radial-gradient(ellipse at 64% 20%,#ffffff40,transparent 60%)}
+body[data-wall=project] .metric.coral .ico-bubble{background:#fff9;color:var(--ink);box-shadow:inset 0 1px 1px #fffc}
+body[data-wall=project] .metric.coral .delta{background:#ffffffb9;color:#355932}
+body[data-wall=project] .metric.coral .spark{color:#448151}
+body[data-wall=project] .metric.coral .sparkpoint{stroke:#edfcdd}
+body[data-wall=project] .metric.coral .metric-foot small{color:#485b42}
+body[data-wall=project] .shortcuts .shortcut{background:var(--glass);color:var(--ink)}
+body[data-wall=project] .legend i,body[data-wall=project] .plot-mark{background:var(--series-current)}
+body[data-wall=project] .legend span+span i{background:var(--series-previous)}
+body[data-wall=project] #fadeCurve stop{stop-color:#69c19f}
+body[data-wall=project] .ylabels>div{border-color:#314b4421}
+body[data-wall=project] .plot-tip,body[data-wall=project] #tooltip,body[data-wall=project] #status{background:#17231eef;box-shadow:0 8px 20px #13211d24}
+body[data-wall=project] .plot-col:before{border-color:#5076696c}
+body[data-wall=project] .plot-mark{box-shadow:0 3px 9px #1d373039}
+body[data-wall=project] .segments{background:#16251f0b}
+body[data-wall=project] .switch-bg{box-shadow:0 3px 8px #2235261c}
+body[data-wall=project] .rank-list button i{background:#0f342610}
+body[data-wall=project] .rank-list button i:after{background:linear-gradient(90deg,#9ed767,#5dc19a)}
+body[data-wall=project] .mark-summary span i{background:#c7f284}
+body[data-wall=project] .mark-summary p{color:white}
+body[data-wall=project] .item-card{background:radial-gradient(80% 90% at 100% 0,#ddf4e4ce,transparent),var(--glass)}
+body[data-wall=project] .item-card:nth-child(3n+2){background:radial-gradient(80% 90% at 100% 0,#dcebf9be,transparent),var(--glass)}
+body[data-wall=project] .item-card:nth-child(3n){background:radial-gradient(80% 90% at 100% 0,#ecf9d2dc,transparent),var(--glass)}
+body[data-wall=project] .item-card .ico-bubble{color:var(--accent);background:var(--lime-soft)}
+body[data-wall=project] .item-meta>svg{color:var(--sub)}
+body[data-wall=project] .lined-list>button,body[data-wall=project] .rank-list button{background:#f3f7f58c}
+body[data-wall=project] .filter{background:#fff}
+body[data-wall=project] .tag.mint{background:#e7f3f8;color:#22637a}
+body[data-wall=project] #sheet{
+ background:linear-gradient(135deg,#fefffe,#f0f6f4 63%,#e8f0f6);
+ box-shadow:0 28px 96px -12px #1133373b,0 5px 22px #0d26310f,inset 0 2px 2px #fffc
+}
+body[data-wall=project] #sheet::backdrop{background:#14201c47}
+body[data-wall=project] #sheet .icon-button{background:var(--line);color:var(--ink)}
+body[data-wall=project] #sheet .ico-bubble{color:var(--sub);background:white;box-shadow:0 4px 12px #1b2b2010}
+body[data-wall=project] #sheet :is(.shortcut,.lined-list>button){background:#fffc}
+body[data-wall=project] :is(.student,.profile-sheet) img{box-shadow:0 3px 11px #1938231a}
+body[data-wall=project] .facts>div{border-color:var(--line)}
+body[data-wall=project] .paper-intro{background:var(--project-panel)}
+body[data-wall=project] .rubric{background:#2033290a}
+body[data-wall=project] .marks input:checked+span{background:var(--lime);color:var(--ink);box-shadow:0 4px 8px #3864391f}
+body[data-wall=project] :is(.stack input,.stack select,.stack textarea,.find-box){border-color:var(--line)}
+body[data-wall=project] .stack :is(input,select,textarea):focus,body[data-wall=project] .find-box:focus-within{border-color:#1b2420a3;box-shadow:0 0 0 4px #1b242010}
+body[data-wall=project] #formError{color:#9c3b3b}
+body[data-wall=project] [role=switch]{background-color:#bac7c2}
+body[data-wall=project] [role=switch][aria-checked=true]{background-color:var(--accent)}
+body[data-wall=project] #iris{background:radial-gradient(circle farthest-corner at 50% var(--focal,50%),transparent calc(var(--lens,15%) - 16%),#16201efa var(--lens,15%))}
+@media(max-width:1179px) and (min-width:781px){
+ body[data-wall=project] .expanded .rail{background-color:#f9fffcf0}
+ body[data-wall=project] .desktop:after{background:#10241f29}
+}
+@media(max-width:780px){
+ body[data-wall=project] #workspace{background:var(--project-canvas),linear-gradient(160deg,#edfaf4e6,#f3f6f4e0 47%,#e8f4f3db)}
+ body[data-wall=project] .dock{background:#ffffffbe;box-shadow:0 8px 32px #19362c26,0 2px 6px #213c330a,inset 0 2px 2px #fffd}
+ body[data-wall=project] .dock button:not([aria-current]){color:var(--sub)}
+ body[data-wall=project] .dock button[aria-current] svg{color:var(--lime)}
+}
+@media(max-width:660px){
+ body[data-wall=project] .metrics .metric,body[data-wall=project] .shortcuts .shortcut{background:none;box-shadow:none}
+ body[data-wall=project] .metric.coral .headline-number{color:var(--accent)}
+ body[data-wall=project] .metrics .metric+.metric:after{background:var(--line)}
+ body[data-wall=project] .metrics .metric-foot b{color:var(--sub)}
+ body[data-wall=project] .shortcuts .shortcut .ico-bubble{color:#336b43;background:linear-gradient(146deg,#f1fbdf,#c6ee9f)}
+ body[data-wall=project] .shortcuts .shortcut:nth-child(3n+2) .ico-bubble{color:#136762;background:linear-gradient(146deg,#f1fff9,#b1e3d1)}
+ body[data-wall=project] .shortcuts .shortcut:nth-child(3n) .ico-bubble{color:#346983;background:linear-gradient(146deg,#f3faff,#b6d8ed)}
+}
+@media(hover:hover){
+ body[data-wall=project] .nav-row:not([aria-current]):hover,body[data-wall=project] .rail .ask:hover{color:var(--ink);background:#fff9}
+ body[data-wall=project] :is(.day,.month-cell)[aria-pressed=false]:hover{background-color:#72b55821}
+ body[data-wall=project] :is(.icon-button,.btn.soft,.event,.shortcut,.rank-list button,.lined-list>button):hover{background-color:white;box-shadow:var(--card-edge),0 7px 18px -6px #0e2a2421}
+ body[data-wall=project] :is(.metric,.item-card):hover{box-shadow:var(--card-edge),0 20px 44px -16px #0f172a23}
+ body[data-wall=project] .top .ink:hover{background:#c7f28e;filter:none;box-shadow:0 9px 22px -7px #80b74e78}
+ body[data-wall=project] .btn.white:hover{box-shadow:0 8px 18px -7px #1f304c70}
+ body[data-wall=project] .btn.outline:hover{background:#112d4844;box-shadow:inset 0 0 0 1px #ffffff8c,0 5px 15px #143c511c}
+ body[data-wall=project] .portrait:hover .portrait-image{box-shadow:0 10px 20px #12294466}
+}
