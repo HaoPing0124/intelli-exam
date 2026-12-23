@@ -2,7 +2,36 @@
 
 面向高校课程的在线考试与智能题库系统。教师从课程题库组卷、发布考试并签认主观题得分，学生在线作答、查分和重练错题，教务管理员负责账号、权限与用量审计。**不配置大模型也能完成一场考试。**
 
-## 项目截图
+## Solar Wind 前端预览
+
+本分支提供独立的教师端交互原型，使用模拟数据。正式考试系统仍使用原有界面，见[正式系统截图](#正式系统截图)。
+
+[原型源码和说明](prototypes/solar-wind/) · [离线页面](prototypes/solar-wind/public/index.html) · [技术栈](#技术栈) · [安装与运行](#安装与运行)
+
+打开离线页面链接，点击 GitHub 的 **Download raw file** 下载 HTML，用浏览器打开后选择「免登录体验」。无需启动后端，请勿输入真实账号或密码。
+
+**湖畔与流光**　上图是可触发水波的湖畔，下面是蓝青与珊瑚色交叠的流光。每行左侧为桌面端，右侧为手机端。
+
+[![Solar Wind 湖畔和流光登录页的桌面与手机布局](prototypes/solar-wind/IntelliExam-Compare.jpg)](prototypes/solar-wind/IntelliExam-Compare.jpg)
+
+**教师工作台**　桌面端把阅卷进度与考试日历并排展示。手机端优先展示课程和四项统计，日历移到下方。
+
+| 桌面端 | 手机端 |
+| --- | --- |
+| [![桌面工作台中的数据结构与算法课程、阅卷进度和考试日历](prototypes/solar-wind/showcase/C-Desktop.jpg)](prototypes/solar-wind/showcase/C-Desktop.jpg) | [![手机工作台中的课程、统计、日历和底部导航](prototypes/solar-wind/showcase/C-Phone.jpg)](prototypes/solar-wind/showcase/C-Phone.jpg) |
+
+<details>
+<summary>展开查看两种账号登录面板</summary>
+
+湖畔将表单放在右侧，保留左侧湖景。流光将表单居中，背景虚化，突出输入区域。
+
+[![湖畔的侧边登录面板与流光的居中登录面板](prototypes/solar-wind/IntelliExam-Forms.jpg)](prototypes/solar-wind/IntelliExam-Forms.jpg)
+
+</details>
+
+<a id="项目截图"></a>
+
+## 正式系统截图
 
 [![智考云登录页，支持教务管理、任课教师和在校学生三种身份](docs/screenshots/login.png)](docs/screenshots/login.png)
 

@@ -1,10 +1,27 @@
 # 智考云 · Solar Wind 登录与工作台原型
 
-![湖畔和流光登录页对比](IntelliExam-Compare.jpg)
+[下载入口](public/index.html) · [操作说明](#从这里开始) · [本地开发](#本地开发) · [正式系统截图](../../README.md#正式系统截图)
 
-![两款登录面板](IntelliExam-Forms.jpg)
+在 GitHub 打开下载入口，点击 **Download raw file** 保存 HTML。用浏览器打开后选择「免登录体验」，即可离线试用。页面内置动效、字体、图片和模拟数据，无需安装依赖。请勿输入真实账号或密码。
 
-用 Safari、Chrome 或 Edge 打开 `public/index.html` 即可。登录页、动效、图片、字形与工作台都在这一个文件中，离线打开也能使用。无需安装依赖。
+**湖畔与流光**　上图是可触发水波的湖畔，下面是蓝青与珊瑚色交叠的流光。每行左侧为桌面端，右侧为手机端。
+
+[![Solar Wind 湖畔和流光登录页的桌面与手机布局](IntelliExam-Compare.jpg)](IntelliExam-Compare.jpg)
+
+**教师工作台**　桌面端把阅卷进度与考试日历并排展示。手机端优先展示课程和四项统计，日历移到下方。
+
+| 桌面端 | 手机端 |
+| --- | --- |
+| [![桌面工作台中的数据结构与算法课程、阅卷进度和考试日历](showcase/C-Desktop.jpg)](showcase/C-Desktop.jpg) | [![手机工作台中的课程、统计、日历和底部导航](showcase/C-Phone.jpg)](showcase/C-Phone.jpg) |
+
+<details>
+<summary>展开查看两种账号登录面板</summary>
+
+湖畔将表单放在右侧，保留左侧湖景。流光将表单居中，背景虚化，突出输入区域。
+
+[![湖畔的侧边登录面板与流光的居中登录面板](IntelliExam-Forms.jpg)](IntelliExam-Forms.jpg)
+
+</details>
 
 ## 从这里开始
 
@@ -24,7 +41,7 @@
 
 ## 本地开发
 
-在解压后的根目录执行 `node build.cjs` 即可生成 `public/index.html`。构建只使用 Node.js 内置模块。可以在文件地址末尾添加 `#lake`、`#glow` 或 `#desk`，分别进入湖畔、流光或工作台。
+在包含 `build.cjs` 的原型目录执行 `node build.cjs` 即可生成 `public/index.html`。构建只使用 Node.js 内置模块。可以在文件地址末尾添加 `#lake`、`#glow` 或 `#desk`，分别进入湖畔、流光或工作台。
 
 | 文件 | 用途 |
 | --- | --- |
