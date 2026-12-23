@@ -102,7 +102,7 @@ body {
   border: 1px solid #fffd;
   box-shadow: 0 22px 44px -20px #123e756e;
 }
-.workspace :is(.anchor-zone, .panel.cover, .panel.rubric) {
+.workspace :is(.anchor-zone, .panel.rubric) {
   border-radius: 24px;
   padding: clamp(16px, 1.7vw, 30px);
   background: linear-gradient(112deg, #fff, #ffffffc4), var(--prism);
@@ -348,4 +348,155 @@ body {
 }
 .workspace .stage-scope-slot select:focus-visible {
   outline: 3px solid #2e99e047;
+}
+
+/* 保持监考与阅卷标题区的白字对比度。 */
+.workspace .page :is(.panel.cover, .monitor-hero) {
+  background: linear-gradient(110deg, #062d4ee8, #0e315987), var(--prism);
+  color: white;
+  border-radius: 24px;
+  box-shadow: var(--shadow-card);
+  padding: clamp(20px, 2vw, 36px);
+}
+.workspace .page :is(.panel.cover, .monitor-hero) h1 {
+  color: white;
+}
+.workspace .monitor-hero .metrics {
+  border-radius: 18px;
+  background: #ffffff30;
+}
+.workspace .monitor-hero .metrics div {
+  background: #05284bbc;
+}
+.workspace .review-layout .pick-list button.picked {
+  background: #daf1ff;
+  color: #093957;
+  box-shadow: inset 3px 0 #168bbc;
+}
+@media (min-width: 961px) {
+  .workspace .review-layout > aside,
+  .workspace .grid.preview > aside {
+    max-height: calc(100dvh - 112px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+  }
+  .workspace .stage-scope-slot select {
+    max-width: min(360px, 38vw);
+    text-overflow: ellipsis;
+  }
+  .workspace .stage-title-bar .ie-scope-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .workspace .panel.method {
+    min-height: 126px;
+    padding: 24px;
+    border-radius: 24px;
+    background: linear-gradient(115deg, #fff, #fff9), var(--sky);
+    color: var(--ink);
+  }
+  .workspace .panel.method.accent {
+    background: linear-gradient(103deg, #063254de, #082e537a), var(--prism);
+    color: white;
+  }
+  .workspace .panel.method.accent small {
+    color: #e5f5ff;
+  }
+  .workspace .panel.method > svg:first-child {
+    box-sizing: content-box;
+    padding: 13px;
+    border-radius: 18px;
+    background: #ffffff38;
+  }
+  .workspace .panel.method b {
+    font-size: 20px;
+  }
+  .workspace .panel.method small {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .workspace .page :is(.score-banner, .report-hero, .panel.overview, .panel.ai-report) {
+    border: 1px solid white;
+    border-radius: 24px;
+    box-shadow: var(--shadow-card);
+    background: linear-gradient(120deg, #fffffff5, #ffffffc9), var(--sky);
+  }
+  .workspace .page .report-hero {
+    padding: 24px;
+  }
+  .workspace .page :is(.draft-card, .hit-card, .finding-card, .review-card) {
+    border-radius: 20px;
+    border: 1px solid #cce4f6;
+    background: #ffffffeb;
+  }
+  .workspace .page :is(.cite-quote, .ai-finding) {
+    background: #eaf7ff;
+    border-left: 3px solid #238ab6;
+    border-radius: 10px;
+  }
+  .workspace .sheet > .bar:first-child {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .workspace .sheet .actions {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .workspace .sheet table.data th {
+    padding-block: 14px;
+    font-weight: 600;
+  }
+  .workspace .sheet table.data td {
+    border-color: #163f6414;
+  }
+  .workspace .sheet table.data tr:focus-within td {
+    background: #edf8ff;
+  }
+  .workspace .scroll {
+    scrollbar-color: #abcadd transparent;
+    scrollbar-width: thin;
+  }
+  .workspace .assistant-trigger {
+    right: 24px;
+    bottom: 22px;
+  }
+}
+@media (min-width: 961px) and (max-height: 760px) {
+  .workspace .side nav {
+    gap: 2px;
+  }
+  .workspace .side nav a {
+    width: 36px;
+    height: 36px;
+  }
+  .workspace .side {
+    padding-block: 9px;
+  }
+  .workspace .side .rail-divider {
+    margin-block: 3px;
+  }
+  .workspace .side .wordmark {
+    margin-bottom: 4px;
+  }
+}
+@media (min-width: 961px) and (max-height: 590px) {
+  .workspace .side {
+    position: static;
+    height: auto;
+    align-self: start;
+  }
+}
+@media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  .workspace .panel.method,
+  .workspace .page .draft-card {
+    transition:
+      transform 0.3s var(--ease-spring),
+      box-shadow 0.3s;
+  }
+  .workspace .panel.method:hover,
+  .workspace .page .draft-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card-hover);
+  }
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ScopeSlot from '../../components/ScopeSlot.vue'
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
@@ -145,13 +146,15 @@ async function publish() {
           <h1>试卷库</h1>
           <p>协作编排试题，冻结版本后可用于考试。</p>
         </div>
-        <div class="actions">
-          <select v-model="courseId" aria-label="选择课程">
-            <option v-for="c in choices" :key="c.id" :value="c.id">
-              {{ c.name }} · {{ c.term || c.code }}
-            </option>
-          </select>
-        </div>
+        <ScopeSlot>
+          <div class="actions ie-scope-bar">
+            <select v-model="courseId" aria-label="选择课程">
+              <option v-for="c in choices" :key="c.id" :value="c.id">
+                {{ c.name }} · {{ c.term || c.code }}
+              </option>
+            </select>
+          </div>
+        </ScopeSlot>
       </div>
       <div class="panel empty" v-if="!stock">
         {{ loading || fetching ? '正在载入…' : '请先创建一门课程' }}

@@ -22,6 +22,16 @@
 | --- | --- |
 | [![助手入口与课程上下文](docs/screenshots/solar/assistant.jpg)](docs/screenshots/solar/assistant.jpg) | [![核对操作步骤、班级范围和通知策略](docs/screenshots/solar/plan.jpg)](docs/screenshots/solar/plan.jpg) |
 
+### 从题库到阅卷
+
+在标题栏切换课程，审核通过的题目可以用于规则组卷或手工组卷。考试期间，监考页显示入场人数、作答进度和异常提醒。收卷后，教师可以按考生或按题目核对答卷。
+
+| 课程题库 | 规则组卷与手工组卷 |
+| --- | --- |
+| [![课程题库与审核状态](docs/screenshots/solar/banks.jpg)](docs/screenshots/solar/banks.jpg) | [![选择组卷方式](docs/screenshots/solar/papers.jpg)](docs/screenshots/solar/papers.jpg) |
+| **实时监考** | **阅卷工作台** |
+| [![考场概况与考生状态](docs/screenshots/solar/monitor.jpg)](docs/screenshots/solar/monitor.jpg) | [![阅卷进度、学生作答和采分点](docs/screenshots/solar/desk-grade.jpg)](docs/screenshots/solar/desk-grade.jpg) |
+
 ### 考试、阅卷与教务
 
 | 学生考试安排 | 学生在线作答 |

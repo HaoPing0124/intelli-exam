@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ScopeSlot from '../../components/ScopeSlot.vue'
 import { ref, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElDrawer, ElDialog } from 'element-plus'
@@ -154,14 +155,16 @@ function edit() {
         <h1>课程题库</h1>
         <p>只允许已审核版本进入组卷范围</p>
       </div>
-      <div class="actions">
-        <select aria-label="选择课程" v-model="courseId">
-          <option v-for="c in choices" :key="c.id" :value="c.id">
-            {{ c.name }} · {{ c.term || c.code }}
-          </option>
-        </select>
-        <button class="btn" :disabled="!courseId" @click="createBank"><PhPlus />创建题库</button>
-      </div>
+      <ScopeSlot>
+        <div class="actions ie-scope-bar">
+          <select aria-label="选择课程" v-model="courseId">
+            <option v-for="c in choices" :key="c.id" :value="c.id">
+              {{ c.name }} · {{ c.term || c.code }}
+            </option>
+          </select>
+          <button class="btn" :disabled="!courseId" @click="createBank"><PhPlus />创建题库</button>
+        </div>
+      </ScopeSlot>
     </div>
     <div v-if="failure || fetchError || error" class="alert error">
       {{ failure || fetchError || error }}
