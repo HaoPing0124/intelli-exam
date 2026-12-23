@@ -122,7 +122,7 @@ const tokenChartOption = computed(() => {
         data: totals.map((v) => ({
           value: v,
           itemStyle: {
-            color: v === maxVal ? '#b2e672' : '#e2e8e4',
+            color: v === maxVal ? '#45bcde' : '#e2e8e4',
             borderRadius: [10, 10, 4, 4],
           },
         })),
@@ -1026,7 +1026,7 @@ onMounted(() => {
 .vp-meter-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #f5a486 0%, #f5d678 52%, #c7f284 100%);
+  background: linear-gradient(90deg, #f5a486 0%, #f5d678 52%, #9feaff 100%);
   transition: width 0.5s var(--ease-smooth);
 }
 
@@ -1101,7 +1101,7 @@ onMounted(() => {
 }
 
 .vp-day-cell.active {
-  background: #c7f284;
+  background: #9feaff;
   border-color: #d9f8a6;
   color: #1b2420;
   font-weight: 620;
@@ -1183,7 +1183,7 @@ onMounted(() => {
 .vp-q-fill {
   height: 100%;
   border-radius: 999px;
-  background: #c7f284;
+  background: #9feaff;
 }
 
 .vp-q-foot {

@@ -585,7 +585,7 @@ onBeforeUnmount(() => {
   position: sticky;
   top: 0;
   z-index: 9;
-  background: #102f4a;
+  background:linear-gradient(100deg,#042643 15%,#003659bc),var(--prism);
   color: #fff;
 }
 .mast-inner,
@@ -760,9 +760,9 @@ onBeforeUnmount(() => {
   background: #f7fbfb;
 }
 .option.on {
-  background: #edf9f5;
-  border-color: #168873;
-  box-shadow: inset 0 0 0 1px #168873;
+  background: #e6f7ff;
+  border-color: #087fa7;
+  box-shadow: inset 0 0 0 1px #087fa7;
 }
 .option:focus-within {
   outline: 3px solid #1683ba;

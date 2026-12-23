@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CourseAgenda from '../../components/CourseAgenda.vue'
 import ScopeSlot from '../../components/ScopeSlot.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -45,6 +46,12 @@ onMounted(() => {
 })
 watch(() => router.currentRoute.value.query.refresh, reload)
 
+const totals = computed(() => [
+  {label:'教学班',value:totalClasses.value},
+  {label:'选课人次',value:totalStudents.value},
+  {label:'知识节点',value:list.value?.items.reduce((sum,c)=>sum+(c.pointCount??0),0)},
+  {label:'题库',value:list.value?.items.reduce((sum,c)=>sum+(c.bankCount??0),0)},
+])
 const totalClasses = computed(
   () => list.value?.items.reduce((acc, c) => acc + (c.classCount ?? 0), 0) ?? 0,
 )
@@ -100,22 +107,22 @@ defineExpose({ reload, form })
 
     <div class="ie-asym">
       <div class="ie-main">
-        <div class="ie-ticker">
-          <div class="ie-ticker-left">
-            <span class="ie-ticker-dot" />
-            <strong class="ie-ticker-hi">共 {{ list?.total ?? 0 }} 门课程</strong>
-            <span>
-              {{
-                admin
-                  ? '全院开课与教学班巡检，点击课程卡片即可查看下属教学班'
-                  : student
-                    ? '查看已加入的教学班与课程学习大纲'
-                    : '管理教学班、知识图谱与课程题库'
-              }}
-            </span>
+        <section class="solar-summary">
+          <div>
+            <small>{{admin?'教务管理':student?'我的学习':'教师工作台'}}</small>
+            <h2>你好，{{auth.profile?.displayName}}</h2>
+            <p v-if="student">选择课程，查看班级与学习大纲。</p>
+            <p v-else>管理课程、教学班与题库，查看考试安排。</p>
           </div>
-        </div>
+          <div class="solar-count"><b>{{list?.total ?? '—'}}</b><small>{{q?'匹配课程':'课程总数'}}</small></div>
+        </section>
 
+        <div class="stat-grid" v-if="!student && list?.items.length">
+          <article v-for="item in totals" :key="item.label">
+            <small>本页{{item.label}}</small>
+            <strong>{{item.value}}</strong>
+          </article>
+        </div>
         <section class="ui-card">
           <form class="bar" @submit.prevent="reload">
             <div class="row" style="flex: 1">
@@ -128,7 +135,7 @@ defineExpose({ reload, form })
               />
               <button class="btn" :disabled="busy"><PhMagnifyingGlass :size="15" /> 搜索</button>
             </div>
-            <span class="tag neutral tabular-nums">{{ list?.items.length ?? 0 }} 门显示中</span>
+            <span class="tag neutral tabular-nums">共 {{ list?.total ?? 0 }} 门课程</span>
           </form>
 
           <div v-if="error" class="alert error">
@@ -212,8 +219,8 @@ defineExpose({ reload, form })
         </section>
       </div>
 
-      <!-- RIGHT INDEPENDENT VERTICAL PANEL -->
-      <aside class="ie-vpanel">
+      <CourseAgenda v-if="mode==='TEACHER' && auth.has('exam.manage')" :courses="list?.items ?? []"/>
+      <aside v-else class="ie-vpanel">
         <div class="ie-vp-head">
           <span class="ie-vp-tag">
             <PhBookOpen :size="14" weight="duotone" />
@@ -223,7 +230,7 @@ defineExpose({ reload, form })
 
         <div>
           <span class="ie-vp-eyebrow">智考云 · 教学组织</span>
-          <h2 class="ie-vp-title">课程为界，井然有序。</h2>
+          <h2 class="ie-vp-title">{{ student ? "我的学习空间" : "教学概览" }}</h2>
           <div class="ie-vp-num-row">
             <strong class="tabular-nums">{{ list?.total ?? 0 }}</strong>
             <span>门在册课程</span>
@@ -274,6 +281,12 @@ defineExpose({ reload, form })
 </template>
 
 <style scoped>
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat-grid article{display:grid;gap:8px;border:1px solid #fff;border-radius:22px;padding:18px;background:#ffffffce;box-shadow:var(--shadow-card)}
+.stat-grid small{color:var(--ink-secondary);font-size:13px}
+.stat-grid strong{font-size:clamp(24px,2vw,36px);font-weight:560}
+@media(max-width:650px){.stat-grid{gap:6px}.stat-grid article{padding:12px 6px;text-align:center;border-radius:16px}.stat-grid small{font-size:11px}.stat-grid strong{font-size:20px}}
+@media(max-width:380px){.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .shelf {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));

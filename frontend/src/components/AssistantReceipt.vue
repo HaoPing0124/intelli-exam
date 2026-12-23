@@ -176,9 +176,9 @@ small {
 .saved {
   padding: 14px;
   border-radius: 18px;
-  background: var(--bg-surface-solid);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-xs);
+  border: 1px solid #c9e3f3;
+  box-shadow: var(--shadow-card);
+  background: linear-gradient(145deg, #fff, #f6fcff);
   width: 100%;
 }
 .plan {
@@ -193,6 +193,9 @@ small {
   margin-top: 7px;
 }
 .scope {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #e5f5ff;
   margin-bottom: 7px;
 }
 .choice {

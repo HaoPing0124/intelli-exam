@@ -652,7 +652,7 @@ const weekDays = ['一', '二', '三', '四', '五', '六', '日']
 }
 
 .leg-ok {
-  background: #b2e672;
+  background: #45bcde;
 }
 
 .leg-fail {
@@ -700,11 +700,11 @@ const weekDays = ['一', '二', '三', '四', '五', '六', '日']
 
 .t-col:hover .t-bar {
   transform: translateY(-2px);
-  background: #b2e672;
+  background: #45bcde;
 }
 
 .t-bar.peak {
-  background: #b2e672;
+  background: #45bcde;
 }
 
 .t-bar-fail {
@@ -749,7 +749,7 @@ const weekDays = ['一', '二', '三', '四', '五', '六', '日']
 .role-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #9ed961 0%, #5ec291 100%);
+  background: linear-gradient(90deg, #078abb 0%, #69d2f2 100%);
   transition: width 0.5s var(--ease-smooth);
 }
 
@@ -859,7 +859,7 @@ const weekDays = ['一', '二', '三', '四', '五', '六', '日']
 .vp-meter-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #f5a486 0%, #f5d678 52%, #c7f284 100%);
+  background: linear-gradient(90deg, #f5a486 0%, #f5d678 52%, #9feaff 100%);
 }
 
 .vp-week-strip {
@@ -895,7 +895,7 @@ const weekDays = ['一', '二', '三', '四', '五', '六', '日']
 }
 
 .vp-day-cell.active {
-  background: #c7f284;
+  background: #9feaff;
   border-color: #d9f8a6;
   color: #1b2420;
   font-weight: 620;
@@ -945,7 +945,7 @@ const weekDays = ['一', '二', '三', '四', '五', '六', '日']
 .vp-q-fill {
   height: 100%;
   border-radius: 999px;
-  background: #c7f284;
+  background: #9feaff;
 }
 
 .vp-foot {

@@ -1,0 +1,351 @@
+@font-face {
+  font-family: Inter;
+  src: url(../solar/inter.woff2) format('woff2');
+  font-display: swap;
+}
+:root {
+  font-family: Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --bg-canvas: #ecf6ff;
+  --ink: #0b2842;
+  --ink-secondary: #415c72;
+  --muted: #526d84;
+  --obsidian: #0c2945;
+  --obsidian-hover: #174163;
+  --accent: #006b9b;
+  --accent-hover: #005479;
+  --accent-soft: #dff4ff;
+  --accent-vivid: #9de8ff;
+  --accent-lime-deep: #1a9bc1;
+  --tint: #def4ff;
+  --border-hairline: #24547c18;
+  --border-strong: #28547a33;
+  --line: #28547a22;
+  --bg-subtle: #4288b610;
+  --el-color-primary: var(--accent);
+  --el-color-primary-dark-2: #06496c;
+  --el-color-primary-light-3: #388fbc;
+  --el-color-primary-light-5: #69afd3;
+  --el-color-primary-light-7: #b4dcf1;
+  --el-color-primary-light-8: #d3eafa;
+  --el-color-primary-light-9: #eff9ff;
+  --shadow-card: inset 0 1px 0 white, 0 12px 36px -18px #154e783d, 0 1px 4px #152e4708;
+  --radius-card: 26px;
+  --radius-panel: 23px;
+  --prism:
+    repeating-linear-gradient(90deg, #071b430d 0, #fff1 3px, transparent 7px, transparent 12px),
+    radial-gradient(ellipse at 78% 0%, #ffae96 0, transparent 42%),
+    radial-gradient(ellipse at 68% 80%, #de5687 0, transparent 43%),
+    linear-gradient(120deg, #014775, #078fb9 48%, #124579 86%);
+  --sky:
+    radial-gradient(ellipse 52% 62% at 92% 15%, #ffb5aaab, transparent),
+    radial-gradient(ellipse 68% 74% at 10% 88%, #44c3e7ad, transparent),
+    linear-gradient(115deg, #c9edff, #eef9ff 51%, #b1dafa);
+}
+body {
+  color: var(--ink);
+  background: #e4f3fd;
+}
+#app .workspace,
+.center-page {
+  background: var(--sky) fixed;
+}
+.workspace .side,
+.workspace .top-pills,
+.workspace .top-user,
+.workspace .crumb-chip {
+  background: #ffffffbf;
+  border: 1px solid #fff;
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+.workspace .side nav a.active,
+.workspace .top-pill.active,
+.workspace .segment .chosen,
+.ui-btn.ui-btn-primary,
+.btn.primary,
+.ui-btn.ui-btn-accent {
+  background: #0e2b48;
+  color: #fff;
+  border-color: #0e2b48;
+  box-shadow: 0 6px 15px -7px #092e55a3;
+}
+.workspace .side nav a.active:hover,
+.workspace .top-pill.active:hover,
+.ui-btn.ui-btn-accent:hover:not(:disabled),
+.btn.primary:hover:not(:disabled) {
+  background: #1a476d;
+  color: white;
+}
+.workspace .top-right {
+  min-width: 0;
+}
+.workspace .stage-page-title {
+  font-weight: 630;
+  color: #102e4a;
+}
+.workspace :is(.sheet, .panel, .ui-card, .course-card, .ie-ticker, .status-ticker, .board-card),
+.exam-shell .panel,
+.el-dialog {
+  background: rgba(255, 255, 255, 0.87);
+  border: 1px solid #ffffffde;
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-panel);
+}
+.workspace :is(.sheet, .panel, .ui-card) :is(.panel, .sheet) {
+  background: #f5faff;
+  box-shadow: none;
+  border-color: #dbeaf4;
+  border-radius: 16px;
+}
+.workspace :is(.ie-vpanel, .vertical-panel) {
+  background: linear-gradient(165deg, #00385c50, #061d42a6), var(--prism);
+  border: 1px solid #fffd;
+  box-shadow: 0 22px 44px -20px #123e756e;
+}
+.workspace :is(.anchor-zone, .panel.cover, .panel.rubric) {
+  border-radius: 24px;
+  padding: clamp(16px, 1.7vw, 30px);
+  background: linear-gradient(112deg, #fff, #ffffffc4), var(--prism);
+  border: 1px solid white;
+  box-shadow: var(--shadow-card);
+}
+.workspace .course-card .cover {
+  background: linear-gradient(98deg, #00294b99, transparent), var(--prism);
+}
+.workspace .course-card .tone1 {
+  background:
+    linear-gradient(90deg, #032e5bbc, #032e5b20),
+    url(../solar/library.webp) center 60% / cover;
+}
+.workspace .course-card .tone2 {
+  background-position: 70% 60%;
+  background-size: 145% 140%;
+}
+.workspace .course-card .tone3 {
+  background: linear-gradient(125deg, #134779, #277c99 60%, #fd9c86);
+}
+.workspace table.data th {
+  background: #edf7fe;
+  color: #415d79;
+}
+.workspace table.data tbody tr:hover td {
+  background-color: #ecf8ff;
+}
+.workspace input:focus-visible,
+.workspace textarea:focus-visible,
+.workspace select:focus-visible {
+  outline: 3px solid #45b8e636;
+  border-color: #2388b9;
+}
+.el-dialog,
+.el-drawer {
+  --el-dialog-border-radius: 24px;
+  --el-drawer-bg-color: #f3faff;
+}
+.el-overlay {
+  backdrop-filter: blur(5px);
+  background-color: #051b3938;
+}
+.solar-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  position: relative;
+  background: linear-gradient(102deg, #002f54ad, transparent 88%), var(--prism);
+  background-size:
+    100% 100%,
+    100% 100%,
+    135% 135%,
+    140% 140%,
+    100% 100%;
+  border-radius: 28px;
+  padding: clamp(22px, 2.4vw, 44px);
+  box-shadow: var(--shadow-card);
+  color: white;
+  animation: sunrise 15s ease-in-out infinite alternate;
+}
+@keyframes sunrise {
+  to {
+    background-position:
+      0 0,
+      0 0,
+      87% 40%,
+      78% 50%,
+      0 0;
+  }
+}
+.solar-summary h2 {
+  font-size: clamp(25px, 2.4vw, 42px);
+  font-weight: 560;
+  letter-spacing: -0.035em;
+  color: inherit;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.solar-summary p {
+  color: white;
+  font-size: 14px;
+  margin: 0;
+}
+.solar-summary small {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+.solar-count {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  min-width: 122px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #072b535c;
+  border: 5px solid #ffffffb5;
+  box-shadow: 0 0 0 9px #fff2;
+  backdrop-filter: blur(12px);
+}
+.solar-count b {
+  font-size: 34px;
+  font-weight: 570;
+  line-height: 1.2;
+}
+.workspace .cards .panel.active {
+  border: 2px solid #169abf;
+}
+#app .exam-shell {
+  background:
+    linear-gradient(#ffffff84, #ffffffab),
+    var(--sky) fixed;
+}
+.exam-shell .foot {
+  background: #fffffff5;
+  backdrop-filter: blur(20px);
+}
+.exam-shell .question {
+  background: white;
+}
+.exam-shell .count:not(.urgent) {
+  background: #ffffff1c;
+  color: white;
+  border-radius: 16px;
+  padding: 6px 12px;
+}
+@media (max-width: 960px) {
+  .workspace .side {
+    background: #f7fcff;
+  }
+  .workspace .topbar {
+    background: #ffffffc7;
+    border-radius: 26px;
+    padding: 5px 10px;
+    backdrop-filter: blur(18px);
+  }
+  .workspace .top-user {
+    box-shadow: none;
+    background: none;
+    border: 0;
+  }
+}
+@media (max-width: 640px) {
+  .solar-summary {
+    gap: 10px;
+    padding: 20px;
+  }
+  .solar-summary > div:first-child {
+    flex: 1;
+    min-width: 130px;
+  }
+  .solar-count {
+    min-width: 78px;
+    border-width: 3px;
+    box-shadow: 0 0 0 5px #fff2;
+  }
+  .solar-count b {
+    font-size: 25px;
+  }
+  .solar-count small {
+    font-size: 11px;
+  }
+  .workspace .stage-page-title {
+    font-size: 26px;
+  }
+  .workspace .stage-title-bar {
+    gap: 10px;
+  }
+  .workspace .stage-scope-slot {
+    max-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .solar-summary {
+    animation: none;
+  }
+}
+.workspace .top-pills,
+.workspace .crumb-chip {
+  border-radius: 999px;
+}
+.workspace .top-pills {
+  padding: 4px;
+}
+.workspace .page .vertical-panel {
+  background: linear-gradient(150deg, #00254145, #001b3eaa), var(--prism);
+}
+.workspace .solar-summary + .heading {
+  margin: 14px 0;
+}
+.workspace .stage {
+  width: 100%;
+}
+.workspace .ui-page,
+.workspace .ie-main,
+.workspace .ie-asym {
+  min-width: 0;
+}
+.workspace .ui-card .bar input[type='search'] {
+  min-width: 0;
+  flex: 1;
+}
+@media (max-width: 640px) {
+  .workspace .ui-card {
+    padding: 15px;
+  }
+  .workspace .ui-card .bar .row {
+    min-width: 0;
+  }
+  .workspace .ui-card .bar {
+    flex-wrap: wrap;
+  }
+}
+.workspace
+  :where(
+    input:not([type]),
+    input[type='search'],
+    input[type='text'],
+    input[type='number'],
+    input[type='datetime-local'],
+    textarea,
+    select
+  ):not([class]) {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 9px 12px;
+  background: #ffffffce;
+  color: var(--ink);
+}
+.workspace :where(input[type='checkbox'], input[type='radio']) {
+  accent-color: var(--accent);
+}
+.workspace :where(.sheet, .panel, .ui-card) :where(.scroll) {
+  max-width: 100%;
+}
+.workspace .stage-scope-slot select {
+  background: #ffffffcc;
+  border-radius: 14px;
+}
+.workspace .stage-scope-slot select:focus-visible {
+  outline: 3px solid #2e99e047;
+}

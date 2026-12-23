@@ -179,13 +179,14 @@ async function saved(c: Course) {
 
 <template>
   <button class="assistant-trigger" aria-label="AI 助手" :aria-expanded="opened" @click="open">
-    <PhSparkle weight="fill" :size="19" /><span>AI 助手</span>
+    <span class="solar-orb" aria-hidden="true"><PhSparkle weight="fill" :size="19" /></span
+    ><span>AI 助手</span>
     <i v-if="pending || last?.result?.status === 'PENDING_CONFIRMATION'" />
   </button>
   <ElDrawer
     v-model="opened"
     title="AI 助手"
-    size="min(100%,390px)"
+    size="min(100%,450px)"
     :show-close="false"
     class="assistant-shell"
     :append-to-body="true"
@@ -193,7 +194,7 @@ async function saved(c: Course) {
   >
     <template #header="{ titleId }">
       <div class="assistant-header">
-        <span class="spark"><PhSparkle weight="fill" :size="20" /></span>
+        <span class="spark solar-orb"><PhSparkle weight="fill" :size="20" /></span>
         <h2 :id="titleId">AI 助手</h2>
         <button class="new-chat" :disabled="!!busy || saving" @click="startOver">
           <PhPlus />新建对话
@@ -223,6 +224,7 @@ async function saved(c: Course) {
         aria-relevant="additions text"
       >
         <div v-if="!turns.length" class="welcome">
+          <img src="/solar-wind.svg" alt="Solar Wind" width="54" height="54" />
           <h3>这次想准备什么？</h3>
           <p>明确的新课程会直接存为私有草稿。涉及开放班级或多项改动时，会先请你确认。</p>
           <button v-for="s in examples" :key="s" class="example" @click="compose(s)">
@@ -516,7 +518,7 @@ article {
   .assistant-trigger {
     padding: 13px;
   }
-  .assistant-trigger span {
+  .assistant-trigger span:not(.solar-orb) {
     display: none;
   }
   .composer textarea {
@@ -538,6 +540,104 @@ article {
   }
   .welcome {
     padding-top: 4px;
+  }
+}
+
+:global(.assistant-shell.el-drawer) {
+  background: linear-gradient(170deg, #ffffffa3, #f6fbffed 46%, #ebf7ffdb), var(--sky);
+  border-radius: 30px 0 0 30px;
+  border: 1px solid white;
+}
+.assistant-trigger {
+  background: #0b2744;
+  border: 1px solid #ffffffcd;
+  padding: 7px 17px 7px 7px;
+  box-shadow: 0 9px 23px -6px #00244873;
+}
+.assistant-trigger .solar-orb,
+.spark.solar-orb {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 68% 24%, #ffe8bd, transparent 32%),
+    conic-gradient(from 30deg, #ff9385, #ea6191, #246ad0, #0fbbe3, #ff9385);
+  box-shadow:
+    inset 0 1px 6px #ffffffca,
+    0 2px 10px #0c699944;
+}
+.solar-orb svg {
+  color: white;
+  filter: drop-shadow(0 1px 3px #1c487888);
+}
+.assistant-body .context {
+  background: linear-gradient(95deg, #002341af, #0939576e), var(--prism);
+  border-radius: 18px;
+  color: white;
+  padding: 15px 17px;
+}
+.context small,
+.context p {
+  color: #fff;
+}
+.welcome {
+  padding: clamp(12px, 4vh, 45px) 5px 0;
+}
+.welcome h3 {
+  font-size: 25px;
+  font-weight: 600;
+}
+.welcome .example,
+.assistant-body .composer {
+  border-radius: 20px;
+  border: 1px solid white;
+  background: #ffffffdf;
+  box-shadow: var(--shadow-card);
+}
+.welcome .example {
+  transition:
+    transform 0.3s,
+    background 0.3s;
+}
+.welcome .example:hover {
+  transform: translateY(-2px);
+  background: #e1f6ff;
+}
+.messages .question {
+  background: #0e304e;
+  color: white;
+  border-radius: 20px 20px 6px 20px;
+}
+.assistant-body .composer:focus-within {
+  border-color: #3aa4cd;
+  box-shadow: 0 0 0 4px #34b5d826;
+}
+@media (max-width: 640px) {
+  .assistant-trigger {
+    padding: 5px;
+  }
+  :global(.assistant-shell.el-drawer) {
+    border-radius: 0;
+  }
+}
+@media (max-height: 700px) {
+  .welcome img {
+    display: none;
+  }
+  .welcome {
+    padding-top: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .solar-orb svg {
+    animation: star-shine 4s ease-in-out infinite;
+  }
+  @keyframes star-shine {
+    50% {
+      transform: scale(0.76) rotate(22deg);
+    }
   }
 }
 </style>

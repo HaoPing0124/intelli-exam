@@ -2,55 +2,41 @@
 
 面向高校课程的在线考试与智能题库系统。教师从课程题库组卷、发布考试并签认主观题得分，学生在线作答、查分和重练错题，教务管理员负责账号、权限与用量审计。**不配置大模型也能完成一场考试。**
 
-## Solar Wind 前端预览
-
-本分支提供独立的教师端交互原型，使用模拟数据。正式考试系统仍使用原有界面，见[正式系统截图](#正式系统截图)。
-
-[原型源码和说明](prototypes/solar-wind/) · [离线页面](prototypes/solar-wind/public/index.html) · [技术栈](#技术栈) · [安装与运行](#安装与运行)
-
-打开离线页面链接，点击 GitHub 的 **Download raw file** 下载 HTML，用浏览器打开后选择「免登录体验」。无需启动后端，请勿输入真实账号或密码。
-
-**湖畔与流光**　上图是可触发水波的湖畔，下面是蓝青与珊瑚色交叠的流光。每行左侧为桌面端，右侧为手机端。
-
-[![Solar Wind 湖畔和流光登录页的桌面与手机布局](prototypes/solar-wind/IntelliExam-Compare.jpg)](prototypes/solar-wind/IntelliExam-Compare.jpg)
-
-**教师工作台**　桌面端把阅卷进度与考试日历并排展示。手机端优先展示课程和四项统计，日历移到下方。
-
-| 桌面端 | 手机端 |
-| --- | --- |
-| [![桌面工作台中的数据结构与算法课程、阅卷进度和考试日历](prototypes/solar-wind/showcase/C-Desktop.jpg)](prototypes/solar-wind/showcase/C-Desktop.jpg) | [![手机工作台中的课程、统计、日历和底部导航](prototypes/solar-wind/showcase/C-Phone.jpg)](prototypes/solar-wind/showcase/C-Phone.jpg) |
-
-<details>
-<summary>展开查看两种账号登录面板</summary>
-
-湖畔将表单放在右侧，保留左侧湖景。流光将表单居中，背景虚化，突出输入区域。
-
-[![湖畔的侧边登录面板与流光的居中登录面板](prototypes/solar-wind/IntelliExam-Forms.jpg)](prototypes/solar-wind/IntelliExam-Forms.jpg)
-
-</details>
-
-<a id="项目截图"></a>
-
 ## 正式系统截图
 
-[![智考云登录页，支持教务管理、任课教师和在校学生三种身份](docs/screenshots/login.png)](docs/screenshots/login.png)
+**Solar Wind 已接入正式 Vue 应用。** 在湖畔与流光之间切换，选择「账号登录」或「学生登录」。身份选项用于提示账号格式，服务端根据账号权限决定可访问的页面。
 
-**学生作答**　左下角的「本题已保存」表示这一题的答案已写入服务器。右侧仍可交卷，整份答卷是否提交成功要看交卷回执。
+[![湖畔登录入口](docs/screenshots/solar/lake.jpg)](docs/screenshots/solar/lake.jpg)
 
-[![学生正在完成 Java 引用类型选择题，页面显示剩余时间、答题卡和保存状态](docs/screenshots/student-attempt.png)](docs/screenshots/student-attempt.png)
-
-| 教师 · 课程助手 | 教师 · 辅助阅卷 |
+| 流光入口 | 教师登录 |
 | --- | --- |
-| [![课程改名和新增章节的确认卡](docs/screenshots/teacher-courses-r14.png)](docs/screenshots/teacher-courses-r14.png) | [![快速排序简答题的采分点、原文位置和建议分](docs/screenshots/teacher-grading-r19.png)](docs/screenshots/teacher-grading-r19.png) |
-| 核对课程、改动和可见范围，再确认执行。 | 点击「定位原文」核对证据，教师独立给分。 |
-| **教师 · 成绩分析** | **学生 · 错题复习** |
-| [![公布后的分数分布、题型得分率和试题表现](docs/screenshots/teacher-results.png)](docs/screenshots/teacher-results.png) | [![学生查看原考得分、重练安排和自己的错题笔记](docs/screenshots/student-review.png)](docs/screenshots/student-review.png) |
-| 从题型得分率下钻到单题表现，决定下次讲评的重点。 | 查看已开放的解析，记录错因，按计划重练。 |
-| **教务 · 运行总览** | **教务 · 模型与用量** |
-| [![管理员查看账号、会话及角色分布](docs/screenshots/admin-overview.png)](docs/screenshots/admin-overview.png) | [![模型请求成功率、Token 趋势、预算和调用审计](docs/screenshots/admin-ai-usage.png)](docs/screenshots/admin-ai-usage.png) |
-| 核对启用账号、会话和角色分布。 | 追踪调用、预算占用、失败原因和待核对费用。 |
+| [![流光入口与工作台示意图](docs/screenshots/solar/glow.jpg)](docs/screenshots/solar/glow.jpg) | [![教师登录面板](docs/screenshots/solar/teacher-login.jpg)](docs/screenshots/solar/teacher-login.jpg) |
 
-点击截图可看原图。登录、教务、课程助手和辅助阅卷页面使用模拟接口数据，学生作答、成绩分析和错题复习来自隔离环境的 Chromium 回归。不同截图展示不同场次，画面中的人数、费用和得分仅供演示。
+### 教师工作台与 AI 助手
+
+教师可以搜索课程、查看本页班级和题库统计，拥有考试管理权限的教师还可以按课程查看考试安排。右下角的 AI 助手根据账号授权显示。
+
+[![教师工作台与考试安排](docs/screenshots/solar/teacher.jpg)](docs/screenshots/solar/teacher.jpg)
+
+| AI 助手 | 操作确认 |
+| --- | --- |
+| [![助手入口与课程上下文](docs/screenshots/solar/assistant.jpg)](docs/screenshots/solar/assistant.jpg) | [![核对操作步骤、班级范围和通知策略](docs/screenshots/solar/plan.jpg)](docs/screenshots/solar/plan.jpg) |
+
+### 考试、阅卷与教务
+
+| 学生考试安排 | 学生在线作答 |
+| --- | --- |
+| [![学生考试日程](docs/screenshots/solar/student.jpg)](docs/screenshots/solar/student.jpg) | [![作答与答题卡](docs/screenshots/solar/attempt.jpg)](docs/screenshots/solar/attempt.jpg) |
+| **教师辅助阅卷** | **教务运行总览** |
+| [![采分点证据和教师独立评分](docs/screenshots/solar/grading.jpg)](docs/screenshots/solar/grading.jpg) | [![账号和登录趋势](docs/screenshots/solar/admin.jpg)](docs/screenshots/solar/admin.jpg) |
+
+### 手机端
+
+| 湖畔 | 教师课程 | 助手确认卡 |
+| --- | --- | --- |
+| [![手机登录入口](docs/screenshots/solar/phone-lake.jpg)](docs/screenshots/solar/phone-lake.jpg) | [![手机课程列表](docs/screenshots/solar/phone-teacher.jpg)](docs/screenshots/solar/phone-teacher.jpg) | [![手机助手确认卡](docs/screenshots/solar/mobile-ai.jpg)](docs/screenshots/solar/mobile-ai.jpg) |
+
+以上截图来自正式前端的 Chromium 构建预览，使用模拟接口展示不同场次和角色。点击图片可查看原图。正式应用从 [frontend](frontend/) 启动，需连接后端。[早期离线原型](prototypes/solar-wind/) 仅用于设计对照。
 
 [技术栈](#技术栈) · [系统架构](#系统架构) · [安装与运行](#安装与运行) · [课堂演示](#课堂演示) · [组卷实验](#组卷实验) · [交卷与阅卷](#交卷与阅卷) · [AI 能力与数据边界](#ai-能力与数据边界) · [测试与复现](#测试与复现)
 
@@ -183,7 +169,7 @@ python3 scripts/dev.py ui
 | 5. 教师签认 | 收卷后在 `/teach/grading` 查看原文和采分点，独立输入分数，完成签认后公布 | 未处理完有效答卷和缺考记录时，服务端拒绝公布 |
 | 6. 反馈与复习 | 教师在 `/teach/results` 查看试题表现，学生在 `/study/results` 查分，再到 `/study/review` 重练错题 | 例题中单选 0 分、简答 5 分，公布成绩为 5/10。重练不改原考成绩 |
 
-演示脚本见 [grading.spec.ts](frontend/e2e/grading.spec.ts)。若课堂没有网络，直接用上方截图讲解。作答页是另一场四题测验，成绩分析与错题页才对应这份两题示例。
+演示脚本见 [grading.spec.ts](frontend/e2e/grading.spec.ts)。若课堂没有网络，直接用上方截图讲解。上方截图使用独立样例，课堂流程和分数以此处的两题测验为准。
 
 ## 组卷实验
 

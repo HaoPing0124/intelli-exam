@@ -1344,7 +1344,7 @@ table.data input:focus {
 
 @media (max-width: 1180px) {
   .ie-asym {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .ie-vpanel {
     position: static;
@@ -1549,7 +1549,9 @@ a.vp-action:active,
 }
 
 .ie-asym {
-  grid-template-columns: minmax(0, 1fr) clamp(356px, 22vw, 430px) !important;
+  @media (min-width: 1181px) {
+    grid-template-columns: minmax(0, 1fr) clamp(356px, 22vw, 430px);
+  }
   gap: 22px !important;
   align-items: stretch !important;
   flex: 1;
@@ -1569,7 +1571,9 @@ a.vp-action:active,
 }
 
 .ie-vpanel {
-  min-height: calc(100dvh - 196px) !important;
+  @media (min-width: 1181px) {
+    min-height: calc(100dvh - 196px);
+  }
   padding: 26px 24px !important;
 }
 

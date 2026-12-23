@@ -123,6 +123,14 @@ function action(e: StudentExam) {
 </script>
 <template>
   <div>
+    <section class="solar-summary">
+      <div>
+        <small>学习空间</small>
+        <h2>你好，{{auth.profile?.displayName}}</h2>
+        <p>待开始 {{ tests.filter(e=>category(e)==='scheduled').length }} 场 · 请按场次时区准时参加</p>
+      </div>
+      <div class="solar-count"><b>{{loading && !tests.length?'—':tests.filter(e=>category(e)==='active').length}}</b><small>进行中</small></div>
+    </section>
     <div class="heading">
       <div>
         <h1>我的考试</h1>

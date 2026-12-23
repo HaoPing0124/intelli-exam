@@ -5,6 +5,7 @@ import 'element-plus/dist/index.css'
 import './styles/base.css'
 import './styles/design-tokens.css'
 import './styles/work.css'
+import './styles/solar.css'
 import App from './App.vue'
 import { router } from './router'
 createApp(App).use(createPinia()).use(router).mount('#app')
