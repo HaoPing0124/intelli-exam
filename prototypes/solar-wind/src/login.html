@@ -1,0 +1,70 @@
+<main id="gate" aria-label="智考云登录">
+ <div class="lobby-sky" aria-hidden="true"></div>
+ <div id="frame">
+  <div class="lobby-lake" aria-hidden="true">
+   <div id="lakePhoto"></div>
+   <canvas id="currents"></canvas>
+   <div class="shore-shade"></div>
+  </div>
+  <div class="lobby-glow" aria-hidden="true">
+   <div class="aura">
+    <canvas id="spectrum"></canvas>
+    <div class="lenses"></div>
+   </div>
+  </div>
+  <header class="lobby-bar">
+   <button type="button" id="gateBrand" aria-label="Solar Wind · 智考云，重播开场" title="重播开场">
+    @headerLogo
+   </button>
+   <nav class="scenes" aria-label="登录页风格">
+    <i aria-hidden="true"></i>
+    <button type="button" data-place="lake" aria-pressed="true" aria-label="方案 A，湖畔"><span data-draw="hills"></span>湖畔</button>
+    <button type="button" data-place="glow" aria-pressed="false" aria-label="方案 B，流光"><span data-draw="beam"></span>流光</button>
+   </nav>
+   <div class="lobby-tools">
+    <button id="motion" type="button" aria-label="暂停动效" title="暂停动效"><span data-draw="pause"></span></button>
+    <button class="top-login" data-open type="button">登录<span data-draw="ne"></span></button>
+   </div>
+  </header>
+  <section class="lobby-copy">
+   <div class="byline" aria-label="教师工作台"><span class="book-icon" data-draw="cap"></span> 教师工作台</div>
+   <h1><span class="line1">从出题到阅卷<span class="comma">，</span></span><span class="line2">都在智考云<span class="fullstop">。</span></span></h1>
+   <p class="gate-note"><span>安排考试、批阅答卷，</span><span>了解每个班级的学习进展。</span></p>
+   <div class="lobby-actions">
+    <button type="button" class="lobby-primary" data-open>账号登录<span data-draw="arrow"></span></button>
+    <button type="button" class="lobby-secondary" data-enter="home"><span data-draw="play"></span>免登录体验</button>
+   </div>
+  </section>
+  <div class="lobby-links" aria-label="试用工作台功能">
+   <button type="button" data-enter="schedule"><span data-draw="date"></span><span><b>考试日历</b><small>按课程和班级安排考试</small></span><span data-draw="ne"></span></button>
+   <button type="button" data-enter="marking"><span data-draw="edit"></span><span><b>答卷批阅</b><small>对照评分标准逐题给分</small></span><span data-draw="ne"></span></button>
+   <button type="button" data-enter="analytics"><span data-draw="chart"></span><span><b>学情分析</b><small>查看成绩趋势与分布</small></span><span data-draw="ne"></span></button>
+  </div>
+  <button class="window-sample" type="button" aria-label="进入智考云演示工作台" data-enter="home">
+   <picture class="sample-glass"><source media="(max-width: 650px) and (min-height: 451px)" srcset="@asset(pocket.webp)"><img id="sampleImage" aria-hidden="true" alt="" draggable="false" width="1440" height="900" src="@asset(workspace.webp)"></picture>
+  </button>
+ </div>
+</main>
+<dialog id="auth" aria-labelledby="authHeading" aria-describedby="authNote">
+ <form id="access" autocomplete="off" method="dialog" novalidate>
+  <button type="button" class="auth-close" aria-label="关闭登录" title="关闭" data-draw="close"></button>
+  <div class="welcome-icon" aria-hidden="true"></div>
+  <h2 id="authHeading">登录智考云</h2>
+  <p id="authNote">仅供本地体验，请使用演示账号。</p>
+  <div class="login-row">
+   <label for="accessId">账号</label>
+   <div class="input-shell"><span data-draw="person"></span><input id="accessId" autocomplete="off" type="text" placeholder="输入演示账号" maxlength="48" spellcheck="false" autocapitalize="none" required></div>
+  </div>
+  <div class="login-row">
+   <label for="accessCode">密码</label>
+   <div class="input-shell"><span data-draw="lock"></span><input id="accessCode" autocomplete="off" type="password" placeholder="输入演示密码" maxlength="64" required>
+   <button type="button" id="peek" aria-label="显示密码" aria-pressed="false" data-draw="eye"></button></div>
+  </div>
+  <div class="login-hint">
+   <p role="alert" id="accessError"></p>
+   <button type="button" id="fillDemo">填入演示账号<span data-draw="down"></span></button>
+  </div>
+  <button id="logIn" type="submit"><span>登录工作台</span><span data-draw="arrow"></span></button>
+  <button class="login-skip" type="button" data-enter="home">免登录体验<span data-draw="ne"></span></button>
+ </form>
+</dialog>

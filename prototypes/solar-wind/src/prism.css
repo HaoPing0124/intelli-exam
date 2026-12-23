@@ -1,0 +1,107 @@
+/* The cyan and coral scene inherits the workspace geometry and its transitions. */
+.swatches{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.swatch.prism{background:linear-gradient(124deg,#048db8 10%,#efa9a1 52%,#be2665 62%,#0d5892 87%)}
+.swatch.prism i{background:linear-gradient(115deg,#037cae 5%,#ff8584 52%,#133167 77%,#37accc)}
+.swatch.prism:after{background:linear-gradient(white 0 68%,#91e1f2 69% 100%)}
+@media(max-width:440px){.swatches{gap:7px}.swatch{height:54px}.swatch i{left:16%}.swatches button b{font-size:11px}}
+body[data-palette=prism]{
+ --ink:#0b2942;
+ --sub:#39556a;
+ --muted:#537086;
+ --obsidian:#0a2a46;
+ --canvas:#e0f3fc;
+ --accent:#006190;
+ --rust:#03567c;
+ --sky:#ff7576;
+ --lime:#85e2f7;
+ --lime-soft:#d7f5ff;
+ --teal:#0085ac;
+ --glass:linear-gradient(126deg,#ffffffef 8%,#ffffffce 60%,#f2fcffb8);
+ --line:#163e5c1e;
+ --cast:0 10px 28px -16px #12659335,0 2px 5px #124e7105;
+ --series-current:#008ebd;
+ --series-previous:#d77782;
+ --grade-top:#0d385d;
+ --grade-high:#009ccd;
+ --grade-pass:#7fdfed;
+ --grade-low:#f17887;
+ --ribs:repeating-linear-gradient(90deg,#04184f16 0px,#01286b09 1px,#68b8e410 4px,#e7f9ff22 8px,#ffd9f915 12px,#86eff703 16px,#142c7a0b 18px,#02316619 20px);
+ --project-panel:radial-gradient(ellipse 29% 74% at 59% 54%,#ff9586 8%,#ff817f70 35%,transparent 66%),
+ radial-gradient(ellipse 45% 101% at 75% 36%,#041b4b 5%,#072956e6 24%,transparent 55%),
+ radial-gradient(ellipse 48% 75% at 53% 83%,#cc1e5f 8%,#84315a80 47%,transparent 72%),
+ radial-gradient(ellipse 71% 120% at 95% 120%,#ffe0cd 7%,#48b8d3 61%,transparent 72%),
+ linear-gradient(129deg,#02719f 0%,#068dba 30%,#06729e 57%,#00b7df 94%);
+}
+body[data-palette=prism] ::selection{background:#a2e7ff;color:#0d2b49}
+body[data-palette=prism] .scene{background:#58b5d1}
+body[data-palette=prism] .room{background:radial-gradient(ellipse 33% 59% at 50% 107%,#fff4e9 5%,#ffaf9c 57%,transparent 91%),
+ radial-gradient(ellipse 53% 42% at 59% 0%,#ffa692 6%,#f66986 33%,transparent 63%),
+ radial-gradient(ellipse 66% 79% at 80% 17%,#0a4782 8%,#078ab5 50%,transparent 74%),
+ linear-gradient(146deg,#078bc1 18%,#00729d 49%,#67cae1 71%,#ffe6db 95%);filter:none;opacity:1;mix-blend-mode:normal}
+body[data-palette=prism] .daylight{background:linear-gradient(111deg,#007dbb14,#d0f7ff26 44%,#bde4ff46 91%),var(--ribs);opacity:.75}
+body[data-palette=prism] #workspace{background:linear-gradient(125deg,#e3f7ffde,#fcfdffdf 53%,#e4f5ffbc);box-shadow:inset 0 0 0 1px #fffb,inset 0 2px 3px #fffa,0 24px 60px -22px #052a5263}
+body[data-palette=prism] .rail{color:#204a66;background:linear-gradient(150deg,#eafdfff5,#ecf8ffce 42%,#e2f9ffb3);box-shadow:inset 0 0 0 1px #ffffffc7,inset 0 2px 0 #ffffff87,0 16px 34px -10px #13537444}
+body[data-palette=prism] .brand-project rect:first-child{fill:#0c2844}
+body[data-palette=prism] .brand-project rect:nth-child(4){fill:#ff857e}
+body[data-palette=prism] :is(.selection,.dock-select){background:linear-gradient(143deg,#123c63,#092239);box-shadow:0 8px 18px -6px #10385976,inset 0 1px 0 #fff3}
+body[data-palette=prism] .unread{background:#f56970}
+body[data-palette=prism] .badge{background:#ff867e;border-color:#f5636d99;box-shadow:0 3px 7px #f45d6044}
+body[data-palette=prism] .expanded .badge{color:#351828;background:#ffb4a9}
+body[data-palette=prism] .profile-pic i{background:#08bddd}
+body[data-palette=prism] .orb{color:white;background:#0c91bf;box-shadow:0 5px 16px -4px #106e956b}
+body[data-palette=prism] .orb i{background:radial-gradient(ellipse at 65% 29%,#8defff 6%,transparent 44%),conic-gradient(#155389,#ff9f8d,#ff4674,#116aab,#42caee,#154078)}
+body[data-palette=prism] #desk .top .ink{color:white;background:#0c2d49;box-shadow:0 7px 16px -5px #13324f5c,inset 0 1px 1px #fff6}
+body[data-palette=prism] .focus-card{background:var(--project-panel);box-shadow:0 20px 39px -20px #143f6c89,inset 0 0 0 1px #fffa;isolation:isolate}
+body[data-palette=prism] .coral:before{background:radial-gradient(ellipse 10% 43% at 54% 43%,#ffa88a 7%,#ff8193e6 26%,transparent 73%),radial-gradient(ellipse 16% 40% at 60% 55%,#cb1156c7,transparent 67%);transform-origin:center;animation:roseLight 14s ease-in-out infinite alternate}
+@keyframes roseLight{from{transform:translate(-3%,4%) rotate(11deg)}to{transform:translate(5%,-3%) rotate(-7deg)}}
+body[data-palette=prism] :is(.focus-card,.mark-summary):after{position:absolute;content:"";pointer-events:none;inset:0;z-index:-1;background:linear-gradient(104deg,#002f5e40 5%,#092c5740 27%,transparent 54%,#082c6417 83%,transparent 99%),var(--ribs)}
+body[data-palette=prism] .focus-card .waves{opacity:.22}
+body[data-palette=prism] .focus-card .live{background:#0028495c;box-shadow:inset 0 0 0 1px #fffa}
+body[data-palette=prism] .focus-card .live i{background:#ffa89a}
+body[data-palette=prism] .orbit{background:radial-gradient(circle,#072653a1,transparent 66%)}
+body[data-palette=prism] #arcInk stop:first-child{stop-color:#ffdfcf}
+body[data-palette=prism] #arcInk stop:last-child{stop-color:#fff}
+body[data-palette=prism] .arc{filter:drop-shadow(0 0 5px #ffc29544)}
+body[data-palette=prism] .gauge .tip{fill:#103149}
+body[data-palette=prism] .outline{background:#00254336;box-shadow:inset 0 0 0 1px #fffb}
+body[data-palette=prism] .calendar{background:linear-gradient(124deg,#ffffffbe,#d6f1ff83 55%,#f8faffae)}
+body[data-palette=prism] .day-bg,body[data-palette=prism] .month-cell[aria-pressed=true]{background:linear-gradient(140deg,#0879ae,#025679);box-shadow:inset 0 0 0 1px #fff5,0 6px 14px -5px #135da968}
+body[data-palette=prism] :is(.day,.month-cell)[aria-pressed=true]{color:white}
+body[data-palette=prism] :is(.day,.month-cell) i{background:#1294ba}
+body[data-palette=prism] :is(.day,.month-cell)[aria-pressed=true] i{background:#ffb29e}
+body[data-palette=prism] .event-label:before{background:#199fc4}
+body[data-palette=prism] .event em,body[data-palette=prism] .tag,body[data-palette=prism] .delta{color:#03597d;background:#def5ff}
+body[data-palette=prism] .spark{color:#1594bd}
+body[data-palette=prism] .metric:nth-child(2) .spark{color:#049fa9}
+body[data-palette=prism] .metric:nth-child(4) .spark{color:#386eae}
+body[data-palette=prism] .metric.coral{background:radial-gradient(ellipse at 82% 102%,#ffa69b87,transparent 58%),linear-gradient(140deg,#fff6f3,#ffe2de 48%,#ffc7bf);color:#3d2134;box-shadow:var(--card-edge),0 14px 31px -21px #c66b8066}
+body[data-palette=prism] .metric.coral:before{animation:none;background:linear-gradient(176deg,#fff7,transparent)}
+body[data-palette=prism] .metric.coral .delta{color:#8a3447;background:#fff9}
+body[data-palette=prism] .metric.coral .metric-foot small{color:#764152}
+body[data-palette=prism] .metric.coral .spark{color:#ca455e}
+body[data-palette=prism] .metric.coral .sparkpoint{stroke:#fff1eb}
+body[data-palette=prism] #fadeCurve stop{stop-color:#31b3dd}
+body[data-palette=prism] .rank-list button i:after{background:linear-gradient(96deg,#19b4ce,#2479ac)}
+body[data-palette=prism] .mark-summary span i{background:#ffb5a9}
+body[data-palette=prism] .item-card{background:radial-gradient(80% 90% at 100% 0,#cffaffce,transparent),var(--glass)}
+body[data-palette=prism] .item-card:nth-child(3n+2){background:radial-gradient(80% 90% at 100% 0,#dcebf9bf,transparent),var(--glass)}
+body[data-palette=prism] .item-card:nth-child(3n){background:radial-gradient(80% 90% at 100% 0,#ffe3dddc,transparent),var(--glass)}
+body[data-palette=prism] :is(.item-card,.shortcut) .ico-bubble{color:#164d72}
+body[data-palette=prism] .marks input:checked+span{background:#036a9b;color:#fff;box-shadow:0 4px 9px #0a639739}
+body[data-palette=prism] #sheet{background:linear-gradient(142deg,#fffffff9,#e9f5fff7);color:var(--ink)}
+body[data-palette=prism] #iris{background:radial-gradient(circle farthest-corner at 50% var(--focal,50%),transparent calc(var(--lens,15%) - 16%),#0c263cfa var(--lens,15%))}
+@media(max-width:780px){
+ body[data-palette=prism] #workspace{background:linear-gradient(160deg,#e7f9ffde,#edf6ffcc 51%,#f4fbffe3)}
+ body[data-palette=prism] .dock button[aria-current] svg{color:white}
+}
+@media(max-width:660px){
+ body[data-palette=prism] .metrics .metric{background:none;box-shadow:none}
+ body[data-palette=prism] .metrics .metric.coral .headline-number{color:#b13050}
+ body[data-palette=prism] .shortcuts .shortcut .ico-bubble{color:#005d85;background:linear-gradient(145deg,#effcff,#afe8ff)}
+ body[data-palette=prism] .shortcuts .shortcut:nth-child(3n+2) .ico-bubble{color:#055196;background:linear-gradient(145deg,#ecf6ff,#afd0ef)}
+ body[data-palette=prism] .shortcuts .shortcut:nth-child(3n) .ico-bubble{color:#963946;background:linear-gradient(145deg,#fff8f2,#ffc7bf)}
+}
+@media(hover:hover){
+ body[data-palette=prism] #desk .top .ink:hover{background:#114268;box-shadow:0 8px 19px -6px #082c5180}
+ body[data-palette=prism] :is(.day,.month-cell)[aria-pressed=false]:hover{background:#0d91ba1c}
+}
