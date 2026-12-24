@@ -768,3 +768,67 @@ body.reduce .rise{transform:none;opacity:1}
 body.reduce .portrait-image{transform:none;scale:1}
 body.reduce .metric:hover,body.reduce button{transform:none;scale:1}
 @media (pointer:coarse){.meter:after{content:"";position:absolute;inset:-10%;border-radius:50%}.portrait:before{content:"";position:absolute;inset:-7px;border-radius:50%}}
+
+
+/* === Complete Subpage & Calendar Switching Animations === */
+.entering .collection.subpage,
+.entering .grade-board.subpage,
+.entering #monthView.subpage {
+  animation: none;
+}
+.entering .item-card {
+  animation: inCard .66s var(--air) calc(.08s + var(--i, 0) * 52ms) backwards;
+}
+.entering .item-card .ico-bubble {
+  animation: push .48s var(--spring) calc(.18s + var(--i, 0) * 52ms) backwards;
+}
+.entering .grade-board .mark-summary {
+  animation: inCard .72s var(--air) .06s backwards;
+}
+.entering .grade-board .mark-summary .belt {
+  animation: roll 1.25s cubic-bezier(.17,.64,.19,1) calc(.22s + var(--wait, 0ms)) backwards;
+}
+.entering .grade-board .list-panel {
+  animation: inCard .72s var(--air) .18s backwards;
+}
+.entering .list-panel.subpage {
+  animation: inCard .68s var(--air) .1s backwards;
+}
+.entering .lined-list > button,
+.lined-list.switching > button {
+  animation: slide .52s var(--air) calc(.14s + var(--i, 0) * 38ms) backwards;
+}
+.lined-list.switching > button {
+  animation-delay: calc(var(--i, 0) * 32ms);
+}
+.entering #monthView .month {
+  animation: inCard .68s var(--air) .08s backwards;
+}
+.entering #monthView .schedule-list {
+  animation: inCard .72s var(--air) .18s backwards;
+}
+.entering #monthView .month-cell {
+  animation: push .42s var(--air) calc(.12s + var(--i, 0) * 10ms) backwards;
+}
+.entering #monthView .cal-title {
+  animation: sharpen .56s var(--air) .24s backwards;
+}
+.entering .events .no-event,
+.switching .no-event {
+  animation: slide .48s var(--air) .08s backwards;
+}
+.entering .ranking {
+  animation: inCard .72s var(--air) .26s backwards;
+}
+.entering .breakdown {
+  animation: inCard .72s var(--air) .34s backwards;
+}
+.entering .rank-list button {
+  animation: slide .52s var(--air) calc(.32s + var(--i, 0) * 55ms) backwards;
+}
+.entering .rank-list button i:after {
+  animation: grow .95s var(--air) calc(.42s + var(--i, 0) * 65ms) backwards;
+}
+.entering .panel-heading {
+  animation: sharpen .52s var(--air) .14s backwards;
+}

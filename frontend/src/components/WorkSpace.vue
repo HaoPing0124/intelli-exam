@@ -1,15 +1,5 @@
 <script setup lang="ts">
-import {
-  computed,
-  defineAsyncComponent,
-  provide,
-  shallowRef,
-  ref,
-  onMounted,
-  onBeforeUnmount,
-  watch,
-  type Component,
-} from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef, type Component, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   PhSquaresFour,
@@ -32,6 +22,7 @@ import {
   PhFirstAidKit,
   PhCpu,
   PhX,
+  PhCaretRight,
 } from '@phosphor-icons/vue'
 import { ElDrawer } from 'element-plus'
 import { useAuth, type Profile } from '../stores/auth'
@@ -42,7 +33,7 @@ import BrandMark from './BrandMark.vue'
 import UserAvatar from './UserAvatar.vue'
 import PagerNav from './PagerNav.vue'
 import { coursePage, type CoursePage } from '../api/assistant'
-const AssistantDrawer = defineAsyncComponent(() => import('./AssistantDrawer.vue'))
+import UnifiedAiModal from './UnifiedAiModal.vue'
 provide(coursePage, shallowRef<CoursePage>())
 const props = defineProps<{ profile: Profile }>()
 const auth = useAuth(),
@@ -71,7 +62,30 @@ const icons: Record<string, Component> = {
   'ai.study': PhSparkle,
 }
 const open = ref(false)
+const railExpanded = ref(false)
+const railAnimating = ref(false)
+const wsEntering = ref(true)
+let railAnimTimer: ReturnType<typeof setTimeout> | undefined
+let enterTimer: ReturnType<typeof setTimeout> | undefined
+function setRailExpanded(next: boolean) {
+  if (railExpanded.value === next) return
+  railAnimating.value = true
+  railExpanded.value = next
+  if (railAnimTimer) clearTimeout(railAnimTimer)
+  railAnimTimer = setTimeout(() => {
+    railAnimating.value = false
+  }, 340)
+}
+function expandRailOnNav() {
+  if (!railExpanded.value) setRailExpanded(true)
+}
+const unifiedAiRef = ref<{ open: () => void | Promise<void> }>()
 const links = computed(() => props.profile.menus.filter((m) => available(m.route)))
+
+function triggerAiOrb() {
+  expandRailOnNav()
+  void unifiedAiRef.value?.open()
+}
 
 // Group rail icons with subtle horizontal dividers
 const groupOrder: Record<string, number> = {
@@ -128,6 +142,7 @@ watch(
     document.title = title.value + ' · 智考云'
     switching.value = true
     if (switchTimer) clearTimeout(switchTimer)
+  if (railAnimTimer) clearTimeout(railAnimTimer)
     switchTimer = setTimeout(() => {
       switching.value = false
     }, 340)
@@ -163,10 +178,15 @@ onMounted(() => {
   void load()
   updateBar()
   window.addEventListener('scroll', updateBar, { passive: true })
+  enterTimer = setTimeout(() => {
+    wsEntering.value = false
+  }, 850)
 })
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', updateBar)
   if (switchTimer) clearTimeout(switchTimer)
+  if (railAnimTimer) clearTimeout(railAnimTimer)
+  if (enterTimer) clearTimeout(enterTimer)
 })
 async function mark(n: Notice) {
   if (!n.readAt)
@@ -177,16 +197,46 @@ async function mark(n: Notice) {
 }
 </script>
 <template>
-  <div class="workspace">
+  <div class="workspace" :class="{ 'rail-expanded': railExpanded, 'rail-animating': railAnimating, 'ws-entering': wsEntering }">
     <div class="route-loader" :class="{ active: switching }" aria-hidden="true" />
     <button v-if="open" class="scrim" aria-label="收起导航" @click="open = false"></button>
-    <!-- Pure Icon Rail with right-side hover Tooltip & divider grouping -->
-    <aside class="side" :class="{ expanded: open }">
-      <RouterLink class="wordmark rail-item" :to="homeOf(profile)" aria-label="智考云首页">
+
+    <!-- Solar Wind Frosted Floating Icon Rail -->
+    <aside class="side" :class="{ expanded: open || railExpanded }">
+      <button
+        type="button"
+        class="rail-expand"
+        :aria-label="railExpanded ? '收起导航栏' : '展开导航栏'"
+        :aria-expanded="railExpanded"
+        @click="setRailExpanded(!railExpanded)"
+      >
+        <PhCaretRight :size="12" weight="bold" />
+      </button>
+
+      <RouterLink class="wordmark rail-item" :to="homeOf(profile)" aria-label="智考云首页" @click="expandRailOnNav">
         <BrandMark icon-only />
+        <span class="rail-brand-text">
+          <b>智考云</b>
+          <small>{{ area }}</small>
+        </span>
         <span class="rail-tip" role="tooltip">智考云 · {{ area }}</span>
       </RouterLink>
-      <div class="side-caption">{{ area }}</div>
+
+      <!-- Iridescent AI Orb (Solar Wind signature) -->
+      <button
+        type="button"
+        class="solar-orb-btn rail-item"
+        aria-label="AI 智能助手"
+        @click="triggerAiOrb"
+      >
+        <span class="solar-orb" aria-hidden="true">
+          <i></i>
+          <PhSparkle :size="16" weight="fill" />
+        </span>
+        <span class="rail-label">AI 助手</span>
+        <span class="rail-tip" role="tooltip">AI 智能助手</span>
+      </button>
+
       <nav aria-label="快捷图标导航">
         <template v-for="(group, gi) in groupedLinks" :key="`g-${gi}`">
           <span v-if="gi > 0" class="rail-divider" role="separator" aria-hidden="true" />
@@ -197,6 +247,7 @@ async function mark(n: Notice) {
             :aria-label="link.name"
             class="rail-item"
             :class="{ active: active === link.route }"
+            @click="expandRailOnNav"
           >
             <component
               :is="icons[link.code] || PhBookOpen"
@@ -210,7 +261,7 @@ async function mark(n: Notice) {
       </nav>
       <div class="identity">
         <span class="rail-divider" role="separator" aria-hidden="true" />
-        <RouterLink to="/profile" class="rail-item" aria-label="个人中心">
+        <RouterLink to="/profile" class="rail-item" aria-label="个人中心" @click="expandRailOnNav">
           <UserAvatar :kind="profile.kind" :size="36" :name="profile.displayName" />
           <span class="id-text">
             <b>{{ profile.displayName }}</b>
@@ -220,32 +271,22 @@ async function mark(n: Notice) {
         </RouterLink>
         <button class="icon rail-item" aria-label="退出登录" @click="logout">
           <PhSignOut :size="19" />
+          <span class="rail-label">退出登录</span>
           <span class="rail-tip" role="tooltip">退出登录</span>
         </button>
       </div>
     </aside>
 
+    <!-- Floating Frosted Glass Stage -->
     <div class="stage">
       <header class="topbar" :class="{ scrolled }">
         <button class="icon toggle" aria-label="打开导航" @click="open = !open">
           <component :is="open ? PhX : PhList" :size="20" />
         </button>
-        <nav class="top-pills" aria-label="主导航">
-          <RouterLink
-            v-for="link in links"
-            :key="`top-${link.code}`"
-            :to="link.route"
-            class="top-pill"
-            :class="{ active: active === link.route }"
-          >
-            <component
-              :is="icons[link.code] || PhBookOpen"
-              :weight="active === link.route ? 'fill' : 'regular'"
-              :size="15"
-            />
-            <span>{{ link.name }}</span>
-          </RouterLink>
-        </nav>
+        <div class="stage-title-bar">
+          <h1 :key="route.path" class="stage-page-title">{{ title }}</h1>
+          <div id="ie-scope-slot" class="stage-scope-slot" />
+        </div>
         <div class="top-right">
           <span class="crumb-chip">{{ profile.institution }}</span>
           <button
@@ -267,12 +308,6 @@ async function mark(n: Notice) {
           </RouterLink>
         </div>
       </header>
-
-      <!-- Synced Giant Page Title + inline Scope Selector slot -->
-      <div class="stage-title-bar">
-        <h1 :key="route.path" class="stage-page-title">{{ title }}</h1>
-        <div id="ie-scope-slot" class="stage-scope-slot" />
-      </div>
 
       <main class="page">
         <Transition name="ie-skel-fade">
@@ -312,16 +347,7 @@ async function mark(n: Notice) {
       </main>
     </div>
 
-    <AssistantDrawer
-      v-if="
-        profile.kind === 'TEACHER' &&
-        auth.has('ai.teach') &&
-        auth.has('assistant.write') &&
-        auth.has('course.manage')
-      "
-      :key="profile.id"
-      :uid="profile.id"
-    />
+    <UnifiedAiModal ref="unifiedAiRef" :key="profile.id" :profile="profile" />
     <ElDrawer v-model="drawer" title="通知" size="min(100%,420px)">
       <div v-if="!notes?.total" class="empty">{{ busy ? '正在读取…' : '暂无通知' }}</div>
       <button class="note" v-for="n in notes?.items" :key="n.id" @click="mark(n)">

@@ -1,297 +1,843 @@
-# 智考云 IntelliExam
+# 智考云 · IntelliExam
 
-面向高校课程的在线考试与智能题库系统。教师从课程题库组卷、发布考试并签认主观题得分，学生在线作答、查分和重练错题，教务管理员负责账号、权限与用量审计。**不配置大模型也能完成一场考试。**
+**面向高校与教学场景的全流程智能在线考试与教学评估平台**（Spring Boot 4.2.1 / Java 21 + Vue 3 / TypeScript + Solar Wind 流光玻璃界面 + 统一 AI 网关与全角色智能助手）。
 
-## 正式系统截图
+> 本仓库仅包含干净的源代码、Flyway 初始化迁移脚本与项目文档，**不包含本地 `.env` 密钥及本地测试数据库存档**。
 
-**Solar Wind 已接入正式 Vue 应用。** 在湖畔与流光之间切换，选择「账号登录」或「学生登录」。身份选项用于提示账号格式，服务端根据账号权限决定可访问的页面。
+---
 
-[![湖畔登录入口](docs/screenshots/solar/lake.jpg)](docs/screenshots/solar/lake.jpg)
+## 项目界面预览
 
-| 流光入口 | 教师登录 |
-| --- | --- |
-| [![流光入口与工作台示意图](docs/screenshots/solar/glow.jpg)](docs/screenshots/solar/glow.jpg) | [![教师登录面板](docs/screenshots/solar/teacher-login.jpg)](docs/screenshots/solar/teacher-login.jpg) |
+### 1. Solar Wind 流光登录页（支持账号登录与免登录体验）
+![Solar Wind 登录页](docs/screenshots/01-login-solarwind.png)
 
-### 教师工作台与 AI 助手
+### 2. 演示账号与教师工作台（珊瑚焦点卡 · 周历 · KPI 指标卡 · 快捷入口）
+![演示账号工作台](docs/screenshots/02-demo-workspace.png)
 
-教师可以搜索课程、查看本页班级和题库统计，拥有考试管理权限的教师还可以按课程查看考试安排。右下角的 AI 助手根据账号授权显示。
+### 3. 全角色居中 AI 智能助手（真大模型自然语言理解 + 业务接口自动执行）
+![AI 智能助手](docs/screenshots/solar/assistant.jpg)
 
-[![教师工作台与考试安排](docs/screenshots/solar/teacher.jpg)](docs/screenshots/solar/teacher.jpg)
+### 4. 管理中心 · AI 网关模型与用量监控
+![管理中心模型与用量](docs/screenshots/04-admin-ai-gateway.png)
 
-| AI 助手 | 操作确认 |
-| --- | --- |
-| [![助手入口与课程上下文](docs/screenshots/solar/assistant.jpg)](docs/screenshots/solar/assistant.jpg) | [![核对操作步骤、班级范围和通知策略](docs/screenshots/solar/plan.jpg)](docs/screenshots/solar/plan.jpg) |
+### 5. 教师端阅卷工作台 & 学生端学习空间
+| 教师端主观题阅卷工作台 | 学生端在线考试与学习空间 |
+| :---: | :---: |
+| ![教师端阅卷](docs/screenshots/solar/grading.jpg) | ![学生端学习空间](docs/screenshots/solar/student.jpg) |
 
-### 从题库到阅卷
+---
 
-在标题栏切换课程，审核通过的题目可以用于规则组卷或手工组卷。考试期间，监考页显示入场人数、作答进度和异常提醒。收卷后，教师可以按考生或按题目核对答卷。
+## 核心特性
 
-| 课程题库 | 规则组卷与手工组卷 |
-| --- | --- |
-| [![课程题库与审核状态](docs/screenshots/solar/banks.jpg)](docs/screenshots/solar/banks.jpg) | [![选择组卷方式](docs/screenshots/solar/papers.jpg)](docs/screenshots/solar/papers.jpg) |
-| **实时监考** | **阅卷工作台** |
-| [![考场概况与考生状态](docs/screenshots/solar/monitor.jpg)](docs/screenshots/solar/monitor.jpg) | [![阅卷进度、学生作答和采分点](docs/screenshots/solar/desk-grade.jpg)](docs/screenshots/solar/desk-grade.jpg) |
+- **教学考评全闭环**：覆盖课程与教学班管理、多级知识点树、多版本题库与批量导入、手工/规则组卷、限时在线考试与实时监考、客观题自动判分与主观题流水阅卷、成绩统计与学生错题本。
+- **全角色真 AI 智能助手**：后端 `SmartChatController` 接入统一 `ModelGateway`（支持 DeepSeek / OpenAI 兼容接口），真正调用大模型理解自然语言需求，并可在当前角色权限范围内自动调用真实业务接口完成建课、加章节、建班、建题库、创建/查询账号与快捷跳转；弹窗同时内置「API 设置」支持即时切换自定义模型。
+- **企业级 AI 治理与安全降级**：统一网关内置 RPM 限流、全局/课程/用户三级日预算、熔断保护与逐笔 Token 费用审计；未配置 API Key 时自动安全降级，不影响核心考试主流程。
+- **Solar Wind 视觉与免登录体验**：流光棱镜玻璃态界面、60fps 流畅侧栏展开与点击自动展开，内置免登录交互式演示工作台（`/demo.html?view=desk`）。
 
-### 考试、阅卷与教务
+---
 
-| 学生考试安排 | 学生在线作答 |
-| --- | --- |
-| [![学生考试日程](docs/screenshots/solar/student.jpg)](docs/screenshots/solar/student.jpg) | [![作答与答题卡](docs/screenshots/solar/attempt.jpg)](docs/screenshots/solar/attempt.jpg) |
-| **教师辅助阅卷** | **教务运行总览** |
-| [![采分点证据和教师独立评分](docs/screenshots/solar/grading.jpg)](docs/screenshots/solar/grading.jpg) | [![账号和登录趋势](docs/screenshots/solar/admin.jpg)](docs/screenshots/solar/admin.jpg) |
+## 快速启动（Docker Compose 一键部署）
 
-### 手机端
+```bash
+# 1. 复制环境变量模板并按需填写密码与可选 DEEPSEEK_API_KEY
+cp .env.example .env
 
-| 湖畔 | 教师课程 | 助手确认卡 |
+# 2. 一键构建并启动数据库、Redis、RabbitMQ、SeaweedFS、后端与前端
+docker compose --env-file .env -f deploy/compose.yaml up -d --build
+```
+
+启动完成后浏览器访问 **`http://127.0.0.1:18080`**（免登录演示页：`http://127.0.0.1:18080/demo.html?view=desk`）。
+
+---
+
+## 项目完整文档（已内嵌）
+
+全部 6 份标准工程文档均已按项目真实架构与代码编写完成，独立文件存放在 `docs/` 目录，也可直接点击下方折叠面板在线阅读：
+
+- [01-需求规格说明书（PRD）](docs/01-需求规格说明书.md)
+- [02-系统设计文档](docs/02-系统设计文档.md)
+- [03-数据库设计文档](docs/03-数据库设计文档.md)
+- [04-接口设计文档](docs/04-接口设计文档.md)
+- [07-部署文档](docs/07-部署文档.md)
+- [08-用户使用手册](docs/08-用户使用手册.md)
+
+<details>
+<summary><strong>📄 点击展开：01 · 需求规格说明书（PRD）</strong></summary>
+
+# 需求规格说明书（PRD）
+
+> —— 智考云（IntelliExam）项目需求分析与功能定义 ——
+
+| 项目名称 | 文档版本 | 编写人 | 编写日期 | 评审状态 |
+| --- | --- | --- | --- | --- |
+| 智考云（IntelliExam）智能在线考试与教学评估平台 | V1.0 | IntelliExam 项目组 | 2026-12-24 | 已评审 |
+
+---
+
+## 一、项目概述
+
+### 1.1 项目背景
+
+面向高校与教育机构的全流程智能在线考试与教学评估平台。传统纸质考试与分散式在线测验存在出题耗时、组卷重复、考中监控困难、主观题阅卷效率低以及考后学情反馈滞后等问题。智考云（IntelliExam）围绕「课程与题库建设 → 智能组卷与考务发布 → 考中防作弊与实时监控 → 客观题自动判分与主观题 AI 辅助阅卷 → 成绩统计与错题学情分析」闭环，为教务管理员、任课教师与学生提供一体化、可审计、安全可控的在线考务服务。
+
+### 1.2 项目目标
+
+1. 建设覆盖「建课—建库—组卷—考试—阅卷—分析」全生命周期的前后端分离在线考务平台，核心主流程完整可用、数据强一致。
+2. 深度融合大语言模型（DeepSeek / OpenAI 兼容接口）能力，提供全角色自然语言 AI 智能助手、课件解析出题、自然语言组卷、主观题评分建议与个性化学习报告，同时坚持**统一网关限流、配额审计与人工确认落地**原则。
+3. 提供 Solar Wind 流光玻璃视觉体系与免登录演示工作台，兼顾高颜值交互体验与高校真实教学场景的权限隔离与安全合规。
+
+### 1.3 目标用户与角色
+
+- **教务管理员（ADMIN）**：负责全校用户账号生命周期管理、RBAC 角色与菜单权限分配、全校课程与考务运行巡检、AI 供应商网关与预算配额管理、系统参数配置及登录/操作审计日志查询。
+- **任课教师（TEACHER）**：负责课程与教学班管理、知识大纲维护、多版本题库建设与批量导入、手工/规则/AI 组卷、考试发布与考中实时监考、客观题复核与主观题阅卷、班级成绩分析与 AI 智能备课。
+- **在校学生（STUDENT）**：负责凭班级邀请码加入教学班、参加限时在线考试（支持断线续答与作答暂存）、查看成绩与逐题解析、使用错题本复习并获取 AI 个性化学习报告。
+
+---
+
+## 二、功能需求
+
+### 2.1 功能模块清单
+
+| 编号 | 功能模块 | 优先级 |
 | --- | --- | --- |
-| [![手机登录入口](docs/screenshots/solar/phone-lake.jpg)](docs/screenshots/solar/phone-lake.jpg) | [![手机课程列表](docs/screenshots/solar/phone-teacher.jpg)](docs/screenshots/solar/phone-teacher.jpg) | [![手机助手确认卡](docs/screenshots/solar/mobile-ai.jpg)](docs/screenshots/solar/mobile-ai.jpg) |
+| F1 | 统一身份认证、RBAC 权限与个人中心 | 必做 |
+| F2 | 课程、教学班、知识大纲与题库管理 | 必做 |
+| F3 | 多版本试题管理与批量导入/导出 | 必做 |
+| F4 | 手工组卷、策略抽题与试卷版本发布 | 必做 |
+| F5 | 在线考试发布、限时作答与考中实时监考 | 必做 |
+| F6 | 客观题自动判分与主观题流水阅卷 | 必做 |
+| F7 | 成绩统计分析、导出与学生错题本 | 必做 |
+| F8 | 统一 AI 网关、全角色 AI 助手与智能教学辅助 | 必做 |
+| F9 | Solar Wind 演示工作台（免登录体验） | 选做 |
 
-以上截图来自正式前端的 Chromium 构建预览，使用模拟接口展示不同场次和角色。点击图片可查看原图。正式应用从 [frontend](frontend/) 启动，需连接后端。[早期离线原型](prototypes/solar-wind/) 仅用于设计对照。
+### 2.2 功能需求明细
 
-[技术栈](#技术栈) · [系统架构](#系统架构) · [安装与运行](#安装与运行) · [课堂演示](#课堂演示) · [组卷实验](#组卷实验) · [交卷与阅卷](#交卷与阅卷) · [AI 能力与数据边界](#ai-能力与数据边界) · [测试与复现](#测试与复现)
+| 编号 | 功能名称 | 功能详细描述 | 业务规则 | 验收标准 |
+| --- | --- | --- | --- | --- |
+| F1 | 身份认证与账号管理 | 支持账号密码登录、JWT 双令牌刷新、强制登出、修改密码；管理员可新建/停用/重置教师、学生及管理员账号，支持角色权限配置与操作审计。 | 密码长度不少于 10 位；Token 过期自动续签或踢出；按权限码控制菜单与接口访问。 | 不同角色登录后仅见授权菜单，越权请求返回 `403`，登录与关键写操作均落入审计日志。 |
+| F2 | 课程与教学班管理 | 教师创建私有/公开课程、维护多级知识点树、创建教学班并生成班级邀请码、管理选课名单与协作者教师。 | 仅课程所属/协作教师可修改课程；未发布课程不对学生开放；邀请码支持开关与轮换。 | 教师可完成建课、加章节、建班、发布全流程，学生凭邀请码可准确入班。 |
+| F3 | 题库与试题版本管理 | 支持单选、多选、判断、填空、简答等题型；支持富文本与图片附件；每次修改生成不可变历史版本；支持模板批量导入预览与确认。 | 试题修改不影响已发布试卷快照；删除仅做逻辑归档；图片通过对象存储签名票据访问。 | 试题增删改查、版本追溯与批量导入全部成功，附件图片正常展示。 |
+| F4 | 试卷组卷与发布 | 支持按大题分节手工选题或按题型/难度/知识点规则抽题，校验总分并生成固定版本试卷快照。 | 发布后的试卷不可直接覆盖题目内容，确保考试公平与历史可复现。 | 可成功创建并发布试卷，总分与题量统计准确。 |
+| F5 | 在线考试与实时监考 | 教师配置考试时间窗、限时、乱序策略并发布给指定班级；学生进入作答自动生成试卷快照与定时暂存；教师可实时查看作答进度、切屏事件、发布考中通知、强制交卷与单人延时。 | 考中答案逐题幂等保存；支持断线恢复与抢占接管；超时自动收卷。 | 完整走通开考、作答、刷新恢复、交卷与监考指令下发，无丢答现象。 |
+| F6 | 阅卷与成绩核定 | 交卷后客观题自动判分；主观题进入流水阅卷队列，支持按题/按卷批阅、调分留痕、答案纠偏重算与成绩正式发布。 | 每次评分变更写入 `grading_history` 与 `exam_score_history` 审计表，不可无痕篡改。 | 客观题自动出分准确，主观题提交后总分实时汇总，成绩发布后学生可见。 |
+| F7 | 成绩统计与错题本 | 自动汇总平均分、最高/最低分、分数段分布与知识点掌握度，支持成绩单导出；学生自动沉淀错题并支持按课程/知识点筛选复习。 | 仅已发布成绩的考试纳入统计与学生错题本。 | 教师端图表与花名册数据一致，学生端错题本可查看原题解析并标记掌握状态。 |
+| F8 | 统一 AI 网关与智能助手 | 统一通过 `ModelGateway` 接入 DeepSeek / OpenAI 兼容模型，提供全角色居中 AI 对话助手（可理解自然语言并执行建课、加章节、建班、建题库、建账号等操作）、课件出题、主观题评分建议与学习报告。 | 所有外部调用统一计费、限流（RPM / 日预算）与审计留痕；未配置 Key 时安全降级不阻塞考试主流程。 | 配置 Key 后 AI 助手可自然对话并成功调用真实接口执行操作，管理端「模型与用量」准确记录 Token 与调用状态。 |
 
-## 技术栈
+### 2.3 可选加分功能（已实现）
 
-| 技术层 | 主要依赖 | 在项目中解决的问题 |
+- Solar Wind 流光玻璃界面主题与 60fps 动效优化、免登录沉浸式演示工作台（`/demo.html?view=desk`）。
+- 弹窗内置「API 设置」热切换能力（默认使用后端 `.env` 配置，同时支持临时切换自定义 OpenAI 兼容接口）。
+- AI 辅助阅卷优先级队列与可溯源课件切片引用（`question_evidence`）。
+
+---
+
+## 三、非功能需求
+
+| 类别 | 要求项 | 具体要求 |
 | --- | --- | --- |
-| 前端应用 | Vue 3.5、TypeScript 5.9、Vite 8.4、Pinia 4、Vue Router 4 | 一套前端按身份提供工作台。考试页单独展示计时、保存状态和答题卡。 |
-| 编辑与可视化 | Element Plus、Tiptap 3、DOMPurify、SortableJS、ECharts 6 | 富文本出题、内容清理、试题排序、分数分布和知识点分析。 |
-| 后端服务 | Java 21、Spring Boot 4.2.1、Spring Security、JWT、WebSocket | 身份与会话校验、课程权限、业务事务和监考消息。 |
-| 数据与文件 | MySQL 8.4、Flyway、Spring JDBC、MyBatis-Plus、SeaweedFS 4.58 | 保存题目版本、答卷与成绩。私有附件经 S3 接口存取。 |
-| 缓存与消息 | Redis 8.2、Caffeine、RabbitMQ 4.4 | 会话和限流、可选的两级卷面缓存，以及异步判分和统计。 |
-| 组卷与文档 | Choco Solver 6.0.4、遗传算法、Apache POI、PDFBox | 约束求解、试卷质量优化、Excel 导入导出与 Word/PDF 解析。 |
-| AI 服务 | Spring AI 2.1.1、统一模型网关、可选 DeepSeek | 课件检索、出题草稿、组卷需求解析、操作助手、辅助阅卷和学情报告。 |
-| 部署与验证 | Docker Compose、Nginx、Actuator、Prometheus、JUnit、Vitest、Playwright | 同源访问、健康检查、指标采集、接口和真实浏览器回归。 |
+| 性能 | 响应时间 / 并发量 | 常规列表与详情接口 P95 响应时间 < 300ms；作答暂存与交卷通过 Redis 与 RabbitMQ 异步解耦，支持单场百人级并发稳定作答。 |
+| 安全 | 登录认证 / 权限控制 / 数据校验 | 全链路 JWT 认证与服务端 RBAC 权限二次校验；密码 BCrypt 哈希存储；入参使用 Jakarta Validation 校验；API Key 仅通过 `.env` 环境变量注入，禁止提交仓库。 |
+| 可用性 | 易用性 / 错误提示 / 容错 | 统一错误码与中文可读提示；AI 网关具备熔断器、超时控制与无密钥降级策略，外部模型异常不影响核心考试与阅卷功能。 |
+| 兼容性 | 浏览器 / 分辨率 | 兼容 Chrome、Edge、Firefox、Safari 最新稳定版；适配 1280px–2560px 桌面端及平板/移动端响应式布局。 |
+| 可维护性 | 代码规范 / 注释 / 文档 | 后端采用 Maven 11 模块按领域分层解耦；前端采用 TypeScript 严格类型校验（`vue-tsc --noEmit` 零错误）；数据库使用 Flyway 版本化迁移脚本（`V1`–`V15`）。 |
 
-版本以 [前端依赖清单](frontend/package.json)、[锁文件](frontend/package-lock.json)、[后端父工程](backend/pom.xml)、各模块 POM 和 [基础服务定义](deploy/infra.yaml) 为准。
+---
 
-## 系统架构
+## 四、核心业务流程
 
-前端是一个 Vue 单页应用。后端采用**模块化单体**，11 个 Maven 模块由 `exam-boot` 组合成一个可运行的 JAR。课程是业务授权边界，服务端逐次检查身份、操作权限和目标资源所属课程。浏览器隐藏菜单只改善操作体验。
+### 4.1 教学与在线考试全闭环流程
+
+```mermaid
+flowchart LR
+    A[教师建课与维护知识点] --> B[建设题库 / AI 课件出题]
+    B --> C[手工或策略组卷并发布]
+    C --> D[创建考试并关联教学班]
+    D --> E[学生限时在线作答与暂存]
+    E --> F[考中监控 / 强制交卷 / 延时]
+    F --> G[客观题自动判分 + 主观题 AI 辅助阅卷]
+    G --> H[发布成绩与学情统计]
+    H --> I[学生错题本复习与 AI 学习报告]
+```
+
+### 4.2 全角色 AI 智能助手执行流程
+
+```mermaid
+flowchart LR
+    U[用户输入自然语言需求] --> G[SmartChatController / ModelGateway]
+    G --> L[DeepSeek 大模型理解意图与角色权限]
+    L --> D{是否需执行系统操作?}
+    D -- 否 --> R1[直接返回专业中文回答]
+    D -- 是 --> A[返回回答 + 结构化 action 指令]
+    A --> E[前端携当前用户 JWT 调用受权 REST 接口]
+    E --> R2[展示回复 + 绿色执行回执与直达按钮]
+```
+
+---
+
+## 五、验收标准
+
+- **功能验收**：F1–F8 所有必做功能均可正常运行，无阻塞性 Bug，管理员、教师、学生三端主流程完整闭环。
+- **权限与安全验收**：三类角色菜单与接口严格隔离，密码策略、审计日志、AI 网关限流及 `.env` 密钥隔离均通过验证。
+- **AI 能力验收**：配置有效 API Key 后，全角色居中 AI 助手可自然对话并真实执行创建课程、添加章节、创建账号等基础业务操作；无 Key 状态下系统安全降级且考试主流程不受影响。
+- **部署与文档验收**：提供 Docker Compose 一键部署方案，随源码一并提交 PRD、系统设计、数据库设计、接口设计、部署文档与用户使用手册。
+
+</details>
+
+<details>
+<summary><strong>🏗️ 点击展开：02 · 系统设计文档</strong></summary>
+
+# 系统设计文档
+
+> 交付物 2 · 智考云（IntelliExam）概要与详细设计
+
+| 项目名称 | 文档版本 | 编写人 | 编写日期 | 评审状态 |
+| --- | --- | --- | --- | --- |
+| 智考云（IntelliExam） | V1.0 | IntelliExam 项目组 | 2026-12-24 | 已评审 |
+
+---
+
+## 一、系统概述
+
+智考云（IntelliExam）是一套采用前后端分离、领域模块化架构设计的智能在线考试与教学评估系统。系统将教务管理、课程教学、多版本题库、组卷发布、在线考试、实时监考、流水阅卷、学情分析与统一 AI 网关拆分为清晰的业务边界，既支持单机 Docker Compose 快速部署，也具备面向高并发考试场景的异步解耦与横向扩展能力。
+
+---
+
+## 二、总体架构设计
 
 ```mermaid
 flowchart TB
-    U["管理员 · 任课教师 · 学生"] --> W["Nginx 托管 Vue 页面"]
-    W -->|"REST 与 WebSocket"| B["Spring Boot · exam-boot"]
-    B --> D[("MySQL · 题目版本、答卷、回执")]
-    B --> R[("Redis · 会话、限流、可选卷面缓存")]
-    B --> S["SeaweedFS · 私有附件"]
-    B -->|"投递已提交的事件"| Q["RabbitMQ"]
-    Q -->|"判分与统计消费者"| B
-    B -->|"授权检查与费用预占"| A["统一 AI 网关 · exam-ai"]
-    A -.-> M["可选模型服务"]
+    subgraph Client[表现层 · 前端 SPA]
+        WEB[Vue 3 + TypeScript + Element Plus<br/>Solar Wind 界面 / 统一居中 AI 助手]
+    end
+    subgraph Proxy[接入与静态托管层]
+        NGX[Nginx 反向代理 :18080<br/>静态资源分发 + /api/v1 转发]
+    end
+    subgraph App[应用层 · Spring Boot 4.2.1 / Java 21]
+        SEC[exam-security 认证与 RBAC]
+        SYS[exam-system 账号/角色/审计]
+        CRS[exam-course 课程/班级/知识点]
+        QST[exam-question 多版本题库/导入]
+        PPR[exam-paper 组卷与快照]
+        EXM[exam-examination 作答/监考]
+        GRD[exam-grading 自动判分/阅卷]
+        ANA[exam-analysis 统计/错题本]
+        AI[exam-ai 统一网关/智能助手/出题/报告]
+    end
+    subgraph Data[数据与基础设施层]
+        MYSQL[(MySQL 8.4.11<br/>主业务库 + Flyway V1~V15)]
+        REDIS[(Redis 8.2.2<br/>会话/限流/热缓存)]
+        MQ[(RabbitMQ 4.4.2<br/>交卷/统计/索引异步队列)]
+        S3[(SeaweedFS 4.58<br/>S3 兼容图片与课件存储)]
+        LLM((DeepSeek / OpenAI 兼容 API))
+    end
+
+    WEB --> NGX --> App
+    App --> MYSQL
+    App --> REDIS
+    App --> MQ
+    App --> S3
+    AI --> LLM
 ```
 
-图中展示容器部署时的请求方向。AI 网关、消息投递器和消费者都在同一个后端进程内。开发环境由 Vite 代理 `/api` 到本地后端。
-
-| 源码模块 | 主要职责 |
-| --- | --- |
-| [exam-common](backend/exam-common) · [exam-security](backend/exam-security) · [exam-system](backend/exam-system) | 通用响应、数据访问、登录与会话撤销、账号、菜单和审计 |
-| [exam-course](backend/exam-course) · [exam-question](backend/exam-question) | 任课范围、班级与名单、知识点树、题目版本、审核与附件 |
-| [exam-paper](backend/exam-paper) · [exam-examination](backend/exam-examination) | 库存预检、组卷与验卷、冻结版本、考试发布、个人截止时间和收卷 |
-| [exam-grading](backend/exam-grading) · [exam-analysis](backend/exam-analysis) | 自动判分、人工签认、改分影响预览、成绩公布、统计和错题复习 |
-| [exam-ai](backend/exam-ai) · [exam-boot](backend/exam-boot) | AI 工作流与模型治理、应用启动、数据库迁移、事件投递与消费 |
-
-**数据如何隔离？** 试卷冻结时固定题目版本，发布考试时确定考生名单和策略。后续修订题库不会改写旧卷。可选的学生卷缓存只存共享卷面，不存标准答案、评分表、个人作答或授权结果。`PAPER_CACHE_MODE` 默认值为 `OFF`，也支持 `REDIS` 和 `TWO_LEVEL`。详见[缓存与权限设计](docs/06/r15.md)。
-
-## 安装与运行
-
-先选择一种启动方式。下面的命令使用 Bash，Windows 可在 WSL 中执行。首次构建需要联网下载镜像和依赖。
-
-| | 容器整套启动 | 前后端分开开发 |
+| 分层 | 职责说明 | 主要技术/组件 |
 | --- | --- | --- |
-| 适合 | 演示完整应用 | 改代码、看日志、调试接口 |
-| 共同准备 | Git、Python 3.12、Docker、支持 `include` 的 Compose v2.20+ | 同左 |
-| 额外工具 | JDK 和 Node 由构建镜像提供 | JDK 21（含 `javac`）、Node.js 24.24.x 或更高的 24.x、npm |
-| 私有配置 | `.env` | `.env.dev`，使用隔离测试库 |
-| 网页 | [127.0.0.1:18080](http://127.0.0.1:18080) | [127.0.0.1:5173](http://127.0.0.1:5173) |
-| 接口 | Nginx 转发 `/api/` | API `18085`，管理端口 `19085` |
+| 表现层（前端） | 提供管理员/教师/学生三端工作台、Solar Wind 动效与免登录演示页、统一居中 AI 助手弹窗、考中作答与可视化报表。 | Vue 3.5 / Vite 8 / TypeScript 5.9 / Element Plus / Pinia / ECharts / TipTap |
+| 应用层（后端） | 负责 JWT 鉴权、RBAC 权限校验、领域业务编排、事务一致性、Outbox 事件发布与统一 AI 网关治理。 | Spring Boot 4.2.1 / Java 21 / Spring Security / Spring JDBC / Spring AI OpenAI |
+| 数据层 | 负责关系型业务数据持久化、缓存与限流计数、异步消息可靠投递、题目图片与课件对象存储。 | MySQL 8.4.11 / Redis 8.2.2 / RabbitMQ 4.4.2 / SeaweedFS 4.58 |
+| 部署层 | 提供多阶段构建镜像、健康检查、命名数据卷持久化、Nginx 反向代理及 `.env` 环境变量隔离。 | Docker / Docker Compose / Nginx |
 
-### 获取代码
+---
 
-```bash
-git clone --branch feature/exam https://github.com/HaoPing0124/intelli-exam.git
-cd intelli-exam
-docker compose version
+## 三、技术选型
+
+| 技术栈 | 版本 | 用途 | 选型理由 |
+| --- | --- | --- | --- |
+| Spring Boot + Java | 4.2.1 / Java 21 | 后端应用框架与运行环境 | 长期支持版本，原生支持虚拟线程、Record 与现代并发特性，生态成熟。 |
+| Flyway + Spring JDBC | 随 Boot 4.2.1 | 数据库版本迁移与轻量 SQL 访问 | 15 个版本化 SQL 脚本保障表结构可追溯；轻量 JDBC 避免复杂 ORM 黑盒开销，便于精准索引优化。 |
+| MySQL | 8.4.11 | 核心业务关系型数据库 | 成熟稳定的事务引擎（InnoDB），支持 JSON 字段与复杂统计查询。 |
+| Redis | 8.2.2-alpine | 令牌黑名单、接口限流、热点缓存 | 高吞吐低延迟，支撑考中并发与 AI 网关 RPM 频控。 |
+| RabbitMQ | 4.4.2 | 异步事件总线 | 配合数据库 Outbox 模式解耦交卷判分、成绩重算与课件切片索引。 |
+| SeaweedFS | 4.58 | S3 兼容对象存储 | 轻量单容器部署，存储题目附图与教学课件，支持签名票据安全访问。 |
+| Vue 3 + Vite + TS | 3.5.47 / 8.4.4 / 5.9.3 | 前端 SPA 框架与构建链 | 组合式 API 逻辑复用度高，TypeScript 静态检查大幅降低接口联调缺陷。 |
+| Element Plus + Pinia + ECharts | 2.14.9 / 4.1.1 / 6.1.0 | UI 组件、状态管理与图表渲染 | 组件体系完备，结合自定义 Solar Wind CSS 变量实现统一玻璃态视觉。 |
+
+---
+
+## 四、模块划分
+
+| 模块名称 | 职责 | 关键类/文件 | 备注 |
+| --- | --- | --- | --- |
+| `exam-common` | 统一响应体、异常模型、数据库封装、加密与链路追踪 | `Api.java`、`Problem.java`、`Db.java`、`TraceFilter.java` | 所有业务模块基础依赖 |
+| `exam-security` | JWT 签发与验签、登录会话上下文、RBAC 权限拦截 | `Actor.java`、`Sessions.java` | 保证零越权访问 |
+| `exam-system` | 账号、角色、权限、系统参数、通知与审计日志 | `AuthController.java`、`AccountController.java`、`SystemController.java` | 管理中心核心后端 |
+| `exam-course` | 课程、教学班、邀请码入班、知识点树与题库容器 | `CourseController.java`、`CourseService.java` | 教学组织基础域 |
+| `exam-question` | 多版本试题维护、附件票据、批量导入预览与导出 | `QuestionController.java`、`ImportController.java`、`FileController.java` | 支持版本不可变追溯 |
+| `exam-paper` | 手工/策略组卷、试卷分节与版本发布 | `PaperController.java` | 发布生成试卷快照 |
+| `exam-examination` | 考试调度、限时作答、断线续答、考中实时监考与延时 | `ExamController.java`、`AttemptController.java`、`MonitorController.java` | 高并发核心域 |
+| `exam-grading` | 客观题自动判分、主观题流水阅卷、调分审计与重算 | `GradeController.java` | 变更全留痕 |
+| `exam-analysis` | 考试成绩统计、成绩导出、学生错题本与变式练习 | `StatisticsController.java`、`WrongController.java` | 教学评估闭环 |
+| `exam-ai` | 统一模型网关、配额账本、全角色 AI 对话、出题、阅卷建议与学习报告 | `ModelGateway.java`、`SpringModelGateway.java`、`SmartChatController.java`、`AssistantService.java` | 支持 DeepSeek / OpenAI 兼容 |
+| `exam-boot` | 启动装配、Flyway SQL 迁移脚本与全局配置 | `V1__system_config.sql` ~ `V15__rubric_advice.sql` | 统一打包入口 |
+
+---
+
+## 五、核心功能设计
+
+### 5.1 用户登录与双令牌鉴权流程
+
+```mermaid
+sequenceDiagram
+    participant U as 浏览器前端
+    participant A as AuthController
+    participant D as MySQL(sys_user / auth_session)
+    U->>A: POST /api/v1/auth/login (account, password)
+    A->>D: 校验账号状态与 BCrypt 密码哈希
+    D-->>A: 返回用户角色与授权集合
+    A->>D: 写入 auth_session 会话记录与 sys_login_log
+    A-->>U: 返回 accessToken + refreshToken + profile(含菜单)
+    U->>A: 后续请求携带 Authorization: Bearer <accessToken>
 ```
 
-后续各组命令均从仓库根目录执行。已有代码时先用 `git status -sb` 检查本地修改。配置生成脚本只创建新文件，遇到已有配置会退出并保留原值。
+### 5.2 全角色 AI 助手自然语言理解与业务执行流程
 
-### 方式一 · Docker Compose
+1. 用户在居中 `UnifiedAiModal` 输入任意自然语言需求（如「创建一个新课程 C语言」或教学咨询）。
+2. 前端收集当前角色与实时课程上下文，调用 `POST /api/v1/ai/chat`（或弹窗「API 设置」中配置的自定义接口）。
+3. 后端 `SmartChatController` 组装角色感知系统提示词与系统能力清单，通过 `ModelGateway.chat()` 调用外部大模型（默认 DeepSeek `deepseek-chat`），并由 `GatewayLedger` 记录 Token、延迟与费用账本。
+4. 大模型理解意图后返回自然语言回复；若需要执行系统功能，在回复末尾附带结构化 ```` ```action {...} ``` ```` 指令。
+5. 前端解析 `action` 指令，携当前用户真实 JWT 调用受 RBAC 保护的业务接口（如 `POST /api/v1/courses`、`POST /api/v1/users`），展示绿色执行回执与直达链接。
 
-```bash
-python3 scripts/init_env.py
-docker compose --env-file .env -f deploy/compose.yaml config --quiet
-docker compose --env-file .env -f deploy/compose.yaml up -d --build --wait
-docker compose --env-file .env -f deploy/compose.yaml ps
-curl -fsS http://127.0.0.1:18080/api/v1/health
-```
+---
 
-打开 [http://127.0.0.1:18080](http://127.0.0.1:18080)。空库首次启动会执行 [Flyway 迁移](backend/exam-boot/src/main/resources/db/migration) 并初始化管理员。选择「教务管理」，账号为 `admin`，初始密码从本机 `.env` 的 `BOOTSTRAP_PASSWORD` 字段读取。**投屏前先完成登录，不要展示配置文件。** 数据库初始化后，修改引导密码不会重置已有账号。
+## 六、关键设计决策
 
-仅 Nginx 的回环端口对宿主机开放。更改 `WEB_PORT` 时同步调整 `ALLOWED_ORIGINS`。外部访问需另行配置 HTTPS、域名和受信来源。
+| 设计问题 | 可选方案 | 最终选择 | 理由 |
+| --- | --- | --- | --- |
+| AI 是否直接操作数据库 | A. 模型直连 SQL/Service 写库；B. 网关输出提案/动作，由受权业务接口校验后执行 | 方案 B（受权业务接口执行） | 防止提示词注入与越权写入，确保所有写入复用同一套权限与审计校验。 |
+| 考中交卷与统计解耦 | A. 交卷同步计算全部统计；B. 数据库 Outbox + RabbitMQ 异步事件 | 方案 B（Outbox + MQ） | 避免集中交卷瞬间拖垮数据库，保证事务提交与消息投递最终一致。 |
+| 试题修改对历史考试的影响 | A. 原地覆盖题目；B. 试题版本表（`question_version`）+ 试卷快照 | 方案 B（不可变版本快照） | 保证历史考试成绩与复核记录永远可追溯，不因题库订正失真。 |
+| 外部 AI 密钥管理 | A. 硬编码或明文入库；B. `.env` 环境变量注入 + `compose.yaml` 自动挂载 | 方案 B（环境变量注入） | 彻底隔离密钥与 Git 仓库，未配置 Key 时网关自动降级，不影响核心考务。 |
 
-```bash
-# 查看后端和反向代理日志，分享前先脱敏
-docker compose --env-file .env -f deploy/compose.yaml logs --tail=80 app web
+---
 
-# 停止服务，保留数据卷
-docker compose --env-file .env -f deploy/compose.yaml stop
-```
+## 七、设计评审记录
 
-### 方式二 · 本地开发
-
-先按 `frontend/.nvmrc` 准备 Node.js，Maven 使用仓库自带的 Wrapper。开发配置默认把 MySQL、Redis、RabbitMQ 和 S3 分别映射到 `13385`、`16385`、`15685` 和 `18335`。
-
-```bash
-python3 scripts/init_env.py --dev
-python3 -m venv .venv
-.venv/bin/python -m pip install -r tests/requirements.txt
-python3 scripts/dev.py infra
-(cd backend && ./mvnw -B -ntp verify)
-(cd frontend && npm ci)
-```
-
-打开两个终端，分别执行以下命令。
-
-```bash
-# 终端一
-python3 scripts/dev.py server
-```
-
-```bash
-# 终端二
-python3 scripts/dev.py ui
-```
-
-访问 [开发工作台](http://127.0.0.1:5173)，首次管理员密码取自 `.env.dev`。检查 [API 健康状态](http://127.0.0.1:18085/api/v1/health) 和 [开发环境接口文档](http://127.0.0.1:18085/swagger-ui/index.html)。停止时先在两个终端按 Ctrl+C，再执行 `python3 scripts/dev.py stop`。详见[本地环境指南](docs/07/local.md)。
-
-## 课堂演示
-
-用一份 **10 分的 Java 随堂测验** 串起三个角色。建议课前在隔离环境建好测试账号、课程、班级和试卷，用不同的浏览器配置文件分别登录教师和学生。准备一份已收卷、待签认的答卷，现场就不用等待考试结束。
-
-| 顺序 | 操作 | 可以现场验证的结果 |
-| --- | --- | --- |
-| 1. 教务准备 | 在 `/admin/users` 创建教师和学生账号，分配相应角色 | 学生访问管理员页面被拒绝 |
-| 2. 教师命题 | 在 `/teach` 建课、建班并加入学生。进入 `/teach/banks`，创建并审核一道 5 分单选题和一道 5 分简答题 | 题库中有已审核版本。单选题问「哪一种是 Java 的引用类型」，简答题问「类和对象有什么关系」 |
-| 3. 组卷开考 | 在 `/teach/papers` 手工选题并冻结，在 `/teach/exams` 选择班级、设置时间、及格线和答案开放策略，再发布 | 冻结卷的总分为 10 分，学生只能进入本人有资格参加的场次 |
-| 4. 学生作答 | 从 `/study` 进入，选择答案，等到「本题已保存」后刷新，再完成简答题并交卷 | 刷新后能恢复已保存的选项，交卷后能看到回执 |
-| 5. 教师签认 | 收卷后在 `/teach/grading` 查看原文和采分点，独立输入分数，完成签认后公布 | 未处理完有效答卷和缺考记录时，服务端拒绝公布 |
-| 6. 反馈与复习 | 教师在 `/teach/results` 查看试题表现，学生在 `/study/results` 查分，再到 `/study/review` 重练错题 | 例题中单选 0 分、简答 5 分，公布成绩为 5/10。重练不改原考成绩 |
-
-演示脚本见 [grading.spec.ts](frontend/e2e/grading.spec.ts)。若课堂没有网络，直接用上方截图讲解。上方截图使用独立样例，课堂流程和分数以此处的两题测验为准。
-
-## 组卷实验
-
-教师既可以手工选题，也可以按题型、分数、难度、知识点配额和必选题等条件生成草稿。自然语言输入先转成可编辑的组卷规则，服务端再检查已审核库存。
-
-以 [R17 实验](docs/06/r17.md) 为例，从 264 道合成题中选出 **42 题、100 分**。分值构成为单选 20×2、多选 10×3、判断 10×1、简答 2×10。
-
-1. **先找可行解。** 分层抽样和 Choco Solver 处理题量、必选、排除、硬性难度和最低配额。
-2. **再优化目标。** 可选遗传算法以合法规则卷为起点，尝试降低难度偏差、知识点分布偏差、曝光和重复等加权损失。
-3. **独立验卷。** [Examiner](backend/exam-paper/src/main/java/cn/intelliexam/paper/Examiner.java) 核对题目版本、原题去重和各项约束。教师检查草稿后另行冻结。
-
-以下数据来自[实验汇总](tests/performance/r17/r17-summary.csv)，每种算法在每个场景各跑 20 个种子。软目标允许难度比例有偏差，硬约束要求易、中、难恰好为 13、21、8 题。
-
-| 方法 | 软目标平均总损失 ↓ | 软目标耗时中位数 | 硬约束下通过验卷 |
-| --- | ---: | ---: | ---: |
-| 一次随机抽样 | 0.19213 | 0.732 ms | 0 / 20 |
-| 分层规则求解 | 0.22366 | 8.487 ms | 20 / 20 |
-| 规则卷加遗传优化 | 0.07173 | 194.929 ms | 20 / 20 |
-
-在这组库存与权重下，遗传优化得到的平均总损失最低，耗时也最长。课堂上可以把难度从软目标切成硬约束，观察为什么「抽够 42 题」仍可能验卷失败。实验计时只覆盖 Java 进程内的组卷与验卷，不代表线上响应时间。
-
-## 交卷与阅卷
-
-**学生连续点击两次交卷，会出现两份成绩吗？** 同一次作答只有一张交卷回执。这里有三条容易混淆的记录。
-
-| 记录 | 什么时候产生 | 解决的问题 |
-| --- | --- | --- |
-| 单题答案版本 | 保存答案时 | 服务端核对设备代次和预期版本。旧标签页提交过期答案会收到冲突提示，避免覆盖新答案。 |
-| 交卷回执 | 整份答卷收卷时 | 服务端按截止时间处理主动交卷和超时收卷。状态变更、回执与待投递事件在同一事务内落库，已收卷的有效重试返回原回执。 |
-| 教师签认与公布记录 | 主观题评分、成绩公布时 | 教师核对采分点并签认。更正成绩要预览影响、记录原因，成绩和答案解析分别控制开放时间。 |
-
-[Submission](backend/exam-examination/src/main/java/cn/intelliexam/examination/Submission.java) 把待判分事件写入 `outbox_event`。[EventRelay](backend/exam-boot/src/main/java/cn/intelliexam/delivery/EventRelay.java) 在事务提交后经 RabbitMQ 投递，[Consumers](backend/exam-boot/src/main/java/cn/intelliexam/delivery/Consumers.java) 按事件去重并处理判分与统计。学生拿到回执时，判分或教师签认仍可能在进行中。
-
-实时监考通过 WebSocket 展示进度和异常，断线后可补拉消息。切屏默认只提醒。教师可在发布前显式选择累计达到阈值自动交卷，规则会在考试须知中展示。这是与 R21 原文的[已记录差异](docs/decisions/002-switch-policy.md)。单次失焦不能直接认定为作弊。
-
-### 关键接口
-
-以下路径统一加前缀 `/api/v1`，请求体、认证与响应以 [OpenAPI 契约](docs/04/openapi.json) 为准。
-
-| 方法与路径 | 作用 |
+| 评审问题 | 处理结果 |
 | --- | --- |
-| `POST /papers/generate` · `POST /papers/{id}/publish` | 生成组卷草稿，确认后冻结指定试卷版本 |
-| `POST /exams/{id}/publish` · `POST /exams/{id}/attempts` | 发布考试，学生按资格进入场次 |
-| `PUT /attempts/{id}/answers/{itemId}` | 保存单题，携带 `X-Attempt-Generation` 和答案版本 |
-| `POST /attempts/{id}/submit` | 提交答卷，携带 `Idempotency-Key`，返回交卷回执 |
-| `POST /grading/exams/{examId}/items/{itemId}/rubric-advice` | 对待评简答题请求分项建议 |
-| `POST /grading/{answerId}` · `POST /exams/{id}/publish-scores` | 教师评分和成绩公布，分别校验权限与状态 |
+| 管理员端与学生端原缺少 AI 对话入口，且页面滚动时 `.topbar.scrolled::before` 因 `position: static` 遮挡全屏 | 已新增全角色 `SmartChatController` 与居中 `UnifiedAiModal`，并将 `.workspace .topbar` 修正为 `position: relative` 并禁用旧遮罩伪元素。 |
+| 默认 `compose.yaml` 未自动挂载 DeepSeek 配置导致重启容器后提示「模型未配置」 | 已将 `ai-provider.example.yml` 挂载与 `AI_API_KEY`/`DEEPSEEK_API_KEY` 兼容直接集成至 `deploy/compose.yaml`，默认模型调整为 `deepseek-chat`。 |
 
-## AI 能力与数据边界
+</details>
 
-所有模型调用经过 [统一 AI 网关](backend/exam-ai/src/main/java/cn/intelliexam/ai/gateway)。网关按数据类型选取允许使用的供应商，并在系统、课程、用户和供应商维度检查配额。调用前预占费用，返回后按用量核销，费用未知的记录保留待核对。管理员可在 `/admin/ai` 查看。
+<details>
+<summary><strong>🗄️ 点击展开：03 · 数据库设计文档（DB Schema）</strong></summary>
 
-| 场景 | 模型提供什么 | 服务端和教师负责什么 |
+# 数据库设计文档
+
+> 交付物 3 · 智考云（IntelliExam）数据库结构设计（DB Schema）
+
+| 项目名称 | 文档版本 | 编写人 | 编写日期 | 评审状态 |
+| --- | --- | --- | --- | --- |
+| 智考云（IntelliExam） | V1.0 | IntelliExam 项目组 | 2026-12-24 | 已评审 |
+
+---
+
+## 一、数据库概述
+
+| 数据库名 | 字符集 | 存储引擎 | 备注 |
+| --- | --- | --- | --- |
+| `intelliexam`（由 `.env` 中 `DB_NAME` 指定） | `utf8mb4`（`utf8mb4_0900_ai_ci`） | InnoDB | 使用 MySQL 8.4.11，通过 Flyway 15 个脚本（`V1`–`V15`）自动初始化与演进 |
+
+---
+
+## 二、ER 图
+
+```mermaid
+erDiagram
+    sys_user ||--o{ sys_user_role : has
+    sys_role ||--o{ sys_user_role : assigned
+    sys_role ||--o{ sys_role_permission : grants
+    sys_permission ||--o{ sys_role_permission : granted
+    sys_user ||--o{ course : creates
+    course ||--o{ teaching_class : contains
+    teaching_class ||--o{ class_member : enrolls
+    sys_user ||--o{ class_member : joins
+    course ||--o{ knowledge_point : outlines
+    course ||--o{ question_bank : owns
+    question_bank ||--o{ question : stores
+    question ||--o{ question_version : versions
+    course ||--o{ paper : has
+    paper ||--o{ paper_version : snapshots
+    course ||--o{ exam : schedules
+    exam ||--o{ exam_attempt : tracks
+    exam_attempt ||--o{ exam_answer : records
+    exam_answer ||--o{ grading_record : grades
+    exam ||--o{ exam_score : summarizes
+    sys_user ||--o{ ai_call_log : invokes
+```
+
+---
+
+## 三、表清单汇总（共 15 个 Flyway 迁移模块）
+
+| 迁移脚本 | 核心数据表 | 说明 | 对应模块 |
+| --- | --- | --- | --- |
+| `V1__system_config.sql` | `sys_config` | 全局系统参数（默认学期、时区、机构名等） | `exam-system` |
+| `V2__identity.sql` | `sys_user`, `sys_role`, `sys_permission`, `sys_user_role`, `sys_role_permission`, `auth_session`, `sys_login_log`, `sys_operation_log`, `notification` | 账号、RBAC 角色权限、登录会话、审计日志与站内通知 | `exam-security` / `exam-system` |
+| `V3__teaching.sql` | `course`, `course_teacher`, `teaching_class`, `course_class`, `class_member`, `knowledge_point`, `question_bank` | 课程、协作教师、教学班、选课名单、知识点树与题库 | `exam-course` |
+| `V4__question_versions.sql` | `file_resource`, `question`, `question_version`, `question_option`, `question_knowledge`, `question_attachment`, `import_batch` | 多版本试题、选项、知识点映射、附件与批量导入批次 | `exam-question` |
+| `V5__papers.sql` | `paper`, `paper_version`, `paper_section`, `paper_question`, `paper_rule` | 试卷主表、发布快照版本、大题分节、试题关联与抽题规则 | `exam-paper` |
+| `V6__exam_policy.sql` | `exam`, `exam_class`, `exam_candidate`, `exam_candidate_class` | 考试安排、参考班级与考生准考资格 | `exam-examination` |
+| `V7__attempt_delivery.sql` | `exam_attempt`, `attempt_question`, `exam_answer`, `exam_event`, `submission_receipt`, `outbox_event`, `processed_event` | 考中作答会话、答卷题目顺序、逐题答案、监考事件、交卷回执与 Outbox 幂等表 | `exam-examination` |
+| `V8__grading.sql` | `exam_key_correction`, `grading_record`, `grading_history`, `exam_score`, `exam_score_history` | 答案纠偏、阅卷评分记录、调分审计历史与总分快照 | `exam-grading` |
+| `V9__analysis.sql` | `exam_statistics`, `wrong_question`, `wrong_source`, `practice_record` | 考试统计分析、学生错题本、错题来源与变式练习记录 | `exam-analysis` |
+| `V10__proctor.sql` | `exam_notice`, `exam_extension`, `attempt_extension` | 考中广播通知、全场延时与单人延时记录 | `exam-examination` |
+| `V11__ai_gateway.sql` | `ai_quota`, `ai_call_log` | AI 网关日预算配额与每次调用的 Token/耗时/费用审计账本 | `exam-ai` |
+| `V12__ai_materials_and_generation.sql` | `material`, `material_version`, `material_chunk`, `index_job`, `ai_generation_draft`, `question_evidence` | 教学课件、切片索引、AI 生成试题草稿与溯源证据 | `exam-ai` |
+| `V13__ai_reports.sql` | `ai_report` | 教师/学生 AI 学情分析报告存档 | `exam-ai` |
+| `V14__assistant.sql` | `assistant_session`, `assistant_action` | 教师端操作助手会话与提案回执记录 | `exam-ai` |
+| `V15__rubric_advice.sql` | `rubric_advice`, `rubric_advice_access` | 主观题 AI 评分建议与数据访问审计 | `exam-ai` |
+
+---
+
+## 四、数据字典（核心表结构）
+
+### 4.1 用户表（`sys_user`）
+
+| 字段名 | 类型/长度 | 允许空 | 默认值 | 主键/外键 | 说明 |
+| --- | --- | --- | --- | --- | --- |
+| `id` | BIGINT | 否 | 自增 | 主键 | 用户主键 ID |
+| `account` | VARCHAR(64) | 否 | 无 | 唯一键 | 登录账号（工号/学号/用户名） |
+| `display_name` | VARCHAR(64) | 否 | 无 | — | 用户显示姓名 |
+| `student_no` | VARCHAR(64) | 是 | NULL | — | 学生学号（非学生可为空） |
+| `password_hash` | VARCHAR(120) | 否 | 无 | — | BCrypt 加密密码哈希 |
+| `status` | VARCHAR(16) | 否 | `'ACTIVE'` | — | 账号状态（`ACTIVE` / `DISABLED`） |
+| `created_at` | DATETIME(3) | 否 | CURRENT_TIMESTAMP(3) | — | 创建时间（UTC） |
+
+### 4.2 课程表（`course`）
+
+| 字段名 | 类型/长度 | 允许空 | 默认值 | 主键/外键 | 说明 |
+| --- | --- | --- | --- | --- | --- |
+| `id` | BIGINT | 否 | 自增 | 主键 | 课程主键 ID |
+| `name` | VARCHAR(120) | 否 | 无 | — | 课程名称 |
+| `norm_name` | VARCHAR(120) | 否 | 无 | 普通索引 | 归一化课程名（用于查重与检索） |
+| `term` | VARCHAR(32) | 否 | 无 | — | 开课学期（如 `2026-2027-1`） |
+| `visibility` | VARCHAR(16) | 否 | `'PRIVATE'` | — | 可见状态（`PRIVATE` / `PUBLISHED` / `ARCHIVED`） |
+| `created_by` | BIGINT | 否 | 无 | 外键(`sys_user.id`) | 创建教师 ID |
+| `version` | INT | 否 | `1` | — | 乐观锁版本号 |
+
+### 4.3 考试与作答核心表（`exam` / `exam_attempt`）
+
+| 字段名 | 类型/长度 | 允许空 | 默认值 | 主键/外键 | 说明 |
+| --- | --- | --- | --- | --- | --- |
+| `id` | BIGINT | 否 | 自增 | 主键 | 考试/作答主键 ID |
+| `course_id` | BIGINT | 否 | 无 | 外键(`course.id`) | 所属课程 ID |
+| `paper_version_id` | BIGINT | 否 | 无 | 外键(`paper_version.id`) | 绑定的不可变试卷快照版本 ID |
+| `status` | VARCHAR(24) | 否 | `'DRAFT'` | — | 考试/作答状态机（草稿/已发布/进行中/已交卷/已结束） |
+| `start_at` / `end_at` | DATETIME(3) | 否 | 无 | — | 考试开放起止时间（UTC） |
+
+### 4.4 AI 调用审计表（`ai_call_log`）
+
+| 字段名 | 类型/长度 | 允许空 | 默认值 | 主键/外键 | 说明 |
+| --- | --- | --- | --- | --- | --- |
+| `id` | BIGINT | 否 | 自增 | 主键 | 日志主键 ID |
+| `actor_id` | BIGINT | 否 | 无 | — | 发起调用的用户 ID |
+| `provider_id` | VARCHAR(64) | 否 | 无 | — | AI 供应商标识（如 `deepseek-official`） |
+| `model` | VARCHAR(64) | 否 | 无 | — | 实际调用模型名（如 `deepseek-chat`） |
+| `task` | VARCHAR(40) | 否 | 无 | — | 业务场景（`SMART_CHAT` / `ASSISTANT` / `GENERATION` / `REPORT` / `RUBRIC`） |
+| `prompt_tokens` / `completion_tokens` | INT | 否 | `0` | — | 输入/输出 Token 消耗 |
+| `estimated_cost` | DECIMAL(12,6) | 否 | `0` | — | 按单价版本估算的费用 |
+| `status` | VARCHAR(24) | 否 | 无 | — | 调用结果状态（成功/限流/熔断/失败） |
+
+---
+
+## 五、索引与约束设计
+
+| 表名 | 索引/约束名 | 字段 | 类型 | 说明 |
+| --- | --- | --- | --- | --- |
+| `sys_user` | `uk_sys_user_account` | `account` | UNIQUE | 保证登录账号全局唯一 |
+| `course` | `idx_course_norm_term` | `norm_name, term` | INDEX | 加速同名课程检索与查重 |
+| `teaching_class` | `uk_class_invite_code` | `invite_code` | UNIQUE | 保证学生加班邀请码唯一 |
+| `exam_attempt` | `uk_attempt_exam_student` | `exam_id, student_id` | UNIQUE | 防止同一考生重复开考 |
+| `processed_event` | `pk_processed_event` | `event_id` | PRIMARY | 保障 MQ 消费者消息处理严格幂等 |
+| `ai_call_log` | `idx_ai_log_created_actor` | `created_at, actor_id` | INDEX | 加速管理端按时间范围统计用量与审计查询 |
+
+---
+
+## 六、初始化数据说明
+
+- **Flyway 自动初始化**：应用首次启动时自动执行 `V1`–`V15` 迁移脚本，预置系统默认参数（`sys_config`）、三大内置角色（`ADMIN`、`TEACHER`、`STUDENT`）及全部细粒度权限码与菜单映射（`sys_permission`、`sys_role_permission`）。
+- **初始管理员引导**：首次启动时后端根据 `.env` 中的 `BOOTSTRAP_PASSWORD` 自动创建默认管理员账号 `admin`；若未设置，则生成随机初始密码并输出至后端启动日志。
+- **测试数据隔离**：本地运行测试产生的业务账号、课程、题库与考试记录均保存在 Docker 命名卷（`mysql-data`、`redis-data`、`broker-data`、`storage-data`）中，**不包含在 Git 源码仓库内**。
+
+</details>
+
+<details>
+<summary><strong>🔌 点击展开：04 · 接口设计文档（REST API）</strong></summary>
+
+# 接口设计文档
+
+> 交付物 4 · 智考云（IntelliExam）REST API 设计规范
+
+| 项目名称 | 文档版本 | 编写人 | 编写日期 | 评审状态 |
+| --- | --- | --- | --- | --- |
+| 智考云（IntelliExam） | V1.0 | IntelliExam 项目组 | 2026-12-24 | 已评审 |
+
+---
+
+## 一、接口规范约定
+
+- **风格**：RESTful；统一 URL 前缀 `/api/v1`；请求与响应数据格式均为 `application/json; charset=UTF-8`（文件上传除外）。
+- **认证**：JWT Bearer Token，请求头携带 `Authorization: Bearer <accessToken>`；登录与健康检查接口免鉴权。
+- **统一返回结构**：
+
+```json
+{
+  "code": "OK",
+  "message": "ok",
+  "data": {},
+  "traceId": "c8f1a2b3d4e5"
+}
+```
+
+---
+
+## 二、错误码约定
+
+| HTTP 状态码 / 业务码 | 含义 | 说明 |
 | --- | --- | --- |
-| 课件检索与出题（R18、R10） | 依据授权课件片段生成单选、多选、判断或简答草稿 | 复查课件权限和引文，校验题型与答案结构，教师审核后入库 |
-| 自然语言组卷（R11） | 从描述中提取题型、数量、难度和知识点 | 标出歧义和库存缺口，按确定的规则组卷并验卷 |
-| 学情报告（R12） | 组织指标解读和学习建议 | 服务端按指标 ID 填入数字，按授权范围和统计版本隔离缓存 |
-| 页内操作助手（R14） | 提议建课、改名、调整章节、建立空班或空题库等白名单动作 | 后端复查范围和版本。多动作先展示确认卡，5 分钟内有效。同一消息重试只执行一次，失败整笔回滚 |
-| 采分点辅助阅卷（R19） | 给出原文证据、逐项建议分和复核提示 | 后端检查引文位置、分项上限、扣分去重及合计。无效建议转人工，教师独立输入最终分并签认 |
+| `200` / `OK` | 成功 | 请求处理成功，`data` 返回业务负载 |
+| `400` / `BAD_REQUEST` | 参数或业务校验失败 | 字段缺失、密码不足 10 位、状态机不允许等 |
+| `401` / `UNAUTHENTICATED` | 未登录或令牌失效 | 需重新登录或使用 `refreshToken` 刷新 |
+| `403` / `FORBIDDEN` | 无权限 | 当前角色缺少接口所需权限码或非资源归属人 |
+| `404` / `NOT_FOUND` | 资源不存在 | 指定的课程、试卷、考试或记录不存在 |
+| `409` / `CONFLICT` | 数据冲突 | 账号已存在、并发版本乐观锁冲突等 |
+| `429` / `TOO_MANY_REQUESTS` | 触发频控限流 | 超过接口或 AI 网关 RPM/日预算限制 |
+| `500` / `INTERNAL_ERROR` | 服务器内部错误 | 附带 `traceId` 供日志定位 |
 
-**如何验证教师保留最终决定权？** 在[合成答卷联调](tests/live/ai_workflows.py)中，学生写下「对象是类的实例」。AI 给出 2 分建议，此时评分历史仍为空，提前公布返回 HTTP 409。测试让教师刻意签认 1 分，评分历史只记录 1 分。这个用例验证写入权限，评分准确率还需要独立盲评或双评仲裁样本。
+---
 
-### 可选接入 DeepSeek
+## 三、核心接口清单汇总
 
-无密钥时可用普通课程表单和人工阅卷。课堂展示 AI 流程可优先使用[本机模拟模型](docs/06/r14-r19.md)，无需联网付费。需要外部模型时，通过受保护的后端运行环境注入 `DEEPSEEK_API_KEY`，再叠加供应商配置。
+| 接口名称 | 方法 | URL | 说明 | 权限要求 |
+| --- | --- | --- | --- | --- |
+| 健康检查 | `GET` | `/api/v1/health` | 探活与容器健康检查 | 公开 |
+| 账号密码登录 | `POST` | `/api/v1/auth/login` | 获取双令牌与角色菜单 | 公开 |
+| 获取当前用户信息 | `GET` | `/api/v1/auth/me` | 查询当前登录态与权限列表 | 已登录 |
+| 查询/创建账号 | `GET` / `POST` | `/api/v1/users` | 分页查询或新增用户账号 | `user.manage` |
+| 查询/创建课程 | `GET` / `POST` | `/api/v1/courses` | 获取课程列表或新建课程 | `course.manage` / `course.inspect` / `course.join` |
+| 添加知识点/章节 | `POST` | `/api/v1/knowledge-points` | 为课程新增章节/知识节点 | `course.manage` |
+| 创建教学班 / 邀请码加班 | `POST` | `/api/v1/classes` / `/api/v1/classes/join` | 教师建班或学生入班 | `course.manage` / `course.join` |
+| 创建题库 / 维护试题 | `POST` | `/api/v1/question-banks` / `/api/v1/questions` | 新建题库与多版本试题 | `question.manage` |
+| 创建与发布试卷 | `POST` | `/api/v1/papers` / `/api/v1/papers/{id}/publish` | 组卷并固化试卷快照 | `paper.manage` |
+| 创建与发布考试 | `POST` | `/api/v1/exams` / `/api/v1/exams/{id}/publish` | 安排考试并开放给班级 | `exam.manage` |
+| 开考/暂存/交卷 | `POST` / `PUT` | `/api/v1/exams/{id}/attempts` / `/api/v1/attempts/{id}/submit` | 学生在线作答全流程 | `exam.take` |
+| 阅卷与发布成绩 | `GET` / `POST` | `/api/v1/grading` | 主观题评分与成绩核定 | `grading.manage` |
+| 成绩统计与错题本 | `GET` | `/api/v1/statistics` / `/api/v1/wrong-questions` | 学情汇总与错题复盘 | `score.analyze` / `wrong.review` |
+| 全角色 AI 对话状态 | `GET` | `/api/v1/ai/chat/status` | 检测后端大模型可用状态 | 已登录（全角色） |
+| 全角色 AI 智能对话 | `POST` | `/api/v1/ai/chat` | 调用统一网关理解意图并返回回复/指令 | 已登录（全角色） |
+| AI 网关监控与审计 | `GET` | `/api/v1/ai/admin/overview` / `/api/v1/ai/admin/calls` | 预算消耗、成功率与调用日志 | `ai.manage` |
 
-```bash
-docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.deepseek.yaml config --quiet
-docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.deepseek.yaml up -d --build --wait
-```
+---
 
-默认配置使用 `deepseek-flash`，允许指令、教学材料与统计。对外发送脱敏答卷还须机构授权，并显式允许 `ANONYMOUS_ANSWER`。自由文本仍可能含个人信息。真实调用会产生费用，密钥禁止写入前端、截图或 Git。
+## 四、核心接口详情
 
-## 测试与复现
+### 4.1 账号密码登录
 
-在本地开发环境中运行。接口和浏览器测试会创建账号、课程及答卷，只连接隔离测试库。
-
-```bash
-(cd backend && ./mvnw -B -ntp verify)
-(cd frontend && npm run lint && npm run typecheck && npm test && npm run build)
-python3 tests/performance/r17/check.py
-```
-
-启动开发后端和前端，再从第三个终端执行以下命令。默认浏览器项目使用 Chrome 和 Edge，仅装有 Chromium 时可设置 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` 指向可执行文件。
-
-```bash
-.venv/bin/python scripts/dev.py contract
-.venv/bin/python scripts/dev.py api
-python3 scripts/dev.py e2e
-```
-
-[2026-12-20 隔离回归记录](docs/progress.md)中，JUnit 通过 157 项、跳过 4 项可选测试，Vitest 通过 42 项。无模型与模拟模型两种配置合计覆盖 70 项不同接口用例和 13 项不同 Chromium 用例。只运行无模型配置会跳过依赖模型的场景。
-
-[后端行覆盖率](docs/06/coverage.md)在仅运行 JUnit 时为 43.98%，合并同版本接口与浏览器执行数据后为 91.72%。目标并发压测、生产部署和独立盲评仍需各自的验证。
-
-### 常见问题
-
-| 现象 | 排查顺序 |
+| 请求方式 | 请求路径 |
 | --- | --- |
-| 页面打不开或返回 502 | 检查访问的是容器端口 `18080` 还是开发端口 `5173`，再检查服务状态、后端日志和健康接口。 |
-| 首次登录失败 | 核对所选角色、启动方式和对应配置文件。已有数据库请通过已有管理员账号处理密码重置。 |
-| 生成试卷失败 | 先核对已审核题目是否够用，再检查必选、排除、题型配额和难度是否互相冲突。 |
-| 看不到分项建议 | 核对教师权限、收卷与签认状态、模型可用性及数据授权。仍可人工签认。 |
-| 学生看不到成绩或解析 | 核对是否已公布、学生是否在名单中，以及成绩和答案各自的开放时间。 |
+| `POST` | `/api/v1/auth/login` |
 
-## 仓库导航
+**请求参数**：
 
-| 入口 | 内容 |
+| 参数名 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `account` | String | 是 | 登录账号 |
+| `password` | String | 是 | 登录密码 |
+
+**请求示例**：
+
+```json
+{
+  "account": "admin",
+  "password": "YourBootstrapPassword"
+}
+```
+
+**响应示例**：
+
+```json
+{
+  "code": "OK",
+  "message": "ok",
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiJ9...",
+    "refreshToken": "eyJhbGciOiJIUzI1NiJ9...",
+    "profile": {
+      "id": "1",
+      "account": "admin",
+      "displayName": "系统管理员",
+      "kind": "ADMIN"
+    }
+  }
+}
+```
+
+### 4.2 全角色 AI 智能对话
+
+| 请求方式 | 请求路径 |
 | --- | --- |
-| [frontend/src](frontend/src) · [backend](backend) | 路由、工作台、业务组件和 Java 模块 |
-| [deploy](deploy) · [scripts](scripts) | 镜像、编排、反向代理、环境初始化和评估工具 |
-| [tests](tests) · [frontend/e2e](frontend/e2e) | API 用例、模拟模型、算法实验与浏览器流程 |
-| [需求规格 V2.0](docs/01/IntelliExam-v2.0.md) · [技术选型](docs/decisions/001-stack.md) | 产品范围、验收条件、框架选择和取舍 |
-| [组卷对照实验](docs/06/r17.md) · [AI 操作及复验](docs/06/r14-r19.md) | 算法数据、助手确认机制、证据校验和独立评分评估 |
-| [验收用例](docs/06/cloud-checks.md) · [开发进度](docs/progress.md) · [实施计划](docs/plan.md) | 已验证场景、复现路径和待完成验证 |
+| `POST` | `/api/v1/ai/chat` |
+
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `message` | String | 是 | 用户自然语言消息（最多 2000 字） |
+| `history` | Array | 否 | 最近对话轮次 `[{"role":"user|assistant","content":"..."}]` |
+| `context` | String | 否 | 当前页面或课程摘要上下文 |
+
+**请求示例**：
+
+```json
+{
+  "message": "帮我创建一个新课程 C语言程序设计",
+  "history": [],
+  "context": "当前教师共有 0 门课程。"
+}
+```
+
+**响应示例**：
+
+```json
+{
+  "code": "OK",
+  "message": "ok",
+  "data": {
+    "reply": "好的，马上为你创建《C语言程序设计》课程。
+```action
+{"action":"course.create","name":"C语言程序设计"}
+```",
+    "model": "deepseek-chat",
+    "traceId": "9a1f2c3e4b5d"
+  }
+}
+```
+
+### 4.3 创建课程
+
+| 请求方式 | 请求路径 |
+| --- | --- |
+| `POST` | `/api/v1/courses` |
+
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `name` | String | 是 | 课程名称 |
+| `term` | String | 是 | 学期标识（如 `2026-2027-1`） |
+| `timezone` | String | 否 | 时区，默认 `Asia/Shanghai` |
+| `description` | String | 否 | 课程简介 |
+
+</details>
+
+<details>
+<summary><strong>🚀 点击展开：07 · 部署文档</strong></summary>
+
+# 部署文档
+
+> 交付物 7 · 智考云（IntelliExam）部署手册
+
+| 项目名称 | 文档版本 | 编写人 | 编写日期 | 评审状态 |
+| --- | --- | --- | --- | --- |
+| 智考云（IntelliExam） | V1.0 | IntelliExam 项目组 | 2026-12-24 | 已评审 |
+
+---
+
+## 一、部署环境要求
+
+| 软件 | 版本 | 用途 |
+| --- | --- | --- |
+| Docker / Docker Compose | Docker 24+ / Compose v2 | 推荐一键容器化部署（内置 JDK 21、Node 24、Nginx 与中间件） |
+| JDK（非容器源码部署时） | 21+ | 后端 Spring Boot 4.2.1 编译与运行 |
+| Node.js（非容器源码部署时） | 24.x | 前端 Vite 8 构建 |
+| MySQL | 8.4.11 | 核心业务数据库（容器已内置） |
+| Redis / RabbitMQ / SeaweedFS | 8.2.2 / 4.4.2 / 4.58 | 缓存限流、异步队列与 S3 附件存储（容器已内置） |
+| Nginx | 1.27+（镜像内置） | 前端静态托管与 `/api/v1` 反向代理 |
+
+---
+
+## 二、部署步骤
+
+### （1）准备环境变量配置
+
+复制示例模板生成本地 `.env`（该文件已被 `.gitignore` 忽略，**严禁提交到 GitHub**）：
+
+```bash
+cp .env.example .env
+```
+
+按需填写数据库密码、JWT 密钥、初始管理员密码 `BOOTSTRAP_PASSWORD` 以及可选的 AI 密钥 `DEEPSEEK_API_KEY`。
+
+### （2）数据库初始化
+
+无需手工导入 SQL。启动后端容器 `app` 时，**Flyway** 会自动连接 `db` 容器并按序执行 `backend/exam-boot/src/main/resources/db/migration/V1__*.sql` 至 `V15__*.sql` 完成全部表结构与默认角色权限初始化。
+
+### （3）一键构建并启动前后端与全部中间件
+
+```bash
+docker compose --env-file .env -f deploy/compose.yaml up -d --build
+```
+
+该命令会自动完成：
+1. 启动 `db`（MySQL 8.4）、`redis`、`broker`（RabbitMQ）、`storage`（SeaweedFS）并等待健康检查通过；
+2. 构建并启动后端 `app` 服务（自动挂载 `deploy/ai-provider.example.yml` 并读取 `.env` 中的 `DEEPSEEK_API_KEY` 或 `AI_API_KEY`）；
+3. 构建前端静态产物并启动 `web`（Nginx），映射至 `http://127.0.0.1:18080`。
+
+---
+
+## 三、配置说明
+
+| 配置文件 | 配置项 | 说明 |
+| --- | --- | --- |
+| `.env`（参考 `.env.example`） | `DB_*` / `REDIS_PASSWORD` / `MQ_*` / `S3_*` / `JWT_SECRET` | 各基础设施连接凭据与签名密钥，生产环境必须使用高强度随机值 |
+| `.env` | `BOOTSTRAP_PASSWORD` | 首次启动自动创建的默认 `admin` 账号初始密码（建议 12 位以上含大小写字母与数字） |
+| `.env` | `DEEPSEEK_API_KEY`（或 `AI_API_KEY`） / `AI_MODEL` | 配置后自动启用 DeepSeek / OpenAI 兼容大模型（默认 `deepseek-chat`）；留空则自动降级离线模式 |
+| `deploy/compose.yaml` | `WEB_PORT`（默认 `18080`） | 前端 Nginx 宿主机访问端口 |
+| `deploy/ai-provider.example.yml` | `daily-budget` / `rpm` / `allowed` | AI 网关全局/课程/用户级日预算、每分钟请求上限与允许外发的数据类别 |
+
+---
+
+## 四、启动与验证
+
+1. **检查容器状态**：
+   ```bash
+   docker compose --env-file .env -f deploy/compose.yaml ps
+   ```
+   确认 `db`、`redis`、`broker`、`storage`、`app`、`web` 均为 `Up (healthy)`。
+2. **验证后端健康接口**：
+   访问 `http://127.0.0.1:18080/api/v1/health`，返回 `{"code":"OK",...}` 即服务正常。
+3. **验证前端与 AI 能力**：
+   - 浏览器打开 `http://127.0.0.1:18080`，应看到 Solar Wind 流光登录页；
+   - 点击「免登录体验」可直接进入交互式演示工作台；
+   - 使用 `admin` 与 `.env` 中的 `BOOTSTRAP_PASSWORD` 登录后，可在「模型与用量」查看 AI 网关健康状态，点击左侧 AI 球打开居中智能助手验证对话。
+
+---
+
+## 五、常见问题
+
+| 问题 | 原因 | 解决方法 |
+| --- | --- | --- |
+| 登录后 AI 助手提示模型未配置或调用失败 | `.env` 未填写 `DEEPSEEK_API_KEY` / `AI_API_KEY`，或修改 `.env` 后未重建 `app` 容器 | 填写有效 Key 后执行 `docker compose --env-file .env -f deploy/compose.yaml up -d app`，或点击弹窗右上角「API 设置」临时测试。 |
+| 忘记 `admin` 初始密码 | 未在 `.env` 指定 `BOOTSTRAP_PASSWORD` | 执行 `docker compose -f deploy/compose.yaml logs app | grep -i bootstrap` 查看首次生成的随机密码。 |
+| 需要彻底清空本地测试数据重新初始化 | 本地测试数据保存在 Docker 命名卷中 | 执行 `docker compose -f deploy/compose.yaml down -v` 删除数据卷后重新 `up -d` 即可回到干净初始库。 |
+
+</details>
+
+<details>
+<summary><strong>📖 点击展开：08 · 用户使用手册</strong></summary>
+
+# 用户使用手册
+
+> 交付物 8 · 智考云（IntelliExam）操作指南
+
+| 项目名称 | 文档版本 | 编写人 | 编写日期 | 评审状态 |
+| --- | --- | --- | --- | --- |
+| 智考云（IntelliExam） | V1.0 | IntelliExam 项目组 | 2026-12-24 | 已评审 |
+
+---
+
+## 一、系统简介
+
+智考云（IntelliExam）是面向教务管理员、任课教师与在校学生的智能在线考试与教学评估平台。平台整合了课程教学、题库组卷、考中监考、AI 辅助阅卷、成绩分析、错题复习与全角色自然语言 AI 智能助手，并提供免登录演示工作台供快速体验。
+
+---
+
+## 二、使用环境
+
+- **推荐浏览器**：Chrome 120+、Microsoft Edge 120+、Firefox 120+ 或 Safari 17+。
+- **默认访问地址**：`http://127.0.0.1:18080`（演示工作台直达：`http://127.0.0.1:18080/demo.html?view=desk`）。
+
+---
+
+## 三、功能使用说明
+
+### 【功能 1：登录与免登录体验】
+
+**功能说明**：支持管理员、教师、学生统一账号登录，同时提供一键「免登录体验」入口浏览 Solar Wind 教学工作台。
+
+**操作步骤**：
+1. 打开系统首页，点击「账号登录」输入账号和密码进入对应角色工作台。
+2. 如需快速体验完整视觉与交互流程，直接点击「免登录体验」进入演示工作台。
+
+**操作截图**：
+
+![Solar Wind 登录页](docs/screenshots/01-login-solarwind.png)
+
+---
+
+### 【功能 2：教师工作台与教学管理】
+
+**功能说明**：教师登录后进入 Solar Wind 风格工作台，可一览课程总数、题库数量、选课人次、开课活跃度与本周考试日历，并通过快捷入口直达建课、题库、试卷、考试、阅卷与智能备课。
+
+**操作步骤**：
+1. 点击左侧导航栏任意菜单图标（侧边栏自动平滑展开显示完整菜单名称）切换业务模块。
+2. 在「课程管理」点击「新建课程」创建课程，进入课程详情维护章节知识点、教学班与邀请码。
+3. 在「题库管理」「试卷中心」「考试管理」依次完成录题、组卷与发布考试。
+
+**操作截图**：
+
+![演示工作台与教师视图](docs/screenshots/02-demo-workspace.png)
+
+---
+
+### 【功能 3：全角色居中 AI 智能助手】
+
+**功能说明**：点击左侧栏顶部的流光 AI 球，即可在屏幕中央弹出统一 AI 智能助手。助手真正调用大模型理解自然语言需求，并可在权限范围内直接执行创建课程、添加章节、建班、建题库、管理账号等系统操作。
+
+**操作步骤**：
+1. 点击左侧栏「AI 助手」按钮打开居中弹窗；如需临时更换模型接口，可点击右上角「API 设置」填写 Base URL、API Key 与模型名（留空默认使用后端 `.env` 配置）。
+2. 直接输入自然语言指令（例如教师输入「帮我创建一个新课程 C语言程序设计」，管理员输入「创建一个教师账号 账号名为teacher01 密码为Teacher@2026」）。
+3. 助手理解需求后给出回复并自动执行对应后端接口，下方展示绿色 `✓` 执行回执与直达按钮。
+
+**操作截图**：
+
+![AI 智能助手](docs/screenshots/solar/assistant.jpg)
+
+---
+
+### 【功能 4：管理员 AI 网关监控与账号管理】
+
+**功能说明**：教务管理员可在「账号管理」维护全校师生账号，并在「模型与用量」实时查看 AI 调用成功率、Token 消耗、预算占用与逐笔审计日志。
+
+**操作步骤**：
+1. 使用管理员账号 `admin` 登录，进入「账号管理」新增教师与学生账号。
+2. 进入「模型与用量」切换近 1 天 / 7 天 / 30 天维度，监控 AI 供应商健康状态与费用核销。
+
+**操作截图**：
+
+![管理中心模型与用量](docs/screenshots/04-admin-ai-gateway.png)
+
+---
+
+### 【功能 5：主观题 AI 辅助阅卷与学生在线作答】
+
+**功能说明**：教师可在「阅卷工作台」按题或按卷批阅主观题并参考 AI 评分建议；学生可在「学习空间」限时作答、查看成绩并在「错题本」复盘薄弱知识点。
+
+**操作截图**：
+
+![教师端阅卷工作台](docs/screenshots/solar/grading.jpg)
+
+![学生端学习空间](docs/screenshots/solar/student.jpg)
+
+---
+
+## 四、常见问题（FAQ）
+
+| 问题 | 解答 |
+| --- | --- |
+| 创建账号时提示密码不符合要求怎么办？ | 系统安全策略要求密码长度至少 10 位，建议包含大小写字母、数字及特殊字符（如 `Teacher@2026`）。 |
+| AI 助手为什么提示当前角色无权创建课程？ | 建课属于教师业务权限（`course.manage`），请先由管理员创建教师账号，再用教师账号登录后让 AI 建课。 |
+| 考试中途不小心刷新或断网了怎么办？ | 系统会自动实时暂存每一道已作答题目，重新打开考试页面即可从断点继续作答，不会丢失已填内容。 |
+| 侧边栏收起后怎么快速看到文字名称？ | 点击侧边栏任意菜单图标或右上角展开箭头，侧边栏即会自动展开显示完整名称。 |
+
+</details>

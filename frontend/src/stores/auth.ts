@@ -84,7 +84,7 @@ http.interceptors.response.use(
 export const useAuth = defineStore('auth', () => {
   const profile = ref<Profile | null>(null)
   const unavailable = ref('')
-  const ready = ref(false)
+  const ready = ref(!ticket)
   const has = (code: string) => !!profile.value?.grants.includes(code)
   const home = computed(() => profile.value?.menus[0]?.route || '/profile')
   function clear(manual: boolean) {
@@ -97,10 +97,14 @@ export const useAuth = defineStore('auth', () => {
     unavailable.value = ''
   }
   async function restore() {
-    ready.value = false
     unavailable.value = ''
+    if (!ticket) {
+      ready.value = true
+      return
+    }
+    ready.value = false
     try {
-      if (ticket) profile.value = await get<Profile>('/auth/me')
+      profile.value = await get<Profile>('/auth/me')
     } catch (e) {
       const error = normalizeError(e)
       if (error.code === 'UNAUTHENTICATED') clear(false)

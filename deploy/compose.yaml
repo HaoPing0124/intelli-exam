@@ -6,6 +6,8 @@ services:
     build:
       context: ..
       dockerfile: deploy/backend.Dockerfile
+    volumes:
+      - ./ai-provider.example.yml:/opt/intelli/deepseek.yml:ro
     environment:
       DB_HOST: db
       DB_NAME: ${DB_NAME:?}
@@ -26,10 +28,11 @@ services:
       OPENAPI_ENABLED: "false"
       VIRTUAL_THREADS: ${VIRTUAL_THREADS:-false}
       PAPER_CACHE_MODE: ${PAPER_CACHE_MODE:-OFF}
-      AI_BASE_URL: ${AI_BASE_URL:-}
-      AI_API_KEY: ${AI_API_KEY:-}
-      AI_MODEL: ${AI_MODEL:-}
-      SPRING_CONFIG_ADDITIONAL_LOCATION: ${SPRING_CONFIG_ADDITIONAL_LOCATION:-}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.deepseek.com}
+      AI_API_KEY: ${AI_API_KEY:-${DEEPSEEK_API_KEY:-}}
+      AI_MODEL: ${AI_MODEL:-deepseek-chat}
+      AI_ALLOWED_DATA: ${AI_ALLOWED_DATA:-${DEEPSEEK_ALLOWED_DATA:-INSTRUCTION,MATERIAL,STATISTICS}}
+      SPRING_CONFIG_ADDITIONAL_LOCATION: ${SPRING_CONFIG_ADDITIONAL_LOCATION:-file:/opt/intelli/deepseek.yml}
       SERVER_ADDRESS: 0.0.0.0
       MANAGEMENT_ADDRESS: 0.0.0.0
     depends_on:

@@ -86,13 +86,4 @@ svg {
   background: white;
   border-radius: 16px;
 }
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::after,
-  *::before {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-  }
-}
+/* Motion is opt-out via the in-app pause toggle (.reduce) */

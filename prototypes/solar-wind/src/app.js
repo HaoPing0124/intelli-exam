@@ -85,10 +85,33 @@ function chooseDay(day){
  model.selected=day;
  if(model.page==='schedule'){
   const container=$('#monthView');
-  container.innerHTML=monthBody();
-  $('.events',container).classList.add('switching');
-  if(prev.slice(0,7)!==day.slice(0,7)&&!model.reduced)$('.month-grid',container).animate([{opacity:0,transform:'translateX('+(day<prev?'-12':'12')+'px)'},{opacity:1,transform:'none'}],{duration:400,easing:'ease-out'});
-  $('.month-cell[aria-pressed=true]',container).focus({preventScroll:true});return
+  const sameMonth=prev.slice(0,7)===day.slice(0,7);
+  if(sameMonth){
+   $$('.month-cell',container).forEach(el=>{
+    const isSel=el.dataset.act==='pick:'+day;
+    el.setAttribute('aria-pressed',String(isSel));
+    if(isSel&&!model.reduced){el.animate([{transform:'scale(.84)'},{transform:'scale(1.06)',offset:.65},{transform:'none'}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'})}
+   });
+   const sched=$('.schedule-list',container);
+   const titleEl=$('.cal-title',sched);
+   titleEl.innerHTML=calTitle();
+   if(!model.reduced)titleEl.animate([{opacity:.2,filter:'blur(6px)',transform:'translateY(8px)'},{opacity:1,filter:'none',transform:'none'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'});
+   const list=$('.events',sched);
+   list.classList.remove('switching');void list.offsetWidth;list.classList.add('switching');
+   list.innerHTML=eventList(day);list.scrollTop=0;
+  }else{
+   container.innerHTML=monthBody();
+   const dir=day<prev?-16:16;
+   if(!model.reduced){
+    $('.month-grid',container).animate([{opacity:0,transform:'translateX('+dir+'px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
+    $('.month .panel-heading h2',container).animate([{opacity:.25,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
+    $('.schedule-list .cal-title',container).animate([{opacity:.2,filter:'blur(6px)',transform:'translateY(8px)'},{opacity:1,filter:'none',transform:'none'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'});
+   }
+   $('.events',container).classList.add('switching');
+  }
+  const activeCell=$('.month-cell[aria-pressed=true]',container);
+  if(activeCell)activeCell.focus({preventScroll:true});
+  return
  }
  if(model.page!=='home')return;
  const cal=$('.calendar');
@@ -100,7 +123,7 @@ function chooseDay(day){
   $$('.day',cal).forEach((el,i)=>el.setAttribute('aria-pressed',String(day===dates[i])));
   $('.day-bg',cal).style.setProperty('--index',dates.indexOf(day));
  }
- const list=$('.events',cal);list.classList.add('switching');list.innerHTML=eventList(day,true);list.scrollTop=0;
+ const list=$('.events',cal);list.classList.remove('switching');void list.offsetWidth;list.classList.add('switching');list.innerHTML=eventList(day,true);list.scrollTop=0;
 }
 function changePeriod(index){
  model.period=index;
@@ -178,7 +201,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const el=e.target;
- if(el.id==='courseFilter'){model.questionCourse=+el.value;$('#questions').innerHTML=bankList()}
+ if(el.id==='courseFilter'){model.questionCourse=+el.value;const q=$('#questions');q.classList.remove('switching');void q.offsetWidth;q.classList.add('switching');q.innerHTML=bankList()}
  if(el.name==='paper'&&el.form.id==='exam'){
   const p=Number(el.value);el.form.elements.namedItem('title').value=papers[p][0];el.form.elements.group.innerHTML=groupOptions(p,-1);
  }

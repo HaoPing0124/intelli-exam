@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, reactive, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { computed, ref, reactive, onMounted, onBeforeUnmount } from 'vue'
 import {
   PhArrowRight,
   PhArrowUpRight,
@@ -7,14 +7,9 @@ import {
   PhKeyhole,
   PhEye,
   PhEyeSlash,
-  PhMountains,
-  PhWaveSine,
   PhPause,
   PhPlay,
   PhGraduationCap,
-  PhCalendar,
-  PhPencilLine,
-  PhChartLineUp,
   PhX,
 } from '@phosphor-icons/vue'
 import { makeLighting } from '../solar/lighting.js'
@@ -73,7 +68,7 @@ async function login() {
 
 const gate = ref<HTMLElement>()
 const dialog = ref<HTMLDialogElement>()
-const scene = ref<'lake' | 'glow'>('lake')
+const scene = 'glow' as const
 const model = reactive({ reduced: false })
 const opened = ref(false)
 let light: ReturnType<typeof makeLighting> | undefined
@@ -94,16 +89,34 @@ function close() {
   error.value = ''
   light?.freeze(false)
 }
-async function select(next: 'lake' | 'glow') {
-  scene.value = next
-  await nextTick()
-  light?.start(next, true)
+function replayGlow() {
+  const el = gate.value
+  if (el) {
+    el.classList.remove('arriving')
+    if (!model.reduced) {
+      void el.offsetWidth
+      el.classList.add('arriving')
+    }
+  }
+  light?.start(scene, true)
+}
+function enterDemo() {
+  window.location.href = '/demo.html?view=desk'
+}
+function fillAdmin() {
+  roleHint.value = 'ADMIN'
+  account.value = 'admin'
+  help.value = true
+  error.value = ''
+  const pwd = dialog.value?.querySelector<HTMLInputElement>('#password')
+  pwd?.focus()
 }
 onMounted(() => {
-  model.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Motion is opt-out via the top-right pause button, matching the original Solar Wind login page
+  model.reduced = false
   if (gate.value && window.ResizeObserver && gate.value.querySelector('canvas')?.getContext('2d')) {
     light = makeLighting(gate.value, model)
-    light.start(scene.value, true)
+    light.start(scene, true)
   }
 })
 onBeforeUnmount(() => {
@@ -116,11 +129,6 @@ onBeforeUnmount(() => {
     <main ref="gate" class="arriving" id="gate" aria-label="智考云登录">
       <div class="lobby-sky" aria-hidden="true"></div>
       <div id="frame">
-        <div class="lobby-lake" aria-hidden="true">
-          <div id="lakePhoto"></div>
-          <canvas id="currents"></canvas>
-          <div class="shore-shade"></div>
-        </div>
         <div class="lobby-glow" aria-hidden="true">
           <div class="aura">
             <canvas id="spectrum"></canvas>
@@ -131,25 +139,18 @@ onBeforeUnmount(() => {
           <button
             type="button"
             id="gateBrand"
-            aria-label="Solar Wind · 智考云"
-            @click="select('lake')"
+            aria-label="Solar Wind · 智考云，重播开场"
+            title="重播开场"
+            @click="replayGlow"
           >
             <img src="/solar-wind.svg" alt="" />
           </button>
-          <nav class="scenes" aria-label="登录页风格">
-            <i aria-hidden="true"></i>
-            <button type="button" :aria-pressed="scene === 'lake'" @click="select('lake')">
-              <span data-draw="hills"><PhMountains /></span>湖畔
-            </button>
-            <button type="button" :aria-pressed="scene === 'glow'" @click="select('glow')">
-              <span data-draw="beam"><PhWaveSine /></span>流光
-            </button>
-          </nav>
           <div class="lobby-tools">
             <button
               id="motion"
               type="button"
               :aria-label="model.reduced ? '开启动效' : '暂停动效'"
+              :title="model.reduced ? '开启动效' : '暂停动效'"
               @click="pause(!model.reduced)"
             >
               <component :is="model.reduced ? PhPlay : PhPause" weight="fill" :size="18" />
@@ -174,28 +175,11 @@ onBeforeUnmount(() => {
             <button type="button" class="lobby-primary" @click="show()">
               账号登录<span data-draw="arrow"><PhArrowRight /></span>
             </button>
-            <button type="button" class="lobby-secondary" @click="show('STUDENT')">
-              <span data-draw="play"><PhUser /></span>学生登录
+            <button type="button" class="lobby-secondary" @click="enterDemo">
+              <span data-draw="play"><PhPlay weight="fill" :size="15" /></span>免登录体验
             </button>
           </div>
         </section>
-        <div class="lobby-links" aria-label="教师登录入口">
-          <button type="button" @click="show('TEACHER')">
-            <span data-draw="date"><PhCalendar /></span
-            ><span><b>考试日历</b><small>按课程和班级安排考试</small></span
-            ><span data-draw="ne"><PhArrowUpRight /></span>
-          </button>
-          <button type="button" @click="show('TEACHER')">
-            <span data-draw="edit"><PhPencilLine /></span
-            ><span><b>答卷批阅</b><small>对照评分标准逐题给分</small></span
-            ><span data-draw="ne"><PhArrowUpRight /></span>
-          </button>
-          <button type="button" @click="show('TEACHER')">
-            <span data-draw="chart"><PhChartLineUp /></span
-            ><span><b>学情分析</b><small>查看成绩趋势与分布</small></span
-            ><span data-draw="ne"><PhArrowUpRight /></span>
-          </button>
-        </div>
         <button
           class="window-sample"
           type="button"
@@ -288,15 +272,23 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <div class="login-hint">
-          <p v-if="help">请联系教务管理员重置密码。</p>
+          <p v-if="help">
+            默认管理员账号为 <code>admin</code>，初始密码见项目 <code>.env</code> 中的
+            <code>BOOTSTRAP_PASSWORD</code>；教师/学生账号由管理员登录后在「账号管理」创建。
+          </p>
           <button id="help" type="button" :aria-expanded="help" @click="help = !help">
-            忘记密码？
+            默认账号说明
           </button>
         </div>
         <p v-if="error" id="accessError" role="alert">{{ error }}</p>
         <button id="logIn" :disabled="busy">
           {{ busy ? '正在验证身份…' : '进入工作台' }}<PhArrowRight />
         </button>
+        <div class="login-demo-links">
+          <button type="button" class="login-skip" @click="fillAdmin">填入管理员 admin</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="login-skip" @click="enterDemo">免登录体验演示工作台</button>
+        </div>
         <ServiceStatus />
       </form>
     </dialog>

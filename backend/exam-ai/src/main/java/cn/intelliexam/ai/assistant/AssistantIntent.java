@@ -57,7 +57,7 @@ record AssistantIntent(String target, List<Tool> actions) {
         "^(?:把|给|将|为|对)(?:课程("+LABEL+"?)|("+LABEL+"?)课程)的?(?="+VERB+")");
     private static final Pattern CLAUSE = Pattern.compile(
         "(?:[,;。])?(?:然后再?|接着|再|同时|并且?|以及|和)(?="+VERB+")|[;。]|,(?!"+SAY+")(?="+VERB+")");
-    private static final Pattern COURSE = Pattern.compile(MAKE+" *"+ONE+" *(?:课程|课) *,? *"+SAY+"? *(.+)");
+    private static final Pattern COURSE = Pattern.compile(MAKE+" *"+ONE+" *(?:新的?)?(?:课程|课) *,? *"+SAY+"? *(.+)");
     private static final Pattern NAMED_COURSE = Pattern.compile(MAKE+" *"+ONE+" *"+SAY+"? *(.+?)的? *(?:课程|课)");
     private static final Pattern DESCRIPTION = Pattern.compile("(?:课程)?(?:简介|描述) *"+RENAME+" *(.+)");
     private static final Pattern SET_DESCRIPTION = Pattern.compile("(?:设置|修改)(?:课程)?(?:简介|描述)(?:为|:)(.+)");
@@ -72,7 +72,7 @@ record AssistantIntent(String target, List<Tool> actions) {
     private static final Pattern NAMED_BANK = Pattern.compile(MAKE+" *"+ONE+" *(?:空)?(.+?)题库");
     private static final Pattern OPEN = Pattern.compile("(?:发布|开放)(?:课程)?(?:给到|给|到|至|向)?(?:教学班|班级)?(.*)");
     private static final Pattern LINK = Pattern.compile("(?:关联|绑定)(?:已有|现有)?(?:教学班|班级)?(.*)");
-    private static final Pattern NO_NAME = Pattern.compile(MAKE+" *"+ONE+" *(?:课程|课) *,? *"+SAY+"?");
+    private static final Pattern NO_NAME = Pattern.compile(MAKE+" *"+ONE+" *(?:新的?)?(?:课程|课) *,? *"+SAY+"?");
     private static final Pattern ANSWER = Pattern.compile(SAY+" *(.+)");
     private static final Pattern NO_ITEM = Pattern.compile(
         "(?:"+ADD_VERB+"(?:"+NUM+"个)?"+POINT+"|"+MAKE+"(?:"+NUM+"个)?空?(?:教学班|班级|班|题库)),?"+SAY+"?");

@@ -1707,8 +1707,13 @@
 #auth #peek {
   display: flex;
 }
-#gate .window-sample {
-  padding: 0;
+#gateBrand img {
+  transition: rotate 0.5s var(--spring);
+}
+@media (hover: hover) {
+  #gateBrand:hover img {
+    rotate: -6deg;
+  }
 }
 @media (min-width: 951px) {
   .entrance[data-gate='lake'] #auth {
@@ -1720,5 +1725,71 @@
   }
   .entrance[data-gate='lake'] #auth :deep(.service.error) {
     color: #ffd6ce;
+  }
+}
+
+.login-demo-links {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+  color: #6b8199;
+  font-size: 13px;
+}
+.login-demo-links .login-skip {
+  margin: 0;
+  height: auto;
+  font-size: 13px;
+  color: #204c73;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.login-demo-links .login-skip:hover {
+  color: #0b2640;
+}
+
+/* GPU-composited entrance keyframes (zero blur-reallocation flicker on initial load) */
+.entrance:not(.reduce) .arriving .aura,
+.entrance:not(.reduce) .arriving .window-sample,
+.entrance:not(.reduce) .arriving .lobby-bar,
+.entrance:not(.reduce) .arriving .line1,
+.entrance:not(.reduce) .arriving .line2,
+.entrance:not(.reduce) .arriving .gate-note,
+.entrance:not(.reduce) .arriving .lobby-actions button {
+  will-change: transform, opacity;
+}
+@keyframes gateIn {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes screenIn {
+  0% {
+    opacity: 0;
+    transform: translateY(12%) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes beamIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) rotate(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
   }
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElDrawer } from 'element-plus'
+import { ElDialog } from 'element-plus'
 import {
   PhSparkle,
   PhArrowUp,
@@ -57,6 +57,7 @@ const {
   refresh,
 } = useAssistant(props.uid)
 const opened = ref(false)
+defineExpose({ open })
 const input = ref<HTMLTextAreaElement>()
 const history = ref<HTMLElement>()
 const form = ref<InstanceType<typeof CourseForm>>()
@@ -82,9 +83,13 @@ const examples = computed(() =>
 )
 async function scroll() {
   await nextTick()
-  if (history.value) history.value.scrollTop = history.value.scrollHeight
+  requestAnimationFrame(() => {
+    const el = history.value
+    if (!el) return
+    el.scrollTop = el.scrollHeight
+  })
 }
-watch([() => turns.value.length, () => last.value?.result, busy, error], scroll)
+watch([turns, busy, error, opened], () => { void scroll() }, { deep: true })
 async function focusInput() {
   await scroll()
   input.value?.focus()
@@ -183,13 +188,13 @@ async function saved(c: Course) {
     ><span>AI 助手</span>
     <i v-if="pending || last?.result?.status === 'PENDING_CONFIRMATION'" />
   </button>
-  <ElDrawer
+  <ElDialog
     v-model="opened"
-    title="AI 助手"
-    size="min(100%,450px)"
+    align-center
+    width="min(640px, calc(100vw - 32px))"
     :show-close="false"
     class="assistant-shell"
-    :append-to-body="true"
+    append-to-body
     @opened="focusInput"
   >
     <template #header="{ titleId }">
@@ -302,7 +307,7 @@ async function saved(c: Course) {
         </form>
       </div>
     </div>
-  </ElDrawer>
+  </ElDialog>
   <CourseForm ref="form" @saved="saved" />
 </template>
 
@@ -346,16 +351,21 @@ async function saved(c: Course) {
   height: 12px;
   border-radius: 50%;
 }
-:global(.assistant-shell.el-drawer) {
-  --el-drawer-bg-color: #f7faf8;
-  --el-drawer-padding-primary: 18px;
+:global(.assistant-shell.el-dialog) {
+  border-radius: 28px !important;
+  background: linear-gradient(155deg, rgba(244, 251, 255, 0.96), rgba(255, 255, 255, 0.97)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 28px 72px -18px rgba(10, 42, 74, 0.45) !important;
+  overflow: hidden;
+  padding: 0 !important;
 }
-:global(.assistant-shell .el-drawer__header) {
-  padding-bottom: 0;
-  margin-bottom: 0;
+:global(.assistant-shell .el-dialog__header) {
+  padding: 18px 22px 12px !important;
+  margin-right: 0 !important;
+  border-bottom: 1px solid #e5eff6;
 }
-:global(.assistant-shell .el-drawer__body) {
-  padding-top: 14px;
+:global(.assistant-shell .el-dialog__body) {
+  padding: 14px 22px 20px !important;
   overflow: hidden;
   min-height: 0;
 }
@@ -396,7 +406,7 @@ async function saved(c: Course) {
   background: var(--accent-vivid);
 }
 .assistant-body {
-  height: 100%;
+  height: min(560px, 74dvh);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
@@ -543,11 +553,7 @@ article {
   }
 }
 
-:global(.assistant-shell.el-drawer) {
-  background: linear-gradient(170deg, #ffffffa3, #f6fbffed 46%, #ebf7ffdb), var(--sky);
-  border-radius: 30px 0 0 30px;
-  border: 1px solid white;
-}
+
 .assistant-trigger {
   background: #0b2744;
   border: 1px solid #ffffffcd;
@@ -618,8 +624,8 @@ article {
   .assistant-trigger {
     padding: 5px;
   }
-  :global(.assistant-shell.el-drawer) {
-    border-radius: 0;
+  :global(.assistant-shell.el-dialog) {
+    border-radius: 20px !important;
   }
 }
 @media (max-height: 700px) {

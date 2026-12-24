@@ -67,7 +67,7 @@ function analysisView(){
  cards()+chart(true)+'<section class="two-panels">'+classRanking()+distribution()+'</section>';
 }
 function classRanking(){
- return '<article class="panel ranking rise"><div class="panel-heading"><div><h2>班级表现</h2><p>本月平均成绩前五名</p></div>'+btn('全部班级','page:classes','right','soft mini',true)+'</div><div class="rank-list">'+[1,3,0,5,2].map((k,i)=>'<button data-act="class:'+k+'"><b>'+pad(i+1)+'</b><span>'+classes[k][0]+'</span><i style="--rank:'+classScores[k]+'%"></i><strong>'+classScores[k]+'</strong></button>').join('')+'</div></article>';
+ return '<article class="panel ranking rise"><div class="panel-heading"><div><h2>班级表现</h2><p>本月平均成绩前五名</p></div>'+btn('全部班级','page:classes','right','soft mini',true)+'</div><div class="rank-list">'+[1,3,0,5,2].map((k,i)=>'<button data-act="class:'+k+'" style="--i:'+i+'"><b>'+pad(i+1)+'</b><span>'+classes[k][0]+'</span><i style="--rank:'+classScores[k]+'%"></i><strong>'+classScores[k]+'</strong></button>').join('')+'</div></article>';
 }
 const classScores=[89.4,91.6,86.2,90.3,83.6,88.1,81.3,82.2];
 const moreIcon=()=>icon('right',16,2);
@@ -85,14 +85,14 @@ function papersView(){
 function markingView(){
  const list=[...remaining(),...students.filter(s=>s.score!==null).reverse()];
  return header('数据结构与算法期中考试<i></i>'+remaining().length+' 份待批阅',btn('查看试卷','paper:0','doc')+(remaining().length?btn('继续阅卷','grade:next','ne','ink',true):''))+
- '<section class="grade-board subpage"><div class="mark-summary coral">'+filaments()+'<div><h2>阅卷进度</h2><p>已完成 '+graded()+' 份，共 128 份答卷</p></div><strong>'+progress()+'%</strong><span><i style="--pct:'+progress()+'%"></i></span></div><div class="panel list-panel"><div class="panel-heading"><div><h2>答卷列表</h2><p>本次任务共 41 份，待阅答卷优先显示</p></div></div><div class="lined-list">'+list.map((s,i)=>'<button data-act="grade:'+s.id+'">'+(s.face?face(s.face):'<span class="ico-bubble">'+icon('doc',19)+'</span>')+'<span class="row-title"><b>'+s.name+'</b><small>'+classes[s.group][0]+' · '+s.code+'</small></span><span class="tag '+(s.score!==null?'mint':'')+'">'+(s.score!==null?'已阅 · '+(s.score+s.base)+' 分':'待批阅')+'</span>'+moreIcon()+'</button>').join('')+'</div></div></section>';
+ '<section class="grade-board subpage"><div class="mark-summary coral">'+filaments()+'<div><h2>阅卷进度</h2><p>已完成 '+graded()+' 份，共 128 份答卷</p></div><strong>'+numberRoll(progress()+'%','mark-pct')+'</strong><span><i style="--pct:'+progress()+'%"></i></span></div><div class="panel list-panel"><div class="panel-heading"><div><h2>答卷列表</h2><p>本次任务共 41 份，待阅答卷优先显示</p></div></div><div class="lined-list">'+list.map((s,i)=>'<button data-act="grade:'+s.id+'" style="--i:'+Math.min(i,14)+'">'+(s.face?face(s.face):'<span class="ico-bubble">'+icon('doc',19)+'</span>')+'<span class="row-title"><b>'+s.name+'</b><small>'+classes[s.group][0]+' · '+s.code+'</small></span><span class="tag '+(s.score!==null?'mint':'')+'">'+(s.score!==null?'已阅 · '+(s.score+s.base)+' 分':'待批阅')+'</span>'+moreIcon()+'</button>').join('')+'</div></div></section>';
 }
 function monthBody(){
  const day=model.selected, d=asDate(day),first=day.slice(0,8)+'01';
  const offset=(asDate(first).getDay()+6)%7, cells=Math.ceil((offset+new Date(d.getFullYear(),d.getMonth()+1,0).getDate())/7)*7;
  return '<article class="panel month"><div class="panel-heading"><h2>'+d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月</h2><div class="actions"><button class="icon-button" data-act="month:-1" aria-label="上个月">'+icon('left',18)+'</button><button class="icon-button" data-act="month:1" aria-label="下个月">'+icon('right',18)+'</button></div></div><div class="month-grid">'+weekdays.map(w=>'<span>'+w+'</span>').join('')+Array.from({length:cells},(_,i)=>{
   const dt=offsetDay(first,i-offset),rows=onDay(dt);
-  return '<button data-act="pick:'+dt+'" class="month-cell '+(dt.slice(0,7)!==day.slice(0,7)?'out':'')+(dt===demoDay?' today':'')+'" aria-pressed="'+(dt===day)+'" aria-label="'+dateName(dt)+'，'+rows.length+' 场考试">'+Number(dt.slice(-2))+(rows.length?'<i></i>':'')+'</button>';
+  return '<button data-act="pick:'+dt+'" style="--i:'+Math.min(i,34)+'" class="month-cell '+(dt.slice(0,7)!==day.slice(0,7)?'out':'')+(dt===demoDay?' today':'')+'" aria-pressed="'+(dt===day)+'" aria-label="'+dateName(dt)+'，'+rows.length+' 场考试">'+Number(dt.slice(-2))+(rows.length?'<i></i>':'')+'</button>';
  }).join('')+'</div></article><article class="panel schedule-list"><div class="cal-title">'+calTitle()+'</div><div class="events">'+eventList(day)+'</div>'+btn('回到今天','pick:'+demoDay,'rotate','soft mini')+'</article>';
 }
 function scheduleView(){

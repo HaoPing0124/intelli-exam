@@ -2,8 +2,8 @@
 const gate=$('#gate'),frame=$('#frame'),auth=$('#auth'),access=$('#access');
 const accountField=$('#accessId'),codeField=$('#accessCode'),accessError=$('#accessError');
 const root=document.body;
-let place='lake',busy=false,movingIn,returnTo=null,loginTimer,closeTimer;
-const getMode=()=>location.hash.slice(1)||new URLSearchParams(location.search).get('view')||'lake';
+let place='glow',busy=false,movingIn,returnTo=null,loginTimer,closeTimer;
+const getMode=()=>location.hash.slice(1)||new URLSearchParams(location.search).get('view')||'glow';
 const effect=makeLighting();
 const scenes=$$('.scenes button');
 const tabMeta={lake:'#8bb6d8',glow:'#ffffff'};
@@ -27,7 +27,7 @@ function setMeta(){
  }
 }
 function refreshScene(mode,replay=false){
- place=mode==='glow'?'glow':'lake';
+ place='glow';
  root.dataset.gate=place;
  scenes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.place===place)));
  gate.classList.remove('arriving');
@@ -118,10 +118,7 @@ gate.addEventListener('click',e=>{
   model.reduced=!model.reduced;applyAppearance();
  }
 });
-$('.scenes').addEventListener('keydown',e=>{
- if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
- e.preventDefault();setScene(place==='lake'?'glow':'lake');$('.scenes [aria-pressed="true"]').focus()
-});
+
 auth.addEventListener('cancel',e=>{e.preventDefault();closeAccess()});
 let fromOutside=false;
 auth.addEventListener('pointerdown',e=>fromOutside=e.target===auth);
@@ -154,7 +151,7 @@ window.addEventListener('ie:appearance',()=>{
 window.addEventListener('hashchange',()=>{
  const mode=getMode();
  if(mode==='desk'){enterDemo('home',true);return}
- const next=mode==='glow'?'glow':'lake';
+ const next='glow';
  if(!root.classList.contains('visiting')){if(sheet.open)closePanel(()=>exitDemo(next));else exitDemo(next)}
  else {closeAccess(true);refreshScene(next)}
 });

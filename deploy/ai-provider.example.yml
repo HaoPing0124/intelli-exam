@@ -16,7 +16,7 @@ ie:
       - id: deepseek-official
         base-url: ${AI_BASE_URL:https://api.deepseek.com}
         api-key: ${AI_API_KEY:}
-        model: ${AI_MODEL:deepseek-flash}
+        model: ${AI_MODEL:deepseek-chat}
         capabilities: [STRUCTURED, CHAT]
         # 默认只开放指令、教学资料和统计数据。
         # R19 需经数据授权后才可在合规供应商的 allowed 中加入 ANONYMOUS_ANSWER。

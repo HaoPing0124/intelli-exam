@@ -13,6 +13,11 @@ import {
   PhKey,
   PhBooks,
   PhMagnifyingGlass,
+  PhFileText,
+  PhClipboardText,
+  PhExam,
+  PhSparkle,
+  PhCaretRight,
 } from '@phosphor-icons/vue'
 import { useAuth } from '../../stores/auth'
 import { get, post, type Page } from '../../api/client'
@@ -55,6 +60,21 @@ const totals = computed(() => [
 const totalClasses = computed(
   () => list.value?.items.reduce((acc, c) => acc + (c.classCount ?? 0), 0) ?? 0,
 )
+const greeting = computed(() => {
+  const h = new Date().getHours()
+  if (h < 12) return '上午好'
+  if (h < 18) return '下午好'
+  return '晚上好'
+})
+const totalBanks = computed(
+  () => list.value?.items.reduce((sum, c) => sum + (c.bankCount ?? 0), 0) ?? 0,
+)
+const ringRatio = computed(() => {
+  const total = list.value?.total ?? 0
+  if (!total) return 0
+  const active = list.value?.items.filter((c) => (c.classCount ?? 0) > 0 || (c.bankCount ?? 0) > 0).length ?? 0
+  return Math.min(100, Math.round((active / Math.max(1, list.value?.items.length ?? total)) * 100))
+})
 const totalStudents = computed(
   () => list.value?.items.reduce((acc, c) => acc + (c.studentCount ?? 0), 0) ?? 0,
 )
@@ -107,17 +127,167 @@ defineExpose({ reload, form })
 
     <div class="ie-asym">
       <div class="ie-main">
-        <section class="solar-summary">
-          <div>
-            <small>{{admin?'教务管理':student?'我的学习':'教师工作台'}}</small>
-            <h2>你好，{{auth.profile?.displayName}}</h2>
-            <p v-if="student">选择课程，查看班级与学习大纲。</p>
-            <p v-else>管理课程、教学班与题库，查看考试安排。</p>
+        <section class="solar-summary solar-focus-hero">
+          <div class="solar-focus-copy">
+            <div class="solar-live">
+              <i aria-hidden="true"></i>
+              <span>{{ admin ? '教务管理' : student ? '学习空间' : '教师工作台' }}</span>
+              <b aria-hidden="true"></b>
+              <span>智考云在线考务</span>
+            </div>
+            <div class="solar-focus-heading">
+              <h2>{{ greeting }}，{{ auth.profile?.displayName }}</h2>
+              <p v-if="student">选择课程进入班级，查看学习大纲与近期考试。</p>
+              <p v-else>安排考试、批阅答卷，随时掌握每个班级的教学进展。</p>
+            </div>
+            <div class="solar-inline-metrics">
+              <div>
+                <strong>{{ list?.total ?? 0 }}</strong>
+                <span>{{ q ? '匹配课程' : '课程总数' }}</span>
+              </div>
+              <div v-if="!student">
+                <strong>{{ totalClasses }}</strong>
+                <span>教学班</span>
+              </div>
+              <div v-if="!student">
+                <strong>{{ totalStudents }}</strong>
+                <span>选课人次</span>
+              </div>
+              <div v-if="!student">
+                <strong>{{ totalBanks }}</strong>
+                <span>题库数</span>
+              </div>
+            </div>
+            <div v-if="mode === 'TEACHER'" class="demo-hero-actions">
+              <button
+                v-if="auth.has('course.manage')"
+                type="button"
+                class="demo-hero-btn white"
+                @click="form?.show()"
+              >
+                <PhPlus :size="15" weight="bold" />
+                <span>新建课程</span>
+              </button>
+              <button
+                v-if="auth.has('ai.teach')"
+                type="button"
+                class="demo-hero-btn outline"
+                @click="router.push('/teach/ai')"
+              >
+                <PhSparkle :size="15" weight="fill" />
+                <span>智能备课</span>
+              </button>
+            </div>
           </div>
-          <div class="solar-count"><b>{{list?.total ?? '—'}}</b><small>{{q?'匹配课程':'课程总数'}}</small></div>
+
+          <div class="solar-ring-wrap" aria-hidden="true">
+            <div class="solar-ring">
+              <svg viewBox="0 0 120 120">
+                <defs>
+                  <linearGradient id="solarArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ffdfcf" />
+                    <stop offset="100%" stop-color="#ffffff" />
+                  </linearGradient>
+                </defs>
+                <circle class="solar-ring-track" cx="60" cy="60" r="48" />
+                <circle
+                  class="solar-ring-arc"
+                  cx="60"
+                  cy="60"
+                  r="48"
+                  :stroke-dasharray="301.59"
+                  :stroke-dashoffset="301.59 * (1 - (student ? (list?.total ? 1 : 0.2) : ringRatio / 100))"
+                />
+              </svg>
+              <div class="solar-ring-meter">
+                <strong>{{ student ? (list?.total ?? 0) : ringRatio + '%' }}</strong>
+                <span>{{ student ? '已加入课程' : '开课活跃度' }}</span>
+              </div>
+            </div>
+          </div>
         </section>
 
-        <div class="stat-grid" v-if="!student && list?.items.length">
+        <section v-if="mode === 'TEACHER'" class="demo-metrics" aria-label="教学概览">
+          <button type="button" class="demo-metric panel" @click="form?.show()">
+            <span class="dm-top">
+              <span class="dm-ico"><PhBookOpen :size="19" weight="duotone" /></span>
+              <span class="dm-tag">在册课程</span>
+            </span>
+            <strong class="dm-num tabular-nums">{{ list?.total ?? 0 }}</strong>
+            <span class="dm-foot">
+              <span><b>课程总数</b><small>点击快速新建</small></span>
+              <svg class="dm-spark" viewBox="0 0 64 22" aria-hidden="true"><path d="M2 17 Q16 14 26 11 T46 8 T62 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </span>
+          </button>
+          <button type="button" class="demo-metric panel" @click="router.push('/teach/banks')">
+            <span class="dm-top">
+              <span class="dm-ico"><PhBooks :size="19" weight="duotone" /></span>
+              <span class="dm-tag">课程题库</span>
+            </span>
+            <strong class="dm-num tabular-nums">{{ totalBanks }}</strong>
+            <span class="dm-foot">
+              <span><b>题库数量</b><small>管理与 AI 出题</small></span>
+              <svg class="dm-spark" viewBox="0 0 64 22" aria-hidden="true"><path d="M2 16 Q18 18 30 12 T48 9 T62 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </span>
+          </button>
+          <button type="button" class="demo-metric panel" @click="router.push('/teach/results')">
+            <span class="dm-top">
+              <span class="dm-ico"><PhUsersThree :size="19" weight="duotone" /></span>
+              <span class="dm-tag">授课覆盖</span>
+            </span>
+            <strong class="dm-num tabular-nums">{{ totalStudents }}</strong>
+            <span class="dm-foot">
+              <span><b>选课人次</b><small>{{ totalClasses }} 个教学班</small></span>
+              <svg class="dm-spark" viewBox="0 0 64 22" aria-hidden="true"><path d="M2 15 Q16 10 28 13 T48 7 T62 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </span>
+          </button>
+          <button type="button" class="demo-metric coral" @click="router.push('/teach/grading')">
+            <span class="dm-top">
+              <span class="dm-ico"><PhClipboardText :size="19" weight="duotone" /></span>
+              <span class="dm-tag">教学进度</span>
+            </span>
+            <strong class="dm-num tabular-nums">{{ ringRatio }}%</strong>
+            <span class="dm-foot">
+              <span><b>开课活跃度</b><small>前往阅卷工作台</small></span>
+              <svg class="dm-spark" viewBox="0 0 64 22" aria-hidden="true"><path d="M2 16 Q18 12 32 10 T50 6 T62 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </span>
+          </button>
+        </section>
+
+        <section v-if="mode === 'TEACHER'" class="demo-shortcuts" aria-label="快捷操作">
+          <button type="button" class="demo-shortcut" @click="form?.show()">
+            <span class="ds-ico"><PhPlus :size="18" weight="bold" /></span>
+            <span class="ds-copy"><b>新建课程</b><small>创建私有或公开课程</small></span>
+            <PhCaretRight :size="15" />
+          </button>
+          <button type="button" class="demo-shortcut" @click="router.push('/teach/banks')">
+            <span class="ds-ico"><PhBooks :size="18" weight="duotone" /></span>
+            <span class="ds-copy"><b>题库管理</b><small>录入试题与分类管理</small></span>
+            <PhCaretRight :size="15" />
+          </button>
+          <button type="button" class="demo-shortcut" @click="router.push('/teach/papers')">
+            <span class="ds-ico"><PhFileText :size="18" weight="duotone" /></span>
+            <span class="ds-copy"><b>试卷中心</b><small>手工或智能组卷</small></span>
+            <PhCaretRight :size="15" />
+          </button>
+          <button type="button" class="demo-shortcut" @click="router.push('/teach/exams')">
+            <span class="ds-ico"><PhExam :size="18" weight="duotone" /></span>
+            <span class="ds-copy"><b>考试管理</b><small>安排考试与监考监控</small></span>
+            <PhCaretRight :size="15" />
+          </button>
+          <button type="button" class="demo-shortcut" @click="router.push('/teach/grading')">
+            <span class="ds-ico"><PhClipboardText :size="18" weight="duotone" /></span>
+            <span class="ds-copy"><b>阅卷工作台</b><small>AI 辅助批阅主观题</small></span>
+            <PhCaretRight :size="15" />
+          </button>
+          <button type="button" class="demo-shortcut" @click="router.push('/teach/ai')">
+            <span class="ds-ico"><PhSparkle :size="18" weight="fill" /></span>
+            <span class="ds-copy"><b>智能备课</b><small>上传课件自动出题</small></span>
+            <PhCaretRight :size="15" />
+          </button>
+        </section>
+
+        <div class="stat-grid" v-else-if="!student && list?.items.length">
           <article v-for="item in totals" :key="item.label">
             <small>本页{{item.label}}</small>
             <strong>{{item.value}}</strong>
@@ -382,4 +552,196 @@ defineExpose({ reload, form })
   align-items: center;
   font-size: 12px;
 }
+
+/* === Demo Workspace Parity: Hero Actions, 4 KPI Cards & 6 Shortcuts === */
+.demo-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.demo-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.demo-hero-btn.white {
+  background: #ffffff;
+  color: #b4432a;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 20px -8px rgba(102, 24, 10, 0.35);
+}
+.demo-hero-btn.outline {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+.demo-hero-btn:hover {
+  transform: translateY(-1px);
+}
+
+.demo-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.demo-metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.demo-metric.panel {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 26px -14px rgba(14, 48, 78, 0.2);
+  color: #0b2942;
+}
+.demo-metric.coral {
+  background: linear-gradient(135deg, #ff7a59, #f45d48 55%, #e64963);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 14px 30px -12px rgba(230, 73, 99, 0.45);
+  color: #ffffff;
+}
+.demo-metric:hover {
+  transform: translateY(-2px);
+}
+.dm-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dm-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(11, 41, 66, 0.06);
+  color: #0e6b8e;
+}
+.demo-metric.coral .dm-ico {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+.dm-tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(11, 41, 66, 0.06);
+  color: #46657d;
+}
+.demo-metric.coral .dm-tag {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+.dm-num {
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+}
+.dm-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dm-foot b {
+  display: block;
+  font-size: 13px;
+  font-weight: 640;
+}
+.dm-foot small {
+  display: block;
+  font-size: 11.5px;
+  opacity: 0.72;
+  margin-top: 2px;
+}
+.dm-spark {
+  width: 56px;
+  height: 20px;
+  color: #1690ba;
+  flex-shrink: 0;
+}
+.demo-metric.coral .dm-spark {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.demo-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.demo-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 20px -14px rgba(14, 48, 78, 0.22);
+  color: #0b2942;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.demo-shortcut:hover {
+  transform: translateY(-2px);
+  border-color: #8fd2ec;
+  background: #ffffff;
+}
+.ds-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e7f6fd, #f3f9fc);
+  color: #0c6c8f;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.ds-copy {
+  flex: 1;
+  min-width: 0;
+}
+.ds-copy b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 640;
+}
+.ds-copy small {
+  display: block;
+  font-size: 11.5px;
+  color: #5b768c;
+  margin-top: 2px;
+}
+@media (max-width: 1100px) {
+  .demo-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .demo-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .demo-metrics,
+  .demo-shortcuts {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>

@@ -25,7 +25,7 @@ watch(
 )
 </script>
 <template>
-  <main v-if="!auth.ready" class="center-page" aria-live="polite">正在读取账号信息…</main>
+  <main v-if="!auth.ready" class="center-page boot-blank" aria-live="polite"></main>
   <main v-else-if="auth.unavailable" class="center-page">
     <section>
       <p class="error">{{ auth.unavailable }}</p>
@@ -36,3 +36,9 @@ watch(
   <RouterView v-else-if="route.meta.independent" />
   <WorkSpace v-else :profile="auth.profile" />
 </template>
+
+<style>
+.center-page.boot-blank {
+  background: #ffffff;
+}
+</style>

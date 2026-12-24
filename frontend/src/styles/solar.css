@@ -277,11 +277,7 @@ body {
     max-width: 100%;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .solar-summary {
-    animation: none;
-  }
-}
+
 .workspace .top-pills,
 .workspace .crumb-chip {
   border-radius: 999px;
@@ -499,4 +495,762 @@ body {
     transform: translateY(-3px);
     box-shadow: var(--shadow-card-hover);
   }
+}
+
+/* === Solar Wind Prism Glass Shell Alignment === */
+:root {
+  --ribs: repeating-linear-gradient(
+    90deg,
+    #04184f16 0px,
+    #01286b09 1px,
+    #68b8e410 4px,
+    #e7f9ff22 8px,
+    #ffd9f915 12px,
+    #86eff703 16px,
+    #142c7a0b 18px,
+    #02316619 20px
+  );
+  --prism-panel:
+    radial-gradient(ellipse 29% 74% at 59% 54%, #ff9586 8%, #ff817f70 35%, transparent 66%),
+    radial-gradient(ellipse 45% 101% at 75% 36%, #041b4b 5%, #072956e6 24%, transparent 55%),
+    radial-gradient(ellipse 48% 75% at 53% 83%, #cc1e5f 8%, #84315a80 47%, transparent 72%),
+    radial-gradient(ellipse 71% 120% at 95% 120%, #ffe0cd 7%, #48b8d3 61%, transparent 72%),
+    linear-gradient(129deg, #02719f 0%, #068dba 30%, #06729e 57%, #00b7df 94%);
+  --prism-backdrop:
+    var(--ribs),
+    radial-gradient(ellipse 33% 59% at 50% 107%, #fff4e9 5%, #ffaf9c 57%, transparent 91%),
+    radial-gradient(ellipse 53% 42% at 59% 0%, #ffa692 6%, #f66986 33%, transparent 63%),
+    radial-gradient(ellipse 66% 79% at 80% 17%, #0a4782 8%, #078ab5 50%, transparent 74%),
+    linear-gradient(146deg, #078bc1 18%, #00729d 49%, #67cae1 71%, #ffe6db 95%);
+}
+
+/* Full-bleed Prism Fluted-Glass Backdrop */
+#app .workspace {
+  background: var(--prism-backdrop) fixed;
+  padding: clamp(14px, 1.8vw, 28px) clamp(16px, 2.4vw, 40px);
+  gap: clamp(12px, 1.2vw, 20px);
+  grid-template-columns: 74px minmax(0, 1fr);
+  transition: grid-template-columns 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: grid-template-columns;
+}
+
+#app .workspace.rail-expanded {
+  grid-template-columns: 224px minmax(0, 1fr);
+}
+
+/* Floating Frosted Ice-Glass Left Rail */
+.workspace .side {
+  color: #204a66;
+  background: linear-gradient(150deg, #eafdfff2, #ecf8ffcf 42%, #e2f9ffb8);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 37px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.78),
+    inset 0 2px 0 rgba(255, 255, 255, 0.6),
+    0 18px 38px -12px rgba(19, 83, 116, 0.34);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  contain: layout style;
+  padding: 14px 11px;
+  gap: 8px;
+  transition: border-radius 0.4s ease, padding 0.4s ease;
+}
+
+.workspace.rail-expanded .side {
+  border-radius: 28px;
+  align-items: stretch;
+  padding: 14px 12px;
+}
+
+/* Rail Expand/Collapse Toggle Button */
+.rail-expand {
+  position: absolute;
+  right: -11px;
+  top: 24px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: #0b2942;
+  box-shadow: 0 3px 10px rgba(12, 41, 69, 0.25);
+  cursor: pointer;
+  z-index: 40;
+  transition: transform 0.35s cubic-bezier(0.25, 1.38, 0.45, 1), background 0.2s;
+}
+.rail-expand:hover {
+  transform: scale(1.1);
+}
+.workspace.rail-expanded .rail-expand svg {
+  transform: rotate(180deg);
+}
+.rail-expand svg {
+  transition: transform 0.4s cubic-bezier(0.34, 0.08, 0.1, 1);
+}
+
+/* Brand row in expanded rail */
+.workspace .wordmark {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.rail-brand-text {
+  display: none;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.rail-brand-text b {
+  display: block !important;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0b2942;
+  letter-spacing: -0.02em;
+}
+.rail-brand-text small {
+  display: block !important;
+  font-size: 11px;
+  color: #415c72;
+}
+.workspace.rail-expanded .wordmark {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0 4px;
+}
+.workspace.rail-expanded .rail-brand-text {
+  display: flex;
+}
+
+/* Iridescent AI Orb Button (Solar Wind signature) */
+.solar-orb-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #0b2942;
+  cursor: pointer;
+  margin-bottom: 4px;
+  padding: 0;
+  transition: background 0.22s ease, transform 0.22s cubic-bezier(0.25, 1.38, 0.45, 1);
+}
+.solar-orb-btn:hover {
+  background: rgba(255, 255, 255, 0.65);
+}
+.workspace.rail-expanded .solar-orb-btn {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0 8px;
+  border-radius: 18px;
+  background: rgba(12, 41, 69, 0.06);
+}
+.workspace.rail-expanded .solar-orb-btn:hover {
+  background: rgba(255, 255, 255, 0.8);
+}
+.solar-orb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #ffffff;
+  background: #0c91bf;
+  box-shadow:
+    0 5px 16px -4px rgba(16, 110, 149, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.72);
+  isolation: isolate;
+}
+.solar-orb i {
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 65% 29%, #8defff 6%, transparent 44%),
+    conic-gradient(#155389, #ff9f8d, #ff4674, #116aab, #42caee, #154078);
+  animation: solarOrbSpin 6s linear infinite;
+}
+@keyframes solarOrbSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Rail Nav Items (Collapsed & Expanded) */
+.workspace .side nav a {
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  color: #204a66;
+}
+.workspace .side nav a.active {
+  background: linear-gradient(143deg, #123c63, #092239);
+  color: #ffffff;
+  box-shadow:
+    0 8px 18px -6px rgba(16, 56, 89, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.workspace.rail-expanded .side nav {
+  align-items: stretch;
+}
+.workspace.rail-expanded .side nav a {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0 14px;
+  border-radius: 16px;
+}
+.workspace.rail-expanded .side .identity {
+  width: 100%;
+  align-items: stretch;
+  gap: 8px;
+}
+.workspace.rail-expanded .side .identity a,
+.workspace.rail-expanded .side .identity button {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+.workspace.rail-expanded .side .identity a {
+  height: auto;
+  min-height: 48px;
+  padding: 6px 10px;
+}
+.workspace.rail-expanded .side .identity a:hover {
+  transform: none;
+  background: rgba(255, 255, 255, 0.65);
+}
+.workspace.rail-expanded .side .identity .id-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.25;
+}
+.workspace.rail-expanded .side .identity .id-text b,
+.workspace.rail-expanded .side .identity .id-text small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workspace.rail-expanded .side .identity .id-text b {
+  font-size: 13.5px;
+  color: #0b2942;
+}
+.workspace.rail-expanded .side .identity .id-text small {
+  font-size: 11.5px;
+  color: #466279;
+}
+.workspace.rail-expanded .side .identity button svg {
+  flex: none;
+}
+.workspace.rail-expanded .side .rail-label {
+  display: inline;
+  font-size: 13.5px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+.workspace.rail-expanded .side .rail-tip {
+  display: none !important;
+}
+
+.workspace.rail-expanded .side .rail-divider {
+  width: calc(100% - 16px);
+}
+
+/* Floating Frosted Glass Stage (Main Workspace Container) */
+.workspace .stage {
+  border-radius: clamp(26px, 2.4vw, 38px);
+  background: linear-gradient(125deg, #e8f8fff2, #fcfdfff5 53%, #e7f6ffee);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+    inset 0 2px 3px rgba(255, 255, 255, 0.72),
+    0 24px 60px -22px rgba(5, 42, 82, 0.42);
+  padding: clamp(16px, 1.8vw, 30px) clamp(18px, 2.2vw, 34px) clamp(24px, 2.4vw, 36px);
+  min-height: calc(100dvh - clamp(28px, 3.6vw, 56px));
+}
+
+.workspace .topbar {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0 0 14px;
+  margin-bottom: 6px;
+  position: relative;
+  backdrop-filter: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.workspace .topbar.scrolled::before {
+  display: none !important;
+  content: none !important;
+}
+
+.workspace .topbar .stage-title-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.workspace .stage-page-title {
+  font-size: clamp(22px, 1.9vw, 30px);
+  font-weight: 680;
+  letter-spacing: -0.035em;
+  color: #0b2942;
+  margin: 0;
+}
+
+.workspace .page {
+  padding: 0;
+}
+
+/* Prism Fluted-Glass Hero Focus Card (matches uploaded HTML .focus-card) */
+.solar-summary.solar-focus-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(24px, 2.4vw, 40px);
+  border-radius: 28px;
+  background: var(--prism-panel);
+  box-shadow:
+    0 20px 42px -20px rgba(20, 63, 108, 0.56),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+  color: #ffffff;
+  isolation: isolate;
+  overflow: hidden;
+  animation: none;
+}
+.solar-summary.solar-focus-hero::before {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 14% 48% at 54% 43%, #ffa88a 7%, #ff8193e0 28%, transparent 72%),
+    radial-gradient(ellipse 20% 44% at 62% 55%, #cb1156c2, transparent 68%);
+  animation: solarRoseLight 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.solar-summary.solar-focus-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(104deg, #002f5e45 5%, #092c5742 27%, transparent 56%, #082c641a 83%, transparent 99%),
+    var(--ribs);
+  pointer-events: none;
+}
+@keyframes solarRoseLight {
+  from {
+    transform: translate(-3%, 4%) rotate(10deg);
+  }
+  to {
+    transform: translate(5%, -3%) rotate(-7deg);
+  }
+}
+
+.solar-focus-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+  text-shadow: 0 1px 4px rgba(8, 34, 62, 0.28);
+}
+
+.solar-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 580;
+  background: rgba(0, 40, 73, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.58);
+}
+.solar-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffa89a;
+  box-shadow: 0 0 8px #ffa89a;
+}
+.solar-live b {
+  display: block;
+  width: 1px;
+  height: 11px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.solar-focus-heading h2 {
+  font-size: clamp(26px, 2.5vw, 40px);
+  font-weight: 680;
+  letter-spacing: -0.036em;
+  line-height: 1.2;
+  margin: 0;
+  color: #ffffff;
+}
+.solar-focus-heading p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.solar-inline-metrics {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: clamp(18px, 2.4vw, 34px);
+  margin-top: 4px;
+}
+.solar-inline-metrics > div {
+  position: relative;
+  padding-left: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.solar-inline-metrics > div::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 3px;
+  width: 2px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.48);
+}
+.solar-inline-metrics strong {
+  font-size: clamp(20px, 1.9vw, 28px);
+  font-weight: 640;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.solar-inline-metrics span {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* Circular Progress Ring on Right of Hero Card */
+.solar-ring-wrap {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.solar-ring {
+  position: relative;
+  width: clamp(128px, 11.5vw, 168px);
+  height: clamp(128px, 11.5vw, 168px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(7, 38, 83, 0.56), transparent 70%);
+  display: grid;
+  place-items: center;
+}
+.solar-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  filter: drop-shadow(0 4px 10px rgba(7, 38, 83, 0.35));
+}
+.solar-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.26);
+  stroke-width: 9;
+}
+.solar-ring-arc {
+  fill: none;
+  stroke: url(#solarArcGrad);
+  stroke-width: 9;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.solar-ring-meter {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  text-shadow: 0 2px 6px rgba(10, 34, 62, 0.4);
+}
+.solar-ring-meter strong {
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 660;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.solar-ring-meter span {
+  font-size: 12px;
+  opacity: 0.92;
+}
+
+/* 4-column stat-grid with Prism Coral Blush 3rd Card */
+.workspace .stat-grid article:nth-child(3) {
+  background:
+    radial-gradient(ellipse at 82% 102%, rgba(255, 166, 155, 0.54), transparent 58%),
+    linear-gradient(140deg, #fff6f3, #ffe2de 48%, #ffc7bf);
+  color: #3d2134;
+  border-color: rgba(255, 255, 255, 0.85);
+}
+.workspace .stat-grid article:nth-child(3) small {
+  color: #764152;
+}
+
+@media (max-width: 960px) {
+  #app .workspace,
+  #app .workspace.rail-expanded {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+  .rail-expand {
+    display: none;
+  }
+  .workspace .stage {
+    border-radius: 24px;
+    padding: 16px;
+    min-height: calc(100dvh - 24px);
+  }
+  .solar-ring-wrap {
+    display: none;
+  }
+}
+
+.workspace.rail-animating .stage {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.workspace.rail-animating .solar-summary.solar-focus-hero::before {
+  animation-play-state: paused !important;
+}
+
+/* === Real Workspace Entrance & Route Animations (All Roles: Admin/Teacher/Student) === */
+@keyframes wsRailIn {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wsStageIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wsPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.workspace.ws-entering .side {
+  animation: wsRailIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.workspace.ws-entering .stage {
+  animation: wsStageIn 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.05s backwards;
+}
+.workspace .stage-page-title {
+  animation: wsPageIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.workspace .page-transition-shell {
+  animation: wsPageIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.workspace .route-skeleton {
+  display: none !important;
+}
+
+/* === Universal Quick AI Assistant Drawer === */
+.quick-ai-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 14px;
+}
+.quick-ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.quick-ai-chip {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid #d5e4ee;
+  background: #f3f9fc;
+  color: #133654;
+  font-size: 13px;
+  font-weight: 520;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.quick-ai-chip:hover {
+  background: #e1f1fa;
+  transform: translateY(-1px);
+}
+.quick-ai-log {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 2px;
+}
+.quick-ai-msg {
+  max-width: 90%;
+  padding: 11px 14px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.quick-ai-msg.ai {
+  align-self: flex-start;
+  background: #f1f7fb;
+  color: #122f49;
+  border: 1px solid #dde9f2;
+}
+.quick-ai-msg.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #123c63, #0b2640);
+  color: #ffffff;
+}
+.quick-ai-msg p {
+  margin: 0;
+}
+.quick-ai-go {
+  margin-top: 8px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 0;
+  background: #0d2a45;
+  color: #ffffff;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.quick-ai-go:hover {
+  background: #17446d;
+}
+.quick-ai-form {
+  display: flex;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e5eff5;
+}
+.quick-ai-form input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #cfe0ec;
+  background: #f8fbfd;
+  font-size: 13.5px;
+}
+.quick-ai-form button {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  background: #0d2a45;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 560;
+  cursor: pointer;
+}
+
+/* === Centered Frosted-Glass AI Assistant Modal === */
+.quick-ai-dialog.el-dialog {
+  border-radius: 28px !important;
+  background: linear-gradient(145deg, rgba(244, 251, 255, 0.96), rgba(255, 255, 255, 0.97)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 28px 72px -18px rgba(10, 42, 74, 0.45) !important;
+  overflow: hidden;
+}
+.quick-ai-dialog .el-dialog__header {
+  padding: 18px 22px 12px !important;
+  margin-right: 0 !important;
+  border-bottom: 1px solid #e5eff6;
+}
+.quick-ai-dialog .el-dialog__body {
+  padding: 16px 22px 20px !important;
+}
+.quick-ai-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.quick-ai-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 680;
+  color: #0b2942;
+}
+.quick-ai-head small {
+  font-size: 12px;
+  color: #536f86;
+}
+.quick-ai-dialog .quick-ai-body {
+  height: min(460px, 62dvh);
+}
+.quick-ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.quick-ai-actions .quick-ai-go {
+  margin-top: 0;
+}
+.quick-ai-actions .quick-ai-go.primary {
+  background: linear-gradient(135deg, #06789f, #0b2942);
+}
+
+/* Prevent nested GPU backdrop-filter compositor stalls during long page scroll */
+.workspace .stage .ui-card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }

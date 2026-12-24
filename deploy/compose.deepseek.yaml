@@ -7,6 +7,6 @@ services:
       SPRING_CONFIG_ADDITIONAL_LOCATION: file:/opt/intelli/deepseek.yml
       AI_BASE_URL: https://api.deepseek.com
       AI_API_KEY: ${DEEPSEEK_API_KEY:-}
-      AI_MODEL: deepseek-flash
+      AI_MODEL: ${AI_MODEL:-deepseek-chat}
       # 真实答卷默认不外发。按机构数据授权调整类型，R19 还需要 ANONYMOUS_ANSWER。
       AI_ALLOWED_DATA: ${DEEPSEEK_ALLOWED_DATA:-INSTRUCTION,MATERIAL,STATISTICS}
