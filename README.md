@@ -2,7 +2,6 @@
 
 > 基于 **Spring Boot 4 + Vue 3 + Solar Wind 视觉系统 + 大模型网关（DeepSeek / OpenAI 兼容）** 的全栈在线考试、AI 辅助出题、智能评阅与教学分析平台。
 >
-> **小组成员**：林思彤、陈圣男、胡正茂
 
 ---
 
@@ -27,7 +26,7 @@
 
 ## 界面预览
 
-### 1. Solar Wind 晴空登录页（支持免登录交互体验）
+### 1.登录页（支持免登录交互体验）
 
 ![登录页](docs/screenshots/01-login-solarwind.png)
 
@@ -35,7 +34,7 @@
 
 ![工作台](docs/screenshots/02-demo-workspace.png)
 
-### 3. 统一居中悬浮 AI 助手（真实大模型对话 + 系统指令执行）
+### 3. AI 助手（真实大模型对话 + 系统指令执行）
 
 ![居中 AI 助手](docs/screenshots/03-ai-assistant-centered.png)
 
