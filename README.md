@@ -201,7 +201,8 @@ cp .env.example .env
 3. **启动全套服务**
 
 ```bash
-docker compose -f deploy/compose.yaml up -d --build
+docker compose --env-file .env -f deploy/compose.yaml build --no-cache web
+docker compose --env-file .env -f deploy/compose.yaml up -d web
 ```
 
 4. **访问系统**
